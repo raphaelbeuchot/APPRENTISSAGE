@@ -243,6 +243,10 @@ public class HitAttack : MonoBehaviour, IAttackBehavior
                 PlayerDetectionFeedback hitFeedback = player.GetComponent<PlayerDetectionFeedback>();
                 if (hitFeedback != null)
                     hitFeedback.OnHitTaken();
+
+                HitStop hitStop = player.GetComponent<HitStop>();
+                if (hitStop != null)
+                    hitStop.Play();
             }
         }
 
