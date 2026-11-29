@@ -61,7 +61,13 @@ Recette validée le 2026-11-28 (`Motif_Grille_deluxe`, puis `Liquid_Deluxe`) : S
 
 Besoin noté le 2026-11-29 : il manque une ombre sous le perso.
 
-**Choisi et fait le 2026-11-29 : le blob en quad** (2f8dac5f). Script `BlobShadow` sur la racine du prefab Player : quad à part posé par raycast (Ground + Obstacle), orienté selon la pente, rétrécit et pâlit avec la hauteur, caché sans surface dessous ou à la mort ; opacité envoyée au matériau par `_Opacity`. Matériau `BlobShadow_Provisoire` (tache ronde, sans depth fade) en attendant le Shader Graph de l'utilisateur. Restent : réglages de taille / opacité / hauteur, depth fade dans le Shader Graph, ennemis éventuellement.
+**Fait et clos le 2026-11-29 : blob en Decal Projector** (3b0d3014, 337366f9, puis bruit du bord). Le quad (2f8dac5f) a été abandonné le jour même : il sautait d'un coup du sol au dessus d'une estrade (un seul rayon, un seul plan).
+- Script `BlobShadow` sur la racine du prefab Player : pilote un Decal Projector à part (pas un enfant) qui projette vers le bas, tourne avec le perso (lacet), ellipse à l'arrêt / en marche selon `SpeedX` / `SpeedZ` de l'Animator, largeur qui oscille avec les pas (boucle Locomotion / Crouch Locomotion), lissage, World Offset (compense l'angle caméra). Le raycast (Ground + Obstacle) ne sert qu'à la hauteur (rétrécit, pâlit, s'efface au-dessus du vide ou à la mort). Projection et raycast figés en constantes.
+- Renderer Feature **Decal** ajoutée à `PC_Renderer`.
+- Shader Graph `BlobShadow_Decal` (utilisateur) : Affect BaseColor seul + Angle Fade, dégradé elliptique, couleur, bord irrégulier par Gradient Noise sur la distance au centre.
+- Top Margin à 0.02 : au-delà, la boîte assombrit les tibias. Pour les exclure proprement il faudrait les Rendering Layers, déjà utilisés par les lumières (`LightLift`) : écarté.
+- `BlobShadow_Provisoire` (shader + matériau) ne sert plus, à supprimer.
+- Pas fait : ennemis.
 
 Pistes comparées avant le choix :
 
