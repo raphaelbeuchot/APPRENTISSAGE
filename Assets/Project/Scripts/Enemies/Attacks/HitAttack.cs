@@ -232,7 +232,19 @@ public class HitAttack : MonoBehaviour, IAttackBehavior
         // Degats
         PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
         if (playerHealth != null)
+        {
+            float healthBefore = playerHealth.GetCurrentHealth();
             playerHealth.TakeDamage((int)stats.meleeDamage);
+
+            // Silhouette rouge seulement si de la vie a ete perdue (un coup qui repousse sans degats, ou
+            // le mode invincible, ne flashe pas) et pas si le coup a tue (la mort a son propre traitement)
+            if (playerHealth.GetCurrentHealth() < healthBefore && !playerHealth.IsDead())
+            {
+                PlayerDetectionFeedback hitFeedback = player.GetComponent<PlayerDetectionFeedback>();
+                if (hitFeedback != null)
+                    hitFeedback.OnHitTaken();
+            }
+        }
 
         // Recoil player
         Vector3 recoilDir = (player.transform.position - transform.position).normalized;

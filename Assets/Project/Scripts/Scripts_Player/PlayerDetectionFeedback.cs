@@ -9,6 +9,10 @@ public class PlayerDetectionFeedback : MonoBehaviour
     [Header("Shot Flash Settings")]
     [SerializeField] private float shotFlashDuration = 0.4f;
 
+    [Header("Hit Flash Settings (coup de Hitter)")]
+    [Tooltip("Duree de la silhouette rouge. 0.55 = flash (0.15) + fondu (0.4) du pip de PlayerHealthUI.")]
+    [SerializeField] private float hitFlashDuration = 0.55f;
+
     [Header("Silhouette Materials")]
     [SerializeField] private Material whiteMaterial;
     [SerializeField] private Material redMaterial;
@@ -25,6 +29,57 @@ public class PlayerDetectionFeedback : MonoBehaviour
     private bool isDetectedByBrightEyes = false;
 
     private AudioSource audioSource;
+
+    // Flash rouge du coup recu, suivi a part pour pouvoir le couper (mort, desactivation) sans rester en rouge
+    private Coroutine hitFlashCoroutine;
+    private PlayerHealth playerHealth;
+
+    void Awake()
+    {
+        playerHealth = GetComponent<PlayerHealth>();
+    }
+
+    void OnEnable()
+    {
+        if (playerHealth != null)
+            playerHealth.OnDying += HandleDying;
+    }
+
+    void OnDisable()
+    {
+        if (playerHealth != null)
+            playerHealth.OnDying -= HandleDying;
+        // Desactive en plein flash : la coroutine meurt avec, on remet les materiaux d'origine
+        if (hitFlashCoroutine != null)
+        {
+            hitFlashCoroutine = null;
+            RestoreOriginalMaterials();
+        }
+    }
+
+    void HandleDying(DeathCause _)
+    {
+        if (hitFlashCoroutine == null) return;
+        StopCoroutine(hitFlashCoroutine);
+        hitFlashCoroutine = null;
+        RefreshSilhouette();
+    }
+
+    public void OnHitTaken()
+    {
+        if (playerHealth != null && playerHealth.IsDead()) return;
+        if (hitFlashCoroutine != null)
+            StopCoroutine(hitFlashCoroutine);
+        hitFlashCoroutine = StartCoroutine(HitFlashCoroutine());
+    }
+
+    private IEnumerator HitFlashCoroutine()
+    {
+        SetAllRenderers(redMaterial);
+        yield return new WaitForSeconds(hitFlashDuration);
+        hitFlashCoroutine = null;
+        RefreshSilhouette();
+    }
 
     void Start()
     {
@@ -45,6 +100,7 @@ public class PlayerDetectionFeedback : MonoBehaviour
     public void OnShotBySentinel()
     {
         StopAllCoroutines();
+        hitFlashCoroutine = null;
         isCurrentlyDetected = false;
         if (animator != null)
             animator.SetTrigger("Shot");
@@ -101,6 +157,7 @@ public class PlayerDetectionFeedback : MonoBehaviour
     public void ResetForVictory()
     {
         StopAllCoroutines();
+        hitFlashCoroutine = null;
         isCurrentlyDetected = false;
         isDetectedByBrightEyes = false;
         RestoreOriginalMaterials();
