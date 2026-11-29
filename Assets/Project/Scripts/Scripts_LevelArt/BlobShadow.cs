@@ -1,51 +1,74 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Ombre en tache (blob) sous un personnage : un quad pose sur la surface touchee par un raycast vers le bas
-/// (layers Ground + Obstacle par defaut), oriente selon la pente, qui retrecit et palit avec la hauteur.
-/// Cachee s'il n'y a rien dessous (fosse, vide) ou si le joueur est mort.
-/// Le quad est un objet separe (pas un enfant) : il ne tourne pas et ne saute pas avec le perso.
-/// Le materiau recoit l'opacite par la propriete _Opacity (reference a reprendre telle quelle dans le Shader Graph).
+/// Ombre en tache (blob) sous un personnage, projetee vers le bas par un Decal Projector URP :
+/// elle epouse le relief (bord d'estrade, marche, rampe) au lieu de sauter d'une surface a l'autre.
+/// Un raycast vers le bas (layers Ground + Obstacle par defaut) mesure seulement la hauteur :
+/// l'ombre retrecit et palit en l'air, et disparait en douceur au-dessus du vide ou a la mort.
+/// Le projecteur est un objet separe (pas un enfant) : il ne tourne pas avec le perso.
+/// Prerequis : Renderer Feature "Decal" sur PC_Renderer ; materiau sur un shader Decal (Shader Graph, cible Decal).
 /// Setup : sur la racine du personnage (prefab Player).
 /// </summary>
 public class BlobShadow : MonoBehaviour
 {
-    private static readonly int OpacityId = Shader.PropertyToID("_Opacity");
-
-    [Tooltip("Materiau de l'ombre (transparent, lit _Opacity). Vide = materiau provisoire (shader Project/BlobShadow_Provisoire)")]
+    [Tooltip("Materiau de l'ombre : shader de type Decal (Shader Graph, cible Decal)")]
     [SerializeField] private Material shadowMaterial;
-    [Tooltip("Surfaces ou l'ombre se pose")]
+    [Tooltip("Surfaces qui comptent pour mesurer la hauteur (le decal, lui, se pose sur tout)")]
     [SerializeField] private LayerMask surfaceLayers = 0;
 
     [Header("Forme")]
-    [Tooltip("Diametre de l'ombre au sol (m)")]
-    [SerializeField] private float size = 0.8f;
+    [Tooltip("A l'arret : largeur de l'ombre au sol, de l'epaule gauche a la droite du perso (m)")]
+    [UnityEngine.Serialization.FormerlySerializedAs("size")]
+    [SerializeField] private float sizeX = 0.8f;
+    [Tooltip("A l'arret : longueur de l'ombre au sol, de l'avant a l'arriere du perso (m). Differente de Size X = ellipse")]
+    [SerializeField] private float sizeZ = 0.8f;
+    [Tooltip("En marche : largeur de l'ombre (m)")]
+    [SerializeField] private float moveSizeX = 0.5f;
+    [Tooltip("En marche : longueur de l'ombre (m)")]
+    [SerializeField] private float moveSizeZ = 0.6f;
+    [Tooltip("Vitesse de marche (lue dans l'Animator, SpeedX / SpeedZ) a partir de laquelle l'ombre a sa taille en marche. Voir Debug Anim Speed")]
+    [SerializeField] private float speedForFullMove = 3f;
     [Tooltip("Taille de l'ombre juste avant de disparaitre, relative au diametre (0.4 = 40 %)")]
     [Range(0f, 1f)] [SerializeField] private float minScale = 0.4f;
     [Tooltip("Opacite au sol")]
     [Range(0f, 1f)] [SerializeField] private float maxOpacity = 0.6f;
     [Tooltip("Hauteur au-dessus de la surface (m) ou l'ombre a disparu")]
     [SerializeField] private float fadeHeight = 3f;
+    [Tooltip("Temps de lissage de la taille et de l'opacite (s) : evite les sauts en montant sur une estrade ou au bord du vide")]
+    [SerializeField] private float smoothTime = 0.08f;
+    [Tooltip("Decalage de l'ombre dans le monde (m), en X et Z : compense l'angle de la camera (ex. Z negatif)")]
+    [SerializeField] private Vector2 worldOffset = Vector2.zero;
 
-    [Header("Raycast")]
-    [Tooltip("Hauteur du pivot du perso au-dessus de ses pieds (m) : voir Debug Height, perso pose au sol")]
-    [SerializeField] private float pivotAboveFeet = 0f;
-    [Tooltip("Depart du raycast au-dessus du pivot (m), pour ne pas partir sous un sol en pente")]
-    [SerializeField] private float rayStartOffset = 0.5f;
-    [Tooltip("Longueur max du raycast sous le pivot (m) ; au-dela, pas d'ombre")]
-    [SerializeField] private float maxDistance = 20f;
-    [Tooltip("Decalage au-dessus de la surface (m), contre le scintillement")]
-    [SerializeField] private float surfaceOffset = 0.02f;
+    // Reglages figes (valeurs validees sur le prefab Player le 2026-11-29)
+    // Haut de la boite au-dessus des pieds (m) : plus haut, l'ombre monte sur les marches mais salit les tibias
+    private const float topMargin = 0.02f;
+    // Profondeur de la boite sous les pieds (m) : au moins Fade Height, sinon l'ombre est coupee en plein saut
+    private const float depthBelowFeet = 3.5f;
+    // Angles de surface (degres, 0 = sol plat) du debut et de la fin de l'effacement : murs, flancs
+    private const float startAngleFade = 40f;
+    private const float endAngleFade = 70f;
+    // Pivot du Player = ses pieds (verifie : hauteur 0 au sol)
+    private const float pivotAboveFeet = 0f;
+    // Depart du raycast au-dessus du pivot, et longueur max sous les pieds (m)
+    private const float rayStartOffset = 0.5f;
+    private const float maxDistance = 20f;
 
     [Header("Debug")]
-    [Tooltip("En jeu : hauteur des pieds au-dessus de la surface (m). Perso au sol : doit valoir ~0, sinon regler Pivot Above Feet")]
-    [SerializeField] private float debugHeight;
+    [Tooltip("En jeu : vitesse de marche lue dans l'Animator (pour regler Speed For Full Move)")]
+    [SerializeField] private float debugAnimSpeed;
 
-    private Transform shadow;
-    private MeshRenderer shadowRenderer;
-    private MaterialPropertyBlock block;
+    private static readonly int SpeedXId = Animator.StringToHash("SpeedX");
+    private static readonly int SpeedZId = Animator.StringToHash("SpeedZ");
+    private Animator animator;
+    private float currentMove;
+    private float moveVelocity;
+    private DecalProjector projector;
     private PlayerHealth health;
-    private Material ownMaterial;
+    private float currentOpacity;
+    private float currentScale = 1f;
+    private float opacityVelocity;
+    private float scaleVelocity;
 
     private void Reset()
     {
@@ -56,66 +79,85 @@ public class BlobShadow : MonoBehaviour
     {
         if (surfaceLayers.value == 0) surfaceLayers = LayerMask.GetMask("Ground", "Obstacle");
         health = GetComponentInParent<PlayerHealth>();
-        block = new MaterialPropertyBlock();
+        animator = GetComponentInChildren<Animator>();
 
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        go.name = "BlobShadow_" + name;
-        Destroy(go.GetComponent<Collider>());
-        shadow = go.transform;
-        shadowRenderer = go.GetComponent<MeshRenderer>();
-        shadowRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        shadowRenderer.receiveShadows = false;
+        GameObject go = new GameObject("BlobShadow_" + name);
+        projector = go.AddComponent<DecalProjector>();
+        if (shadowMaterial != null) projector.material = shadowMaterial;
+        else Debug.LogWarning("[BlobShadow] Pas de materiau Decal sur " + name);
+        projector.fadeFactor = 0f;
+    }
 
-        Material mat = shadowMaterial;
-        if (mat == null)
-        {
-            Shader s = Shader.Find("Project/BlobShadow_Provisoire");
-            if (s != null) mat = ownMaterial = new Material(s);
-            else Debug.LogWarning("[BlobShadow] Pas de materiau ni de shader provisoire sur " + name);
-        }
-        if (mat != null) shadowRenderer.sharedMaterial = mat;
-        go.SetActive(false);
+    private void OnEnable()
+    {
+        if (projector != null) projector.enabled = true;
     }
 
     private void OnDisable()
     {
-        if (shadow != null) shadow.gameObject.SetActive(false);
+        if (projector != null) projector.enabled = false;
     }
 
     private void OnDestroy()
     {
-        if (shadow != null) Destroy(shadow.gameObject);
-        if (ownMaterial != null) Destroy(ownMaterial);
+        if (projector != null) Destroy(projector.gameObject);
     }
 
     private void LateUpdate()
     {
-        if (shadow == null) return;
-        if (health != null && health.IsDead()) { shadow.gameObject.SetActive(false); return; }
+        if (projector == null) return;
 
-        Vector3 origin = transform.position + Vector3.up * rayStartOffset;
+        float feetY = transform.position.y - pivotAboveFeet;
+        float targetOpacity = 0f;
+        float targetScale = minScale;
+
+        bool dead = health != null && health.IsDead();
         RaycastHit hit;
-        if (!Physics.Raycast(origin, Vector3.down, out hit, maxDistance + rayStartOffset, surfaceLayers, QueryTriggerInteraction.Ignore))
+        Vector3 origin = transform.position + Vector3.up * rayStartOffset;
+        if (!dead && Physics.Raycast(origin, Vector3.down, out hit, maxDistance + rayStartOffset + pivotAboveFeet, surfaceLayers, QueryTriggerInteraction.Ignore))
         {
-            shadow.gameObject.SetActive(false);
-            return;
+            float height = Mathf.Max(0f, feetY - hit.point.y);
+            float t = fadeHeight > 0f ? Mathf.Clamp01(height / fadeHeight) : 0f;
+            targetOpacity = maxOpacity * (1f - t);
+            targetScale = Mathf.Lerp(1f, minScale, t);
         }
 
-        float height = Mathf.Max(0f, transform.position.y - pivotAboveFeet - hit.point.y);
-        debugHeight = height;
-        float t = fadeHeight > 0f ? Mathf.Clamp01(height / fadeHeight) : 0f;
-        float opacity = maxOpacity * (1f - t);
-        if (opacity <= 0.001f) { shadow.gameObject.SetActive(false); return; }
+        // Marche : vitesse d'intention envoyee a l'Animator (pas la vitesse physique : tapis, plateformes)
+        float targetMove = 0f;
+        if (animator != null && animator.isActiveAndEnabled)
+        {
+            float speed = new Vector2(animator.GetFloat(SpeedXId), animator.GetFloat(SpeedZId)).magnitude;
+            debugAnimSpeed = speed;
+            targetMove = speedForFullMove > 0f ? Mathf.Clamp01(speed / speedForFullMove) : 0f;
+        }
 
-        shadow.gameObject.SetActive(true);
-        shadow.position = hit.point + hit.normal * surfaceOffset;
-        // Face visible du quad Unity = -Z : on pointe +Z vers la surface
-        shadow.rotation = Quaternion.LookRotation(-hit.normal, Vector3.ProjectOnPlane(transform.forward, hit.normal).sqrMagnitude > 0.001f ? transform.forward : Vector3.forward);
-        float d = size * Mathf.Lerp(1f, minScale, t);
-        shadow.localScale = new Vector3(d, d, 1f);
+        if (smoothTime > 0f)
+        {
+            currentMove = Mathf.SmoothDamp(currentMove, targetMove, ref moveVelocity, smoothTime);
+            currentOpacity = Mathf.SmoothDamp(currentOpacity, targetOpacity, ref opacityVelocity, smoothTime);
+            currentScale = Mathf.SmoothDamp(currentScale, targetScale, ref scaleVelocity, smoothTime);
+        }
+        else
+        {
+            currentMove = targetMove;
+            currentOpacity = targetOpacity;
+            currentScale = targetScale;
+        }
 
-        shadowRenderer.GetPropertyBlock(block);
-        block.SetFloat(OpacityId, opacity);
-        shadowRenderer.SetPropertyBlock(block);
+        // Boite : du haut (topMargin au-dessus des pieds) vers le bas, axe de projection = forward
+        float depth = topMargin + depthBelowFeet;
+        Transform p = projector.transform;
+        p.position = new Vector3(transform.position.x + worldOffset.x, feetY + topMargin, transform.position.z + worldOffset.y);
+        // Tourne avec le perso (lacet seulement) : Size X = largeur du perso, Size Z = sa longueur avant-arriere
+        Vector3 facing = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        if (facing.sqrMagnitude < 0.0001f) facing = Vector3.forward;
+        p.rotation = Quaternion.LookRotation(Vector3.down, facing);
+        float sx = Mathf.Lerp(sizeX, moveSizeX, currentMove);
+        float sz = Mathf.Lerp(sizeZ, moveSizeZ, currentMove);
+        projector.size = new Vector3(sx * currentScale, sz * currentScale, depth);
+        projector.pivot = new Vector3(0f, 0f, depth * 0.5f);
+        projector.fadeFactor = currentOpacity;
+        projector.startAngleFade = startAngleFade;
+        projector.endAngleFade = endAngleFade;
     }
 }
