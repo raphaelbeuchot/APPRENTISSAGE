@@ -95,7 +95,7 @@ public class DeathSequence : MonoBehaviour
 
         SpawnCoins();
 
-        if (creditBarUI != null)
+        if (creditBarUI != null && CleaningCreditManager.Enabled) // feature en sommeil
             creditBarUI.CountdownToZero(coinCountdownDuration);
 
         Rigidbody hipRb = ragdoll != null ? ragdoll.GetHipRigidbody() : null;
@@ -210,8 +210,10 @@ public class DeathSequence : MonoBehaviour
         if (melee != null) melee.enabled = true;
     }
 
+    // Feature en sommeil (credits de nettoyage) : voir CleaningCreditManager.Enabled
     private void SpawnCoins()
     {
+        if (!CleaningCreditManager.Enabled) return;
         if (coinPrefab == null) return;
         if (CleaningCreditManager.Instance == null) return;
         int count = CleaningCreditManager.Instance.GetCredits();

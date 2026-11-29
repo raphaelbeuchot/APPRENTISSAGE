@@ -288,6 +288,7 @@ public class LevelManager : MonoBehaviour
             LoadWheelOrLevelSelect();
         }
     }
+    // Roue : feature en sommeil, credits toujours a 0 (voir CleaningCreditManager.Enabled) -> niveau suivant
     public void LoadWheelOrLevelSelect()
     {
         if (CleaningCreditManager.Instance != null && CleaningCreditManager.Instance.HasCredits())

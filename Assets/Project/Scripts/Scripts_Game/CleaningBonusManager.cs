@@ -54,6 +54,7 @@ public class CleaningBonusManager : MonoBehaviour
     {
         cleanedCount++;
 
+        // Credit de nettoyage : feature en sommeil, AddCredit ne fait rien (voir CleaningCreditManager.Enabled)
         if (CleaningCreditManager.Instance != null)
             CleaningCreditManager.Instance.AddCredit();
 
