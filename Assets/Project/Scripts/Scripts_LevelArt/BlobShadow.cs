@@ -23,8 +23,14 @@ public class BlobShadow : MonoBehaviour
     [SerializeField] private float sizeX = 0.8f;
     [Tooltip("A l'arret : longueur de l'ombre au sol, de l'avant a l'arriere du perso (m). Differente de Size X = ellipse")]
     [SerializeField] private float sizeZ = 0.8f;
-    [Tooltip("En marche : largeur de l'ombre (m)")]
-    [SerializeField] private float moveSizeX = 0.5f;
+    [Tooltip("En marche : largeur minimale de l'ombre (m), elle oscille entre Min et Max a chaque pas")]
+    [SerializeField] private float moveSizeXMin = 0.35f;
+    [Tooltip("En marche : largeur maximale de l'ombre (m)")]
+    [SerializeField] private float moveSizeXMax = 0.45f;
+    [Tooltip("Oscillations de largeur par boucle de l'anim de marche (2 = une par pas)")]
+    [SerializeField] private float stepsPerCycle = 2f;
+    [Tooltip("Decalage de l'oscillation dans le cycle (0-1) : pour caler la largeur max sur la pose des pieds")]
+    [Range(0f, 1f)] [SerializeField] private float stepPhaseOffset = 0f;
     [Tooltip("En marche : longueur de l'ombre (m)")]
     [SerializeField] private float moveSizeZ = 0.6f;
     [Tooltip("Vitesse de marche (lue dans l'Animator, SpeedX / SpeedZ) a partir de laquelle l'ombre a sa taille en marche. Voir Debug Anim Speed")]
@@ -61,8 +67,13 @@ public class BlobShadow : MonoBehaviour
     private static readonly int SpeedXId = Animator.StringToHash("SpeedX");
     private static readonly int SpeedZId = Animator.StringToHash("SpeedZ");
     private Animator animator;
+    private static readonly int LocomotionId = Animator.StringToHash("Locomotion");
+    private static readonly int CrouchLocomotionId = Animator.StringToHash("Crouch Locomotion");
     private float currentMove;
     private float moveVelocity;
+    private float stepWave = 0.5f;
+    private float stepWeight;
+    private float stepWeightVelocity;
     private DecalProjector projector;
     private PlayerHealth health;
     private float currentOpacity;
@@ -124,22 +135,35 @@ public class BlobShadow : MonoBehaviour
 
         // Marche : vitesse d'intention envoyee a l'Animator (pas la vitesse physique : tapis, plateformes)
         float targetMove = 0f;
+        float targetStepWeight = 0f;
         if (animator != null && animator.isActiveAndEnabled)
         {
             float speed = new Vector2(animator.GetFloat(SpeedXId), animator.GetFloat(SpeedZId)).magnitude;
             debugAnimSpeed = speed;
             targetMove = speedForFullMove > 0f ? Mathf.Clamp01(speed / speedForFullMove) : 0f;
+
+            // Avancement de la boucle de marche (blend tree Locomotion / Crouch Locomotion du Base Layer)
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.shortNameHash == LocomotionId || state.shortNameHash == CrouchLocomotionId)
+            {
+                float phase = state.normalizedTime - Mathf.Floor(state.normalizedTime);
+                stepWave = 0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * (phase * stepsPerCycle + stepPhaseOffset));
+                targetStepWeight = 1f;
+            }
+            else targetStepWeight = 0f;
         }
 
         if (smoothTime > 0f)
         {
             currentMove = Mathf.SmoothDamp(currentMove, targetMove, ref moveVelocity, smoothTime);
+            stepWeight = Mathf.SmoothDamp(stepWeight, targetStepWeight, ref stepWeightVelocity, smoothTime);
             currentOpacity = Mathf.SmoothDamp(currentOpacity, targetOpacity, ref opacityVelocity, smoothTime);
             currentScale = Mathf.SmoothDamp(currentScale, targetScale, ref scaleVelocity, smoothTime);
         }
         else
         {
             currentMove = targetMove;
+            stepWeight = targetStepWeight;
             currentOpacity = targetOpacity;
             currentScale = targetScale;
         }
@@ -152,7 +176,9 @@ public class BlobShadow : MonoBehaviour
         Vector3 facing = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
         if (facing.sqrMagnitude < 0.0001f) facing = Vector3.forward;
         p.rotation = Quaternion.LookRotation(Vector3.down, facing);
-        float sx = Mathf.Lerp(sizeX, moveSizeX, currentMove);
+        // Largeur en marche : oscille avec les pas dans la boucle de marche, milieu Min-Max ailleurs (dash, balai...)
+        float moveX = Mathf.Lerp(0.5f * (moveSizeXMin + moveSizeXMax), Mathf.Lerp(moveSizeXMin, moveSizeXMax, stepWave), stepWeight);
+        float sx = Mathf.Lerp(sizeX, moveX, currentMove);
         float sz = Mathf.Lerp(sizeZ, moveSizeZ, currentMove);
         projector.size = new Vector3(sx * currentScale, sz * currentScale, depth);
         projector.pivot = new Vector3(0f, 0f, depth * 0.5f);
