@@ -68,6 +68,9 @@ public class PlayerDetectionFeedback : MonoBehaviour
     public void OnHitTaken()
     {
         if (playerHealth != null && playerHealth.IsDead()) return;
+        // Etat HitTaken de PlayerAnimator : clip du tir de sentinelle, rythme cale sur le recul du coup (0.3 s)
+        if (animator != null)
+            animator.SetTrigger("HitTaken");
         if (hitFlashCoroutine != null)
             StopCoroutine(hitFlashCoroutine);
         hitFlashCoroutine = StartCoroutine(HitFlashCoroutine());
