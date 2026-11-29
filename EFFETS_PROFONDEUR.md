@@ -59,7 +59,11 @@ Recette validée le 2026-11-28 (`Motif_Grille_deluxe`, puis `Liquid_Deluxe`) : S
 
 ## Ombre sous le perso (blob shadow)
 
-Besoin noté le 2026-11-29 : il manque une ombre sous le perso. Rien de construit, rien de tranché.
+Besoin noté le 2026-11-29 : il manque une ombre sous le perso.
+
+**Choisi et fait le 2026-11-29 : le blob en quad** (2f8dac5f). Script `BlobShadow` sur la racine du prefab Player : quad à part posé par raycast (Ground + Obstacle), orienté selon la pente, rétrécit et pâlit avec la hauteur, caché sans surface dessous ou à la mort ; opacité envoyée au matériau par `_Opacity`. Matériau `BlobShadow_Provisoire` (tache ronde, sans depth fade) en attendant le Shader Graph de l'utilisateur. Restent : réglages de taille / opacité / hauteur, depth fade dans le Shader Graph, ennemis éventuellement.
+
+Pistes comparées avant le choix :
 
 Deux familles de solutions, à comparer avant de choisir :
 
