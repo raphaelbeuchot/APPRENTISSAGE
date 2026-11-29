@@ -116,6 +116,10 @@ Deux familles :
 2. **Texte de la machine** (cartons, règlement, commentaires).
 3. **La fin** (seule vraie mise en scène à produire).
 
+### Idée du 2026-11-29 (non tranchée) : devenir l'esclave de la machine
+
+Idée de l'utilisateur : le joueur se transforme peu à peu en véritable esclave de la machine, jusqu'à devenir (après un passage par le labo) un **ennemi**, chargé de faire bouger les futurs joueurs. Ensuite, un arc de rédemption… ou pas, si on veut rester plutôt sombre.
+
 ## Piste de fin (non tranchée)
 
 Dans le panoptique, la tour n'a pas besoin d'être occupée : la possibilité d'être vu suffit. Le joueur atteint la tour et la trouve **vide** : le show tourne en automatique, la foule est enregistrée, les gardiens sont partis depuis longtemps. On s'est plié aux règles pour un regard qui n'existait plus.
