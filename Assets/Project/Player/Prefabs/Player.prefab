@@ -5417,6 +5417,7 @@ GameObject:
   - component: {fileID: 793563020870305080}
   - component: {fileID: 884575788586824395}
   - component: {fileID: 2734812602973511833}
+  - component: {fileID: 2539263957028464716}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -5916,6 +5917,31 @@ MonoBehaviour:
   decalageAngle: 180
   inverserAngle: 0
   surfaceOffset: 0.02
+--- !u!114 &2539263957028464716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5794444067654349612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35862342aa439b94d8cc2c333287602c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shadowMaterial: {fileID: 2100000, guid: d841751b0fe7d8f43865f55b2066fd5c, type: 2}
+  surfaceLayers:
+    serializedVersion: 2
+    m_Bits: 264
+  size: 0.8
+  minScale: 0.4
+  maxOpacity: 0.6
+  fadeHeight: 3
+  pivotAboveFeet: 0
+  rayStartOffset: 0.5
+  maxDistance: 20
+  surfaceOffset: 0.02
+  debugHeight: 0
 --- !u!1 &5985972540280006950
 GameObject:
   m_ObjectHideFlags: 0
