@@ -170,3 +170,5 @@
   fenetres qui ne swap mat pas a gauche dans un immeuble
 - [ ] **Level_HandleHurdles** — 2026-11-30 15:50 — pos (4.1, 0.8, 29.1)
   l'ombre sous le perso ne disaprait pas pendant le victory, alors qu'elle devrait reapparaitre qd le peros reapparait
+- [ ] **Level_LavaTrain03** — 2026-11-30 19:31 — pos (1.5, 0.3, 15.6)
+  les pips ne sont plus blancs en chase ?
