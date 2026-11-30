@@ -4430,8 +4430,9 @@ GameObject:
   - component: {fileID: 6702827339125444403}
   - component: {fileID: 3181142736277674790}
   - component: {fileID: 2565761511827609879}
+  - component: {fileID: 492108367810553947}
   m_Layer: 5
-  m_Name: VictoryCanvas
+  m_Name: CanvasBave
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4520,6 +4521,19 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &492108367810553947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7367843596563873575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06e27d33ec9c753419b4aac388de33b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraCanvasBinder
+  distanceAfterNearClip: 0.01
 --- !u!1 &7413847046090099246
 GameObject:
   m_ObjectHideFlags: 0
@@ -4710,7 +4724,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  renderThroughCamera: 1
   cm_victory: {fileID: 0}
   cm_victoryPriority: 20
 --- !u!1 &7920063242077409684
