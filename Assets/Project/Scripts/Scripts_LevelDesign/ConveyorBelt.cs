@@ -23,6 +23,8 @@ public class ConveyorBelt : MonoBehaviour, IMovingPlatform
 
     private Dictionary<EnemyAI_AStar, Rigidbody> enemiesOnBelt = new Dictionary<EnemyAI_AStar, Rigidbody>();
     private HashSet<RagdollDeathEffect> corpsesOnBelt = new HashSet<RagdollDeathEffect>();
+    // Corps du joueur mort (ragdoll actif), emporte comme les cadavres d'ennemis (meme principe que RotatingPlatform)
+    private HashSet<PlayerRagdoll> playerBodiesOnBelt = new HashSet<PlayerRagdoll>();
     private HashSet<PhysicsProp> propsOnBelt = new HashSet<PhysicsProp>();
     private Dictionary<RagdollDeathEffect, float> corpseCooldowns = new Dictionary<RagdollDeathEffect, float>();
 
@@ -81,6 +83,11 @@ public class ConveyorBelt : MonoBehaviour, IMovingPlatform
             corpse.transform.position += displacement;
         }
 
+        // Multi : un joueur qui respawn (ragdoll desactive) sort de la liste
+        playerBodiesOnBelt.RemoveWhere(body => body == null || !body.IsActive);
+        foreach (PlayerRagdoll body in playerBodiesOnBelt)
+            body.transform.position += displacement;
+
         List<PhysicsProp> propsToRemove = new List<PhysicsProp>();
         foreach (PhysicsProp prop in propsOnBelt)
         {
@@ -130,6 +137,10 @@ public class ConveyorBelt : MonoBehaviour, IMovingPlatform
                 corpsesOnBelt.Add(corpse);
         }
 
+        PlayerRagdoll playerBody = collision.gameObject.GetComponentInParent<PlayerRagdoll>();
+        if (playerBody != null && playerBody.IsActive)
+            playerBodiesOnBelt.Add(playerBody);
+
         PhysicsProp prop = collision.gameObject.GetComponent<PhysicsProp>();
         if (prop != null && !propsOnBelt.Contains(prop))
             propsOnBelt.Add(prop);
@@ -142,6 +153,9 @@ public class ConveyorBelt : MonoBehaviour, IMovingPlatform
 
         RagdollDeathEffect corpse = collision.gameObject.GetComponentInParent<RagdollDeathEffect>();
         if (corpse != null) corpsesOnBelt.Remove(corpse);
+
+        PlayerRagdoll playerBody = collision.gameObject.GetComponentInParent<PlayerRagdoll>();
+        if (playerBody != null) playerBodiesOnBelt.Remove(playerBody);
 
         PhysicsProp prop = collision.gameObject.GetComponent<PhysicsProp>();
         if (prop != null) propsOnBelt.Remove(prop);
