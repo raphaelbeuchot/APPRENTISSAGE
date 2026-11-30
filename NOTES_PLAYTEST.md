@@ -172,3 +172,5 @@
   l'ombre sous le perso ne disaprait pas pendant le victory, alors qu'elle devrait reapparaitre qd le peros reapparait
 - [ ] **Level_LavaTrain03** — 2026-11-30 19:31 — pos (1.5, 0.3, 15.6)
   les pips ne sont plus blancs en chase ?
+- [ ] **Level_GoWithTheFlow01** — 2026-11-30 23:21 — pos (-4.9, 0.0, -2.5)
+  spawn persopas calé saut camzera au depart
