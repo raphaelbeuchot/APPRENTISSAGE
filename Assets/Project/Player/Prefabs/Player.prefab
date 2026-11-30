@@ -5418,6 +5418,7 @@ GameObject:
   - component: {fileID: 884575788586824395}
   - component: {fileID: 2734812602973511833}
   - component: {fileID: 2539263957028464716}
+  - component: {fileID: 5974104827485798559}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -5706,6 +5707,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDetectionFeedback
   detectionSound: {fileID: 8300000, guid: 03ab767723e1eeb42b6afb682b41f66f, type: 3}
   shotFlashDuration: 0.4
+  hitFlashDuration: 0.55
   whiteMaterial: {fileID: 2100000, guid: f0de86f2557323747b1bea6982df5e7c, type: 2}
   redMaterial: {fileID: 2100000, guid: 91de5bbeda2c9e34b8bd3af87554b8ae, type: 2}
   brightEyesMaterial: {fileID: 2100000, guid: 51b012879faaee443b64cc92adb2ac30, type: 2}
@@ -5947,6 +5949,21 @@ MonoBehaviour:
   smoothTime: 0.08
   worldOffset: {x: 0, y: -0.05}
   debugAnimSpeed: 0
+--- !u!114 &5974104827485798559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5794444067654349612}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c22612abdb664f4ea2009585a2f071a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitStop
+  hitStopEnabled: 1
+  duration: 0.35
+  frozenTimeScale: 0.01
 --- !u!1 &5985972540280006950
 GameObject:
   m_ObjectHideFlags: 0
