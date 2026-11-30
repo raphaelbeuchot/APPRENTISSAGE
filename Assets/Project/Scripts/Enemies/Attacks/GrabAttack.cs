@@ -175,7 +175,7 @@ public class GrabAttack : MonoBehaviour, IAttackBehavior
         {
             PlayerDetectionFeedback feedback = freedPlayer.GetComponent<PlayerDetectionFeedback>();
             if (feedback != null)
-                feedback.OnShotBySentinel();
+                feedback.OnImpactPlaceholder();
         }
     }
 

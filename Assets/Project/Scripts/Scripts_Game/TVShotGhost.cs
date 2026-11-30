@@ -23,6 +23,20 @@ public class TVShotGhost : MonoBehaviour
     private RawImage image;      // vit dans la scene (sous le Canvas de l'UI) ou sous le Canvas de secours
     private RenderTexture rt;
     private Coroutine ghost;
+    private float strength = 1f; // multiplie l'opacite de la photo en cours ; baisse par SetStrength (coup fatal)
+
+    // Attenue la photo en cours ou a venir (0 = annulee). Sans photo en cours : rien
+    public static void SetStrength(float value)
+    {
+        if (instance == null || instance.ghost == null) return;
+        instance.strength = Mathf.Clamp01(value);
+        if (instance.strength <= 0f)
+        {
+            instance.StopCoroutine(instance.ghost);
+            instance.ghost = null;
+            instance.HideImage();
+        }
+    }
 
     // startAlpha : opacite de la photo au depart ; fade : duree du fondu (secondes reelles)
     // endScale : taille a la fin (1 = pas de grossissement) ; endRotation : rotation a la fin (degres)
@@ -119,6 +133,7 @@ public class TVShotGhost : MonoBehaviour
     private IEnumerator GhostCoroutine(float startAlpha, float fade, float endScale, float endRotation)
     {
         // Capture en fin d'image, une fois tout dessine (silhouette rouge du tir comprise), sans l'ancienne photo
+        strength = 1f;
         HideImage();
         yield return new WaitForEndOfFrame();
 
@@ -142,7 +157,7 @@ public class TVShotGhost : MonoBehaviour
         while (t < fade && image != null)
         {
             float k = Mathf.Clamp01(t / fade);
-            image.color = new Color(1f, 1f, 1f, startAlpha * (1f - k));
+            image.color = new Color(1f, 1f, 1f, startAlpha * strength * (1f - k));
             r.localScale = baseScale * Mathf.Lerp(1f, endScale, k);
             r.localRotation = baseRotation * Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, endRotation, k));
             t += Time.unscaledDeltaTime;

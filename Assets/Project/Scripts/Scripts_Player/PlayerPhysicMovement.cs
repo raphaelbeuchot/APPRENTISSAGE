@@ -1229,7 +1229,7 @@ public class PlayerPhysicsMovement : MonoBehaviour
             // Placeholder feedback en attendant une vraie anim de bousculade : reutilise l'anim/flash "Shot".
             PlayerDetectionFeedback targetFeedback = hit.GetComponent<PlayerDetectionFeedback>();
             if (targetFeedback != null)
-                targetFeedback.OnShotBySentinel();
+                targetFeedback.OnImpactPlaceholder();
             break;
         }
     }

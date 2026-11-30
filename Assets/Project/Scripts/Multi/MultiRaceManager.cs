@@ -224,7 +224,7 @@ public class MultiRaceManager : MonoBehaviour
             // a ce stade (un joueur a deja gagne), donc pas de position de tir credible a montrer.
             PlayerDetectionFeedback feedback = loser.GetComponent<PlayerDetectionFeedback>();
             if (feedback != null)
-                feedback.OnShotBySentinel();
+                feedback.OnImpactPlaceholder();
             if (eliminationSound != null)
                 audioSource.PlayOneShot(eliminationSound);
 

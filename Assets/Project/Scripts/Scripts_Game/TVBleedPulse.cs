@@ -13,6 +13,20 @@ public class TVBleedPulse : MonoBehaviour
     private static TVBleedPulse instance;
 
     private Coroutine pulse;
+    private float strength = 1f; // 1 = pic complet ; baisse par SetStrength (coup fatal)
+
+    // Attenue le pic en cours (0 = coupe net). Sans pic en cours : rien
+    public static void SetStrength(float value)
+    {
+        if (instance == null || instance.pulse == null) return;
+        instance.strength = Mathf.Clamp01(value);
+        if (instance.strength <= 0f)
+        {
+            instance.StopCoroutine(instance.pulse);
+            instance.pulse = null;
+            Shader.SetGlobalFloat(StrongBlendId, 0f);
+        }
+    }
 
     // Globale remise a zero a chaque lancement : dans l'editeur elle survivrait d'un Play a l'autre
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -55,14 +69,21 @@ public class TVBleedPulse : MonoBehaviour
 
     private IEnumerator PulseCoroutine(float hold, float fade)
     {
-        Shader.SetGlobalFloat(StrongBlendId, 1f);
-        if (hold > 0f) yield return new WaitForSecondsRealtime(hold);
+        strength = 1f;
+        // Tenue : valeur reecrite a chaque image pour suivre SetStrength
+        float h = 0f;
+        do
+        {
+            Shader.SetGlobalFloat(StrongBlendId, strength);
+            h += Time.unscaledDeltaTime;
+            yield return null;
+        } while (h < hold);
 
         float t = 0f;
         while (t < fade)
         {
             t += Time.unscaledDeltaTime;
-            Shader.SetGlobalFloat(StrongBlendId, 1f - Mathf.Clamp01(t / fade));
+            Shader.SetGlobalFloat(StrongBlendId, strength * (1f - Mathf.Clamp01(t / fade)));
             yield return null;
         }
         Shader.SetGlobalFloat(StrongBlendId, 0f);

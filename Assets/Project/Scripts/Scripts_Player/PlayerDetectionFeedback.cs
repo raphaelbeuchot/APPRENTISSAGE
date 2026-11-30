@@ -15,6 +15,10 @@ public class PlayerDetectionFeedback : MonoBehaviour
     [Tooltip("Duree du retour a l'Intensite du materiau (s)")]
     [SerializeField] private float tvBleedFade = 1.2f;
 
+    [Tooltip("Coup fatal : force de la bave ET de la photo (0 = aucune, ragdoll bien visible ; 1 = comme un tir normal)")]
+    [Range(0f, 1f)]
+    [SerializeField] private float fatalTvStrength = 0f;
+
     [Header("Remanence au tir (photo de l'ecran qui s'estompe)")]
     [SerializeField] private bool shotGhostEnabled = true;
     [Tooltip("Opacite de la photo au depart (0-1)")]
@@ -76,6 +80,10 @@ public class PlayerDetectionFeedback : MonoBehaviour
 
     void HandleDying(DeathCause _)
     {
+        // Coup fatal : tele attenuee pour laisser voir le ragdoll (le tir appelle le feedback juste avant les degats)
+        TVBleedPulse.SetStrength(fatalTvStrength);
+        TVShotGhost.SetStrength(fatalTvStrength);
+
         if (hitFlashCoroutine == null) return;
         StopCoroutine(hitFlashCoroutine);
         hitFlashCoroutine = null;
@@ -119,24 +127,41 @@ public class PlayerDetectionFeedback : MonoBehaviour
 
     public void OnShotBySentinel()
     {
+        ShotReaction(true);
+    }
+
+    // Meme reaction que le tir (anim "Shot" + flash rouge) SANS la tele qui bave ni la photo, reservees aux vrais
+    // tirs de sentinelle : placeholder des impacts sans anim dediee (balai et bousculade entre joueurs,
+    // liberation du Grabber, elimination de fin de course multi)
+    public void OnImpactPlaceholder()
+    {
+        ShotReaction(false);
+    }
+
+    private void ShotReaction(bool tvEffect)
+    {
         StopAllCoroutines();
         hitFlashCoroutine = null;
         isCurrentlyDetected = false;
         if (animator != null)
             animator.SetTrigger("Shot");
-        StartCoroutine(ShotFlashCoroutine());
+        StartCoroutine(ShotFlashCoroutine(tvEffect));
     }
+
     public void OnShotBySentinelNoAnim()
     {
         isCurrentlyDetected = false;
-        StartCoroutine(ShotFlashCoroutine());
+        StartCoroutine(ShotFlashCoroutine(true));
     }
-    // Passage commun des trois tirs de sentinelle sur le joueur (normal, sans anim, groggy)
-    private IEnumerator ShotFlashCoroutine()
+    // Passage commun des tirs de sentinelle sur le joueur (normal, sans anim, groggy) et des impacts placeholder
+    private IEnumerator ShotFlashCoroutine(bool tvEffect)
     {
-        TVBleedPulse.Play(tvBleedHold, tvBleedFade);
-        if (shotGhostEnabled)
-            TVShotGhost.Play(shotGhostAlpha, shotGhostFade, shotGhostEndScale, shotGhostEndRotation);
+        if (tvEffect)
+        {
+            TVBleedPulse.Play(tvBleedHold, tvBleedFade);
+            if (shotGhostEnabled)
+                TVShotGhost.Play(shotGhostAlpha, shotGhostFade, shotGhostEndScale, shotGhostEndRotation);
+        }
         SetAllRenderers(redMaterial);
         yield return new WaitForSeconds(shotFlashDuration);
         RefreshSilhouette();
@@ -144,7 +169,7 @@ public class PlayerDetectionFeedback : MonoBehaviour
 
     public void OnShotBySentinelGroggy()
     {
-        StartCoroutine(ShotFlashCoroutine());
+        StartCoroutine(ShotFlashCoroutine(true));
     }
 
     public void OnDetected()

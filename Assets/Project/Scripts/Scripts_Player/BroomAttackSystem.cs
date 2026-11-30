@@ -427,7 +427,7 @@ public class BroomAttackSystem : MonoBehaviour
             // Meme placeholder feedback que la bousculade (TryShove), en attendant une vraie anim d'impact.
             PlayerDetectionFeedback targetFeedback = hit.GetComponent<PlayerDetectionFeedback>();
             if (targetFeedback != null)
-                targetFeedback.OnShotBySentinel();
+                targetFeedback.OnImpactPlaceholder();
 
             hitSomething = true;
         }
