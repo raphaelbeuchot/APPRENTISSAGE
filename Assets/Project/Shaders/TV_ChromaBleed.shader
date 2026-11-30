@@ -9,7 +9,9 @@ Shader "Custom/TV_ChromaBleed"
     Properties
     {
         [Header(Global)]
-        _Intensity ("Intensite (0 = image d'origine)", Range(0, 1)) = 1
+        _Intensity ("Intensite (0 = image d'origine)", Range(0, 1)) = 0.3
+        _PreviewStrong ("Apercu du tir (pousse l'Intensite a 1)", Range(0, 1)) = 0
+        _ShotBoost ("Renfort au tir (multiplie bave, retard, liseres, echo)", Range(1, 5)) = 2.5
 
         [Header(Couleur qui bave)]
         _BleedWidth ("Largeur de la bave (fraction de l'ecran)", Range(0, 0.05)) = 0.012
@@ -44,6 +46,10 @@ Shader "Custom/TV_ChromaBleed"
 
             #define BLEED_TAPS 16
 
+            // Intensite poussee vers 1 par _TVStrongBlend (globale de TVBleedPulse, tir de sentinelle) ou _PreviewStrong (a la main)
+            float _TVStrongBlend;
+            float _PreviewStrong;
+            float _ShotBoost;
             float _Intensity;
             float _BleedWidth;
             float _BleedFalloff;
@@ -83,7 +89,7 @@ Shader "Custom/TV_ChromaBleed"
             }
 
             // Chrominance d'une ligne : moyenne ponderee des pixels a gauche (la couleur traine vers la droite)
-            float2 BledChroma(float2 uv)
+            float2 BledChroma(float2 uv, float boost)
             {
                 float2 iq = 0;
                 float total = 0;
@@ -91,7 +97,7 @@ Shader "Custom/TV_ChromaBleed"
                 {
                     float t = k / (float)(BLEED_TAPS - 1);
                     float w = exp(-t * _BleedFalloff);
-                    float2 suv = float2(uv.x - _ChromaShift - t * _BleedWidth, uv.y);
+                    float2 suv = float2(uv.x - (_ChromaShift + t * _BleedWidth) * boost, uv.y);
                     iq += RgbToYiq(SampleRgb(suv)).yz * w;
                     total += w;
                 }
@@ -103,26 +109,30 @@ Shader "Custom/TV_ChromaBleed"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
 
+                // Tir : Intensite vers 1 et renfort (bave, retard, liseres, echo multiplies par _ShotBoost)
+                float shot = saturate(_TVStrongBlend + _PreviewStrong);
+                float boost = lerp(1.0, _ShotBoost, shot);
+
                 float3 src = SampleRgb(uv);
                 float y = RgbToYiq(src).x;
 
                 // Luminance : liseres (accentuation) + echo decale vers la droite
                 float yL = SampleY(uv - float2(_SharpenDist, 0));
                 float yR = SampleY(uv + float2(_SharpenDist, 0));
-                y += _Sharpen * (y - 0.5 * (yL + yR));
-                float yEcho = SampleY(uv - float2(_EchoDist, 0));
-                y -= _Echo * (yEcho - y);
+                y += _Sharpen * boost * (y - 0.5 * (yL + yR));
+                float yEcho = SampleY(uv - float2(_EchoDist * boost, 0));
+                y -= _Echo * boost * (yEcho - y);
 
                 // Chrominance : bave horizontale, puis melange avec la ligne du dessus (SECAM)
-                float2 iq = BledChroma(uv);
-                float2 iqUp = BledChroma(uv + float2(0, _LineHeight));
+                float2 iq = BledChroma(uv, boost);
+                float2 iqUp = BledChroma(uv + float2(0, _LineHeight), boost);
                 iq = lerp(iq, 0.5 * (iq + iqUp), _VerticalBleed);
                 iq *= _Saturation;
 
                 float3 tv = YiqToRgb(float3(y, iq));
                 tv = max(tv, 0);
 
-                return half4(lerp(src, tv, _Intensity), 1);
+                return half4(lerp(src, tv, lerp(_Intensity, 1.0, shot)), 1);
             }
             ENDHLSL
         }

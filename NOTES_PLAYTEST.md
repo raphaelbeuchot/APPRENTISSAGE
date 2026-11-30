@@ -168,3 +168,5 @@
   mettre un son d'engrenage
 - [ ] **Level_TrafficJam_04** — 2026-11-27 22:36 — pos (4.7, 0.0, 16.8)
   fenetres qui ne swap mat pas a gauche dans un immeuble
+- [ ] **Level_HandleHurdles** — 2026-11-30 15:50 — pos (4.1, 0.8, 29.1)
+  l'ombre sous le perso ne disaprait pas pendant le victory, alors qu'elle devrait reapparaitre qd le peros reapparait

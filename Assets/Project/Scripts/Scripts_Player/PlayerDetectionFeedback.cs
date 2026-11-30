@@ -9,6 +9,23 @@ public class PlayerDetectionFeedback : MonoBehaviour
     [Header("Shot Flash Settings")]
     [SerializeField] private float shotFlashDuration = 0.4f;
 
+    [Header("Tele qui bave au tir (TV_ChromaBleed)")]
+    [Tooltip("Duree a Intensite 1 du materiau TV_ChromaBleed apres le tir de sentinelle (s)")]
+    [SerializeField] private float tvBleedHold = 0.3f;
+    [Tooltip("Duree du retour a l'Intensite du materiau (s)")]
+    [SerializeField] private float tvBleedFade = 1.2f;
+
+    [Header("Remanence au tir (photo de l'ecran qui s'estompe)")]
+    [SerializeField] private bool shotGhostEnabled = true;
+    [Tooltip("Opacite de la photo au depart (0-1)")]
+    [SerializeField] private float shotGhostAlpha = 0.6f;
+    [Tooltip("Duree du fondu (s)")]
+    [SerializeField] private float shotGhostFade = 0.8f;
+    [Tooltip("Taille de la photo a la fin du fondu (1 = pas de grossissement)")]
+    [SerializeField] private float shotGhostEndScale = 1.15f;
+    [Tooltip("Rotation de la photo a la fin du fondu (degres)")]
+    [SerializeField] private float shotGhostEndRotation = 4f;
+
     [Header("Hit Flash Settings (coup de Hitter)")]
     [Tooltip("Duree de la silhouette rouge. 0.55 = flash (0.15) + fondu (0.4) du pip de PlayerHealthUI.")]
     [SerializeField] private float hitFlashDuration = 0.55f;
@@ -114,8 +131,12 @@ public class PlayerDetectionFeedback : MonoBehaviour
         isCurrentlyDetected = false;
         StartCoroutine(ShotFlashCoroutine());
     }
+    // Passage commun des trois tirs de sentinelle sur le joueur (normal, sans anim, groggy)
     private IEnumerator ShotFlashCoroutine()
     {
+        TVBleedPulse.Play(tvBleedHold, tvBleedFade);
+        if (shotGhostEnabled)
+            TVShotGhost.Play(shotGhostAlpha, shotGhostFade, shotGhostEndScale, shotGhostEndRotation);
         SetAllRenderers(redMaterial);
         yield return new WaitForSeconds(shotFlashDuration);
         RefreshSilhouette();
