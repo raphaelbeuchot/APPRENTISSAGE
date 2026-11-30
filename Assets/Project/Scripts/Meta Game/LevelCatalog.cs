@@ -32,6 +32,9 @@ public class LevelCatalogEntry
     [Tooltip("Texte affiche a l'ouverture de la porte de la TransitionRoom (optionnel : phrase par defaut du prefab si vide). Cle de la Sheet ou texte")]
     public string exitText;
 
+    [Tooltip("Afficher le texte de sortie a l'ouverture de la porte (decoche : porte muette, le texte reste en reserve)")]
+    public bool showExitText;
+
     [Tooltip("Loadout du joueur dans ce niveau (le catalogue decide : la case du PlayerLoadout de la scene est ignoree)")]
     public bool hasBroom = true;
     public bool hasSpray = true;

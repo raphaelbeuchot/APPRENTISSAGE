@@ -52,6 +52,10 @@ public class VictoryUI : MonoBehaviour
     [SerializeField] private float wipeDuration = 0.6f;
     [SerializeField] private AnimationCurve wipeCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [Header("Tele qui bave")]
+    [Tooltip("Cocher si l'ecran de victoire est sur son propre Canvas racine (VictoryCanvas du prefab UI) : il passe alors par la camera principale, donc par le post-process et TV_ChromaBleed. JAMAIS sur un Canvas partage avec le HUD (UI_Multi) : tout ce Canvas passerait par une seule camera")]
+    [SerializeField] private bool renderThroughCamera = false;
+
     [Header("Camera Victory")]
     [HideInInspector] [SerializeField] private CinemachineCamera cm_victory;
     [SerializeField] private int cm_victoryPriority = 20;
@@ -71,6 +75,7 @@ public class VictoryUI : MonoBehaviour
         parentCanvas = GetComponentInParent<Canvas>();
         if (parentCanvas == null)
             parentCanvas = FindObjectOfType<Canvas>();
+        BindCameraCanvas();
 
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
@@ -109,6 +114,7 @@ public class VictoryUI : MonoBehaviour
     {
         isActive = false;
         isTransitioning = false;
+        BindCameraCanvas(); // filet : camera pas encore prete au Start
 
         // Container invisible au depart
         if (slideContainer != null)
@@ -329,6 +335,28 @@ public class VictoryUI : MonoBehaviour
     // ============================================
     // HELPERS
     // ============================================
+
+    // Ecran de victoire sur son propre Canvas en Screen Space - Camera (CanvasVictory du prefab UI) : il passe par la camera,
+    // donc par le post-process et la tele qui bave. Un prefab ne peut pas viser la camera de la scene : on la branche ici.
+    // Plane Distance juste apres le near clip : aucun objet 3D ne passe devant le fond.
+    private void BindCameraCanvas()
+    {
+        // Unity renvoie ScreenSpaceOverlay pour un Canvas en mode Camera tant qu'il n'a pas de camera :
+        // on ne peut pas se fier a renderMode, d'ou la case renderThroughCamera (cochee dans le prefab UI seulement).
+        if (!renderThroughCamera || parentCanvas == null) return;
+        Canvas root = parentCanvas.rootCanvas;
+        if (root.worldCamera != null) return;
+
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            Debug.LogWarning("[VictoryUI] Canvas en Screen Space - Camera mais pas de Camera.main : ecran de victoire non branche.", this);
+            return;
+        }
+        root.renderMode = RenderMode.ScreenSpaceCamera;
+        root.worldCamera = cam;
+        root.planeDistance = cam.nearClipPlane + 0.01f;
+    }
 
     private float CanvasWidth()
     {

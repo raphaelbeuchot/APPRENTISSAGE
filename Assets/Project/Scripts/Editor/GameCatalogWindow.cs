@@ -200,7 +200,10 @@ public class GameCatalogWindow : EditorWindow
         y += Line + Gap;
         DrawField(new Rect(rect.x + 26f, y, levelWidth - 30f, Line), "Texte de lancement", entry.FindPropertyRelative("launchText"));
         y += Line + Gap;
-        DrawField(new Rect(rect.x + 26f, y, levelWidth - 30f, Line), "Texte de sortie", entry.FindPropertyRelative("exitText"));
+        // Case a droite du texte de sortie : affiche ou non a la porte
+        DrawField(new Rect(rect.x + 26f, y, levelWidth - 52f, Line), "Texte de sortie", entry.FindPropertyRelative("exitText"));
+        SerializedProperty showExit = entry.FindPropertyRelative("showExitText");
+        showExit.boolValue = EditorGUI.Toggle(new Rect(rect.x + levelWidth - 22f, y, 18f, Line), showExit.boolValue);
 
         if (!entry.isExpanded) return;
 
