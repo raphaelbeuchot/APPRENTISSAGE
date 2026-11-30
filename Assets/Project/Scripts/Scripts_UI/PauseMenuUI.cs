@@ -12,6 +12,13 @@ public class PauseMenuUI : MonoBehaviour
     [SerializeField] private CanvasGroup pauseCanvasGroup;
     [SerializeField] private Image backgroundOverlay;
 
+    [Header("Caches pendant la pause")]
+    [Tooltip("Elements restes en Overlay qui passeraient devant le menu pause (PausePanel dans CanvasBave, en mode Camera) : barres de vie ennemies, pastilles de lock, bulles... Mis a opacite 0 pendant la pause (pas desactives : leurs scripts continuent), opacite rendue au Resume")]
+    [SerializeField] private GameObject[] hiddenDuringPause;
+    private CanvasGroup[] hiddenGroups;
+    private float[] hiddenAlphas;
+    private bool overlayHidden; // evite d'ecraser l'opacite d'origine si Pause est appele deux fois
+
     [Header("Audio")]
     [SerializeField] private UIAudioPlayer uiAudio;
 
@@ -199,6 +206,7 @@ public class PauseMenuUI : MonoBehaviour
         }
 
         currentSelection = 0;
+        HideOverlayElements();
 
         // Pause ambient track
         CountdownManager countdown = FindObjectOfType<CountdownManager>();
@@ -216,6 +224,7 @@ public class PauseMenuUI : MonoBehaviour
         Time.timeScale = 1f;
         AudioListener.pause = false;
         Hide();
+        RestoreOverlayElements();
 
         CountdownManager countdown = FindObjectOfType<CountdownManager>();
         if (countdown != null) countdown.ResumeAmbient();
@@ -230,6 +239,38 @@ public class PauseMenuUI : MonoBehaviour
             pauseCanvasGroup.interactable = false;
             pauseCanvasGroup.blocksRaycasts = false;
         }
+    }
+
+    // Opacite 0 sur chaque element de hiddenDuringPause (CanvasGroup ajoute au besoin), opacite d'origine gardee
+    void HideOverlayElements()
+    {
+        if (hiddenDuringPause == null || hiddenDuringPause.Length == 0 || overlayHidden) return;
+        overlayHidden = true;
+        if (hiddenGroups == null || hiddenGroups.Length != hiddenDuringPause.Length)
+        {
+            hiddenGroups = new CanvasGroup[hiddenDuringPause.Length];
+            hiddenAlphas = new float[hiddenDuringPause.Length];
+        }
+        for (int i = 0; i < hiddenDuringPause.Length; i++)
+        {
+            GameObject go = hiddenDuringPause[i];
+            if (go == null) continue;
+            if (hiddenGroups[i] == null)
+            {
+                hiddenGroups[i] = go.GetComponent<CanvasGroup>();
+                if (hiddenGroups[i] == null) hiddenGroups[i] = go.AddComponent<CanvasGroup>();
+            }
+            hiddenAlphas[i] = hiddenGroups[i].alpha;
+            hiddenGroups[i].alpha = 0f;
+        }
+    }
+
+    void RestoreOverlayElements()
+    {
+        if (hiddenGroups == null || !overlayHidden) return;
+        overlayHidden = false;
+        for (int i = 0; i < hiddenGroups.Length; i++)
+            if (hiddenGroups[i] != null) hiddenGroups[i].alpha = hiddenAlphas[i];
     }
 
     void RestartLevel()

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 public class EnemyHealthBarManager : MonoBehaviour
 {
     public static EnemyHealthBarManager Instance;
+    private const string BarsContainerName = "EnemyHealthBarsContainer";
 
     [Header("Prefab")]
     public GameObject healthBarPrefab;
@@ -118,6 +119,13 @@ public class EnemyHealthBarManager : MonoBehaviour
             // Prefab world-space (multi, sprites) : reste sous le manager, hors Canvas (son echelle le deformerait).
             bool isUIPrefab = healthBarPrefab.GetComponent<RectTransform>() != null;
             Transform parent = isUIPrefab && canvas != null ? canvas.transform : transform;
+            // Solo : sous EnemyHealthBarsContainer s'il existe (etire sur tout le Canvas, pivot au centre : memes
+            // coordonnees que le Canvas), pour que la pause puisse cacher toutes les barres d'un coup (PauseMenuUI)
+            if (isUIPrefab && canvas != null)
+            {
+                Transform container = canvas.transform.Find(BarsContainerName);
+                if (container != null) parent = container;
+            }
 
             foreach (PlayerPipTarget target in playerTargets)
             {

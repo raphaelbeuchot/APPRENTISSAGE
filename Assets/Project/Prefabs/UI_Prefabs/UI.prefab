@@ -798,7 +798,6 @@ RectTransform:
   - {fileID: 2701497234439913072}
   - {fileID: 6670210979856902466}
   - {fileID: 9120940473862321619}
-  - {fileID: 611217297756794023}
   - {fileID: 1921437772698375481}
   - {fileID: 638097527899289118}
   - {fileID: 7889385634378941852}
@@ -4451,6 +4450,7 @@ RectTransform:
   m_Children:
   - {fileID: 1868687634078121332}
   - {fileID: 5001152655286588350}
+  - {fileID: 611217297756794023}
   m_Father: {fileID: 892951459659068726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4753,13 +4753,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7920063242077409684}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1249397433092304628}
-  m_Father: {fileID: 8421147897506196045}
+  m_Father: {fileID: 3762310811089358225}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -4819,13 +4819,19 @@ MonoBehaviour:
   pausePanel: {fileID: 7920063242077409684}
   pauseCanvasGroup: {fileID: 6652595889291834304}
   backgroundOverlay: {fileID: 0}
+  hiddenDuringPause:
+  - {fileID: 9114363047836308806}
+  - {fileID: 3430050152580148989}
+  - {fileID: 1135754939684438230}
+  - {fileID: 4440375624011712313}
+  - {fileID: 3430050152580148989}
   uiAudio: {fileID: 0}
   optionsPanelUI: {fileID: 5102704775786678103}
   continueText: {fileID: 2986446545061906857}
   restartText: {fileID: 2976890040886816164}
   optionsText: {fileID: 6389137183165155908}
   quitText: {fileID: 5572468922541876949}
-  normalColor: {r: 0.8018868, g: 0.30852795, b: 0, a: 1}
+  normalColor: {r: 1, g: 0.6571647, b: 0.009433985, a: 1}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedScale: 1.2
   transitionSpeed: 10
