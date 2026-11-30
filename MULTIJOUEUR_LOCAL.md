@@ -663,3 +663,12 @@ La liste ci-dessous (état au 2026-09-20) sert toujours à décider sur quoi tra
 ## Note hors multi — restructuration du MainMenu solo — **✅ faite (commit `cb2c0aa2`)**
 - **Idée (2026-10-04)** : remplacer les boutons "Continue"/"New Game" du menu principal par un seul bouton **"Solo"**. En cliquant, un nouveau panneau s'ouvre avec "Continue", "New Game", et **"Options"** (qui serait déplacé ici depuis le menu principal). Objectif implicite : désencombrer le menu racine à mesure qu'il accueille aussi l'entrée Multiplayer (déjà renommée "Multiplayer" dans `MainMenu.unity` pendant ce chantier, ex "Versus Mode").
 - Implémenté : bouton unique "Solo" ouvrant un panneau Continue / New Game / Options (commit `cb2c0aa2`).
+
+## Télé qui bave (TV_ChromaBleed) en multi — **en attente** (2026-11-30)
+
+En solo, le jeu bave (Full Screen Pass de PC_Renderer) et les textes aussi, via un Canvas en Screen Space - Camera (menus, victoire, puis titre qui tourne, pause, commentaires).
+En multi : le jeu bave dans chaque moitié, mais l'UI de UI_Multi (Overlay) ne bave pas, et le tir de sentinelle fait baver / photographie les deux écrans ensemble.
+
+Pourquoi ce n'est pas trivial : un Canvas en mode Camera n'est dessiné que dans le viewport de sa caméra (une moitié d'écran). Un menu ou un titre plein écran ne peut pas passer par la caméra J1 ou J2.
+
+Piste (suggestion, non tranchée) : J1 et J2 rendent dans une même Render Texture (chacun sa moitié), une 3e caméra plein écran affiche cette image + toute l'UI en mode Camera, et c'est elle seule qui applique la bave. Touche la mise en place caméras des scènes multi et UI_Multi ; à revérifier : split-screen, ScreenArea J1/J2, barres au-dessus des ennemis (WorldToScreenPoint), coût d'une recopie plein écran. Tableau du déroulé avant tout code.
