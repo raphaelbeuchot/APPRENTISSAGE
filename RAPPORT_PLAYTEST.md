@@ -172,7 +172,7 @@
 - [x] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir (réglé le 2026-12-01, utilisateur)
 
 ### Strange Attractor (`Level_StrangeAttractor`)
-- [ ] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull
+- [x] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull (fait le 2026-12-01, utilisateur)
 
 ### Lava Train
 - [x] Changer la couleur du cylindre qui tient la clé (2026-12-01)
