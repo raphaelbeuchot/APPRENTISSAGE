@@ -169,7 +169,7 @@
 - [ ] **Autre pupitre** : il fait juste monter un rideau (le composant rideau existe déjà).
 
 ### Rush Hour IV (boss)
-- [ ] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir
+- [x] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir (réglé le 2026-12-01, utilisateur)
 
 ### Strange Attractor (`Level_StrangeAttractor`)
 - [ ] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull
