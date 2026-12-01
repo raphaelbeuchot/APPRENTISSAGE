@@ -134,7 +134,7 @@
 - [x] La plateforme de fin n'arrête pas le laser, ou pas entièrement : pas en Obstacle ? **Réglé le 2026-11-26** : `Cube (4)` passé de Default à Obstacle.
 
 ### Lava Train I (`Level_LavaTrain01`)
-- [ ] Repositionner les particules au-dessus de la lave, ou les enlever
+- [x] Repositionner les particules au-dessus de la lave, ou les enlever (2026-12-01)
 - [x] La plateforme finale réapparaît après la victoire : vérifier son layer. **Réglé le 2026-11-26** : layer non assigné (Default), corrigé.
 
 ### Trou normand (`Level_TrouNormand`)
