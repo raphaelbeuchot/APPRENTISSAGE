@@ -77,6 +77,8 @@ public class BossCircleExploder : MonoBehaviour
     [Min(0)] [SerializeField] private int sparksCountMax = 10;
     [Tooltip("Zone d'apparition : angle de part et d'autre du sommet du cercle (degres). 180 = tout le cercle.")]
     [Range(0f, 180f)] [SerializeField] private float sparksArcAngle = 60f;
+    [Tooltip("Dernier cercle : une explosion d'etincelles (meme prefab) en plus sur chaque ampoule, au moment ou elles s'envolent.")]
+    [SerializeField] private bool sparksOnEachBulbLastCircle = true;
 
     [Header("Fin du boss")]
     [Tooltip("Envol des ampoules du DERNIER cercle (plus aucun autre cercle). Ex : BossEndSequence.Play.")]
@@ -181,6 +183,7 @@ public class BossCircleExploder : MonoBehaviour
         explodedCount++;
         // Dernier cercle : aucun autre ne reste (celui-ci, en charge, est exclu de la recherche)
         bool isLast = FindOutermostCircle(out _) == null;
+        if (isLast && sparksOnEachBulbLastCircle) SpawnSparksOnBulbs(bulbs);
 
         foreach (var b in bulbs)
         {
@@ -316,6 +319,17 @@ public class BossCircleExploder : MonoBehaviour
             Vector3 dir = top * Mathf.Cos(angle) + side * Mathf.Sin(angle);
             Instantiate(sparksPrefab, center + dir * radius, facing);
         }
+    }
+
+    // Dernier cercle : une explosion d'etincelles sur chaque ampoule, a sa position au moment de l'envol
+    // (meme orientation que SpawnSparks : camera x rotation du prefab). Instances libres, detruites par le prefab
+    private void SpawnSparksOnBulbs(List<Bulb> bulbs)
+    {
+        if (sparksPrefab == null) return;
+        Camera cam = Camera.main;
+        Quaternion facing = (cam != null ? cam.transform.rotation : Quaternion.identity) * sparksPrefab.transform.rotation;
+        foreach (var b in bulbs)
+            if (b.transform != null) Instantiate(sparksPrefab, b.transform.position, facing);
     }
 
     private AudioSource audioSource;
