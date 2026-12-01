@@ -15,7 +15,7 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | It's Show Time | `Level_It's Show Time` | 24 | | [ ] |
 | Caution floor slippery | `Level_Ice` | 24 | | [x] 2026-12-01 |
 | Go for a Spin | `Level_Go For a Spin` | 24 | | [x] 2026-12-01 |
-| Handle Hurdles | `Level_HandleHurdles` | 2 | | [ ] |
+| Handle Hurdles | `Level_HandleHurdles` | 2 | | [x] 2026-12-01 |
 | Strange Attractor | `Level_StrangeAttractor` | 14 | | [ ] |
 | Go with the flow | `Level_GoWithTheFlow01` | 9 | spawner | [ ] |
 | Rush Hour I | `Level_TrafficJam_01` | 0 | spawner + 11 quads `MarqueeLights` | [ ] |
