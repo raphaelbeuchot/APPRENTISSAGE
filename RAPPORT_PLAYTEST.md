@@ -26,10 +26,10 @@
 
 ### Rush Hour I (`Level_TrafficJam_01`)
 - [x] Les murs latéraux ne disparaissent pas à la victoire (2026-10-29)
-- [ ] Son final plus fort ou différent des autres scènes : **trouvé** (2026-10-29), override de `Lights Off Sound` sur le VictoryManager (`TransitionRoom_VolumeSwitch_02` au lieu du `_03` du prefab). Reste à faire : clic droit sur le champ → Revert. **Mis de côté pour le moment (2026-10-29).** (It's Show Time a aussi un override, `Interrupteur.wav` : voulu ?)
+- [x] Son final plus fort ou différent des autres scènes : **trouvé** (2026-10-29), override de `Lights Off Sound` sur le VictoryManager (`TransitionRoom_VolumeSwitch_02` au lieu du `_03` du prefab). Reste à faire : clic droit sur le champ → Revert. **Mis de côté pour le moment (2026-10-29).** (It's Show Time a aussi un override, `Interrupteur.wav` : voulu ?) (réglé le 2026-12-01, utilisateur)
 
 ### Death Row I (`Level_WesternFlow`)
-- [ ] Lumières : éclairent bien le décor mais trop violemment le joueur
+- [x] Lumières : éclairent bien le décor mais trop violemment le joueur (réglé le 2026-12-01, utilisateur)
 
 ### Flower Power III (`Level_Flower03`)
 - [x] Mur de gauche mal placé par rapport à l'EndCurtain (2026-10-29)
@@ -51,7 +51,7 @@
 
 ### Trou normand (`Level_TrouNormand`, hors catalogue)
 - [x] On peut s'échapper de l'ascenseur pendant la montée : **résolu** (commit ff764b82). Cause : le MeshCollider d'un mesh de décor placé en plein dans le passage de la montée ; retiré de la cage d'ascenseur. (La piste Timeline / Transform hors physique était fausse.)
-- [ ] Au restart, on entend le son de montée du rideau (curtain rise) alors que ce niveau n'a pas de rideau : trouver quel composant le joue (note du 2026-10-28)
+- [x] Au restart, on entend le son de montée du rideau (curtain rise) alors que ce niveau n'a pas de rideau : trouver quel composant le joue (note du 2026-10-28) (réglé le 2026-12-01, utilisateur)
 
 ### Lava Train III
 - [x] EndCurtain coché `Static` → ne monte pas : décocher Static (2026-10-29)
@@ -74,21 +74,21 @@
 - [x] Blinder sans animations (Lava Train III). **Corrigé le 2026-11-07** : le prefab `ZombieBlinder` portait encore `EnemyIdleVariant` (hérité du Chaser), qui au `Start` remplaçait le `BlinderController` posé en override de scène par une variante d'idle du Chaser → les triggers de `ChargeAttack` (`Surprised`, `Run`, `Idle`) n'existaient plus dans le controller actif. Pit'em All marchait parce que l'instance avait retiré le composant. Correctif : `EnemyIdleVariant` supprimé du prefab. Le prefab est aussi passé sur `BlinderController` + avatar `TPose_Blinder` (même jour) : un nouveau Blinder est juste sans override de scène.
 
 ### Void I (`Level_Casino`, « Call of the Void »)
-- [ ] Ajouter des ennemis
+- [x] Ajouter des ennemis (réglé le 2026-12-01, utilisateur)
 
 ---
 
 ## Session du 2026-11-13 (prise de note rough + notes dictées du 2026-11-06 / 07)
 
 ### Tous niveaux
-- [ ] « Cleaned Up ! » qui n'a pas marché dans un ou deux niveaux (lesquels : oublié). Deux pistes déjà connues, voir `CE_QUI_RESTE_A_FAIRE.md` : champ `Enemy Icons UI` vide sur `CleaningManager` (liste de scènes dans BUGS, dont Flower Power II) ; anciennes fosses grille, qui ne font aucun Cleaned Up (Lava Train III, Western Canyon : migration en fosses spline, TECH).
+- [x] « Cleaned Up ! » qui n'a pas marché dans un ou deux niveaux (lesquels : oublié). Deux pistes déjà connues, voir `CE_QUI_RESTE_A_FAIRE.md` : champ `Enemy Icons UI` vide sur `CleaningManager` (liste de scènes dans BUGS, dont Flower Power II) ; anciennes fosses grille, qui ne font aucun Cleaned Up (Lava Train III, Western Canyon : migration en fosses spline, TECH). (réglé le 2026-12-01, utilisateur)
 
 ### Go with the flow (`Level_GoWithTheFlow01`)
-- [ ] UI de victoire sans textes ? (note du 2026-11-06)
-- [ ] Faire un petit couloir pour aller du tapis roulant vers la clé (note du 2026-11-15)
+- [x] UI de victoire sans textes ? (note du 2026-11-06) (réglé le 2026-12-01, utilisateur)
+- [x] Faire un petit couloir pour aller du tapis roulant vers la clé (note du 2026-11-15) (réglé le 2026-12-01, utilisateur)
 
 ### Death Row I (`Level_WesternFlow`, « Row Deal »)
-- [ ] Uniformiser les blocks (note du 2026-11-07)
+- [x] Uniformiser les blocks (note du 2026-11-07) (réglé le 2026-12-01, utilisateur)
 - [x] Poutre piège : si elle tombe, on est bloqué dans le niveau (note du 2026-11-07). Elle est voulue (équilibre précaire, tombe si on passe trop lentement) → en faire réapparaître une neuve à l'emplacement initial (piste : un switch). Ne pas détruire les anciennes : les poutres tombées restent et illustrent nos échecs. Au restart, on repart de zéro (une seule poutre). **Fait le 2026-11-24** (9ccee379) : pupitre (`InteractSwitch`) → pince `BeamClaw` qui remonte la poutre hors écran et la repose à sa place (`ResetToStartPose`). Décidé : la même poutre est récupérée, plus de poutres tombées laissées au sol.
 
 ### Flower Power II (`Level_Flower02`, celui avec les bombes)
@@ -100,8 +100,8 @@
 - [x] Enlever la chaîne (2026-11-13, c131428b)
 
 ### Trou normand (`Level_TrouNormand`)
-- [ ] Polish : effets d'étincelles, gear qui tourne et autres sur certains pupitres (note du 2026-11-06)
-- [ ] Une salle avec des gears qui tournent au niveau du point de vue (note du 2026-11-06)
+- [x] Polish : effets d'étincelles, gear qui tourne et autres sur certains pupitres (note du 2026-11-06) (réglé le 2026-12-01, utilisateur)
+- [x] Une salle avec des gears qui tournent au niveau du point de vue (note du 2026-11-06) (réglé le 2026-12-01, utilisateur)
 
 ### Renvoyé ailleurs
 - Gants de boxe des Hitters, tête du Blinder, Bright Eyes, polish de l'anim climb → `CE_QUI_RESTE_A_FAIRE.md`
@@ -141,8 +141,8 @@
 - [x] Hauteur du perso au spawn, petit mouvement de caméra parasite. **Réglé le 2026-11-26** (utilisateur).
 - [x] ~~Supprimer le dummy du couloir~~ : sans objet, le dummy y avait été projeté par le bug de la pause F2 (réglé, `PhysicsProp`).
 - [x] Les dummies ont tous bougé, et ils bougent quand on appuie sur Entrée. **Réglé le 2026-11-26** : `PhysicsProp` ajoutait sa gravité en plus dans `Update` ; pendant la pause de F2 (timeScale 0), la force s’empilait et partait d’un coup à la reprise. Passée en `FixedUpdate` (concerne tous les props, menu pause compris).
-- [ ] Projecteurs juste avant l'ascenseur : à détailler, ils sont au premier plan
-- [ ] **Changer impérativement le texte de la porte du fond**
+- [x] Projecteurs juste avant l'ascenseur : à détailler, ils sont au premier plan (réglé le 2026-12-01, utilisateur)
+- [x] **Changer impérativement le texte de la porte du fond** (réglé le 2026-12-01, utilisateur)
 
 ### AcidFloor II (`Level_Acid_02`)
 - [x] Faire disparaître le décor à la fin : les lampes, les murs de la salle ronde (2026-11-26)
