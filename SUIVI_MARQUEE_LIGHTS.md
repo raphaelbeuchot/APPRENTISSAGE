@@ -28,13 +28,13 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | Lava Train II | `Level_LavaTrain02` | 0 | | [x] 2026-12-01 |
 | Trou normand | `Level_TrouNormand` | 0 | | [x] 2026-12-01 |
 | Heart goes Broom | `Level_Acid_02` | 0 | | [x] 2026-12-01 |
-| AcidFloor I | `Level_Acid_01` | 24 | | [x] 2026-12-01 |
+| AcidFloor I | `Level_Acid_01` | 24 | | [x] 2026-12-01, marquees retirées |
 | Flower Power II | `Level_Flower01` | 24 | spawner | [x] 2026-12-01 |
 | Pit'em All | `Level_Pit'em All` | 2 | | [x] 2026-12-01 |
 | Western Canyon | `Level_WesternCanyon` | 0 | | [x] 2026-12-01 |
 | Lava Train III | `Level_LavaTrain03` | 0 | (système retiré au level art du 2026-12-01) | [x] 2026-12-01 |
 | Flower Power III | `Level_Flower02` | 26 | spawner | [x] 2026-12-01 |
-| Void I | `Level_Casino` | 24 | | [x] 2026-12-01 |
+| Void I | `Level_Casino` | 24 | | [x] 2026-12-01, marquees retirées |
 | Rush Hour IV | `Level_TrafficJam_04` | 0 | | [x] 2026-12-01 |
 
 Hors démo mais avec des marquees (pour mémoire) : multi (`Level_Race_Lava`, `Level_Race_Slippery`, `Level_CoinRace_Lava`), `Level_GoWithTheFlow02`, `Level_Manage the Staff`.
