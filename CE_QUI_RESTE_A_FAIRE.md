@@ -14,7 +14,7 @@
 
 ## 🐛 BUGS
 
-- [ ] 🟡 **Ombre du perso (BlobShadow) visible pendant la victoire** (note F2 du 2026-11-30, Handle Hurdles ; tous les niveaux) : `PlayerVictoryScale` cache le mesh, le balai et le spray, pas le Decal Projector de l'ombre. Elle doit disparaître avec le perso et revenir avec lui (`ShowPlayerMesh`, avant la TransitionRoom).
+- [x] 🟡 **Ombre du perso (BlobShadow) visible pendant la victoire** (**réglé le 2026-12-01**) (note F2 du 2026-11-30, Handle Hurdles ; tous les niveaux) : `PlayerVictoryScale` cache le mesh, le balai et le spray, pas le Decal Projector de l'ombre. Elle doit disparaître avec le perso et revenir avec lui (`ShowPlayerMesh`, avant la TransitionRoom).
 
 - [x] **Barre de vie à 2 pips au lancement** (noté le 2026-11-19) : override 50 PV par pip dans GoWithTheFlow01, retiré le 2026-11-20 (035f801e).
 

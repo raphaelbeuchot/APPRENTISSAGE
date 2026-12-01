@@ -101,7 +101,14 @@ public class BlobShadow : MonoBehaviour
 
     private void OnEnable()
     {
-        if (projector != null) projector.enabled = true;
+        // Repart de zero : l'ombre revient en fondu (ex. reapparition du perso apres les vagues de victoire)
+        currentOpacity = 0f;
+        opacityVelocity = 0f;
+        if (projector != null)
+        {
+            projector.fadeFactor = 0f;
+            projector.enabled = true;
+        }
     }
 
     private void OnDisable()

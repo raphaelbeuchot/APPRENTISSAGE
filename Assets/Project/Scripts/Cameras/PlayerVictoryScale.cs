@@ -64,9 +64,14 @@ public class PlayerVictoryScale : MonoBehaviour
         SetWeaponsVisible(true);
     }
 
-    // Balai et spray suivent le mesh du perso (ils restaient affiches seuls pendant les vagues)
+    // Balai, spray et ombre suivent le mesh du perso (ils restaient affiches seuls pendant les vagues)
     private void SetWeaponsVisible(bool visible)
     {
+        // Ombre : son projecteur est un objet a part, coupe par OnDisable de BlobShadow
+        BlobShadow blob = GetComponentInParent<BlobShadow>();
+        if (blob == null) blob = GetComponentInChildren<BlobShadow>();
+        if (blob != null) blob.enabled = visible;
+
         PlayerLoadout loadout = GetComponentInParent<PlayerLoadout>();
         if (loadout == null) loadout = GetComponentInChildren<PlayerLoadout>();
         if (loadout == null) return;
