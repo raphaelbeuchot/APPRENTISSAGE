@@ -34,6 +34,14 @@ public class BossEndRun : MonoBehaviour
              "coupure nette au noir, sans fondu. Vide = rien.")]
     [SerializeField] private DoorBasic finalDoor;
 
+    [Header("Ecran bilan")]
+    [Tooltip("Duree de l'appui long sur A / Entree pour quitter (s)")]
+    [Min(0f)] [SerializeField] private float holdToQuit = 2f;
+    [Tooltip("Couleur de depart de \"Maintenir A pour quitter\" (rouge des menus du MainMenu)")]
+    [SerializeField] private Color quitBaseColor = new Color(0.31f, 0f, 0f, 1f);
+    [Tooltip("Couleur qui remplit le texte de gauche a droite pendant l'appui")]
+    [SerializeField] private Color quitFillColor = new Color(1f, 0.85f, 0.1f, 1f);
+
     private PlayerPhysicsMovement player;
     private bool playing;
     private bool reachedWaypoint;
@@ -160,11 +168,20 @@ public class BossEndRun : MonoBehaviour
         // 4. Bilan de la partie par-dessus le noir ; Quitter (Submit / Entree) -> menu principal
         Canvas fadeCanvas = fadeImage != null ? fadeImage.canvas : null;
         int order = fadeCanvas != null ? fadeCanvas.rootCanvas.sortingOrder + 1 : 1000;
-        EndRunSummaryUI summary = EndRunSummaryUI.Show(order);
+        EndRunSummaryUI summary = EndRunSummaryUI.Show(order, quitBaseColor, quitFillColor);
         // Bilan dans le CanvasBave avec son propre noir : l'image noire de fin s'efface, le cadre TV revient par-dessus
         if (summary.InCameraCanvas) SetFadeAlpha(0f);
-        yield return null; // l'appui qui a ouvert le bilan ne vaut pas Quitter
-        yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return) || Input.GetButtonDown("Submit"));
+
+        // Appui long pour quitter : l'appui qui a ouvert le bilan doit d'abord etre relache ; lacher avant la fin = jauge a zero
+        yield return null;
+        yield return new WaitUntil(() => !SubmitHeld());
+        float held = 0f;
+        while (held < holdToQuit)
+        {
+            held = SubmitHeld() ? held + Time.unscaledDeltaTime : 0f;
+            summary.SetHoldProgress(holdToQuit > 0f ? held / holdToQuit : 1f);
+            yield return null;
+        }
         UIAudioPlayer uiAudio = FindObjectOfType<UIAudioPlayer>();
         if (uiAudio != null) uiAudio.PlayA();
 
@@ -192,6 +209,12 @@ public class BossEndRun : MonoBehaviour
         }
 
         player.SetForcedMove(runDirection);
+    }
+
+    // Submit de l'Input Manager (A / Entree / Espace) ou Entree
+    private static bool SubmitHeld()
+    {
+        return Input.GetButton("Submit") || Input.GetKey(KeyCode.Return);
     }
 
     private void SetFadeAlpha(float a)

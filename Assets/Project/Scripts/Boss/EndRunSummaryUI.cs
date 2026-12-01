@@ -7,9 +7,9 @@ using UnityEngine.UI;
 ///   Libelle ............................ valeur
 /// Construit entierement par le code (aucun objet a poser dans la scene) : appele par BossEndRun.
 /// Lignes : niveaux reussis du premier coup, detections de la sentinelle (essai reussi de chaque niveau),
-/// morts (vraies morts de toute la partie). Puis "Quitter", seul choix, deja selectionne.
+/// morts (vraies morts de toute la partie). Puis "Maintenir A pour quitter" (appui long, jauge de gauche a droite).
 /// Chiffres : LevelProgressionManager (bilan de la partie en cours, 0 si le boss est lance hors MainMenu).
-/// Textes : Sheet VF (cles endrun.*, common.quit). Style : police et couleurs du menu pause.
+/// Textes : Sheet VF (cles endrun.*, input.enter). Style : police et couleurs du menu pause.
 /// Place dans le CanvasBave du prefab UI (tele qui bave, cadre TV par-dessus) avec son propre fond noir ;
 /// BossEndRun efface alors son image noire de fin. Sans CanvasBave : Canvas Overlay au-dessus du noir.
 /// </summary>
@@ -22,10 +22,13 @@ public class EndRunSummaryUI : MonoBehaviour
     private const float LineWidth = 1000f;
     private const float LineHeight = 64f;
     private const float FontSize = 44f;
-    private const float QuitScale = 1.2f;
     private const float SpaceBeforeQuit = 70f;
 
     private TMP_FontAsset font;
+    private Color quitBaseColor;
+    private Color quitFillColor;
+    private TextMeshProUGUI quitBase;
+    private RectMask2D quitMask;
 
     /// <summary>Vrai : le bilan est dans le CanvasBave (sous le cadre TV, avec son propre fond noir) ;
     /// l'image noire de fin peut alors etre effacee pour laisser voir le cadre.</summary>
@@ -33,11 +36,13 @@ public class EndRunSummaryUI : MonoBehaviour
 
     /// <summary>Affiche le bilan : dans le CanvasBave de la scene (prefab UI) s'il existe, sinon sur un
     /// Canvas Overlay d'ordre Fallback Sorting Order (au-dessus du noir de fin, cadre TV cache).</summary>
-    public static EndRunSummaryUI Show(int fallbackSortingOrder)
+    public static EndRunSummaryUI Show(int fallbackSortingOrder, Color quitBaseColor, Color quitFillColor)
     {
         CameraCanvasBinder bave = FindObjectOfType<CameraCanvasBinder>();
         GameObject go = new GameObject("EndRunSummary", typeof(RectTransform));
         EndRunSummaryUI ui = go.AddComponent<EndRunSummaryUI>();
+        ui.quitBaseColor = quitBaseColor;
+        ui.quitFillColor = quitFillColor;
 
         if (bave != null)
         {
@@ -104,15 +109,49 @@ public class EndRunSummaryUI : MonoBehaviour
         AddLine(column, Loc.Get("endrun.detections"), detections.ToString());
         AddLine(column, Loc.Get("endrun.deaths"), deaths.ToString());
 
-        // Espace puis Quitter (seul choix : affiche selectionne, comme dans le menu pause)
+        // Espace puis "Maintenir A pour quitter" : texte de base, qui se remplit de la couleur de remplissage
+        // de gauche a droite pendant l'appui long (SetHoldProgress)
         RectTransform space = NewRect("Space", column);
         space.gameObject.AddComponent<LayoutElement>().preferredHeight = SpaceBeforeQuit;
 
-        TextMeshProUGUI quit = NewText("Quit", column, Loc.Get("common.quit"), ValueColor, TextAlignmentOptions.Center);
+        RectTransform quit = NewRect("HoldToQuit", column);
         quit.gameObject.AddComponent<LayoutElement>().preferredHeight = LineHeight;
-        quit.transform.localScale = Vector3.one * QuitScale;
+        string key = InputPrompts.Current == InputPrompts.Device.Gamepad ? "A" : Loc.Get("input.enter");
+        string quitText = string.Format(Loc.Get("endrun.holdquit"), key);
+        quitBase = NewText("Base", quit, quitText, quitBaseColor, TextAlignmentOptions.Center);
+        Stretch(quitBase.rectTransform);
+
+        quitMask = NewRect("Fill", quit).gameObject.AddComponent<RectMask2D>();
+        Stretch(quitMask.rectTransform);
+        TextMeshProUGUI fill = NewText("Text", quitMask.transform, quitText, quitFillColor, TextAlignmentOptions.Center);
+        Stretch(fill.rectTransform);
+        SetHoldProgress(0f);
 
         Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | detections " + detections + " | morts " + deaths);
+    }
+
+    /// <summary>Jauge de "Maintenir A pour quitter" : 0 = tout en couleur de base, 1 = tout rempli.
+    /// Le remplissage suit la largeur reelle du texte (pas celle de la ligne).</summary>
+    public void SetHoldProgress(float progress)
+    {
+        if (quitBase == null || quitMask == null) return;
+        progress = Mathf.Clamp01(progress);
+        // A 0, le texte de remplissage est coupe (la mise en page n'est pas encore calculee a la construction)
+        quitMask.gameObject.SetActive(progress > 0f);
+        if (progress <= 0f) return;
+
+        quitBase.ForceMeshUpdate();
+        Bounds b = quitBase.textBounds; // repere local du texte, centre sur son pivot
+        Rect r = quitBase.rectTransform.rect;
+        float fillX = Mathf.Lerp(b.min.x, b.max.x, progress);
+        quitMask.padding = new Vector4(0f, 0f, Mathf.Max(0f, r.xMax - fillX), 0f);
+    }
+
+    private static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
     // Libelle a gauche, points qui s'etirent, valeur a droite
