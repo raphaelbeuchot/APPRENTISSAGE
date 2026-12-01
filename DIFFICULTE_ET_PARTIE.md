@@ -94,6 +94,7 @@ Reste ouvert : la question 1 ci-dessus (ce qu'on compte comme une mort : vraies 
 **Discussion du 2026-12-01 :**
 - **Décidé** : afficher « Niveaux réussis du premier coup : 16/22 » (régularité : pardonne le niveau maudit ; 22/22 = Survivor).
 - **Penche pour (« peut-être »)** : nombre de morts **au total** sur la partie, plutôt qu'une moyenne par niveau. Moyenne = même classement (total ÷ nombre de niveaux), lisible seulement si le nombre de niveaux change ; médiane écartée : vaut 0 pour la plupart des joueurs (morts concentrées sur quelques niveaux). Le barème d'étoiles ci-dessus est déjà en total.
+- **Décidé** : « Morts » = **vraies morts seulement**. Les Restart / quitter sont déjà punis par « réussis du premier coup » (un Restart casse le premier coup) : les deux chiffres se partagent le travail. Répond à la question 1 ci-dessus.
 - Difficulté : une mort ne veut pas dire la même chose selon le mode (Easy : deux tirs avant de mourir). Les tirs reçus mesurent plutôt la discrétion (axe détections / Spectre), pas la réussite.
 - Côté code : compteur cumulé sur la partie à ajouter (le bilan ne garde que des oui / non) ; `LevelStatsTracker.AttemptCount` donne déjà les essais par niveau.
 
