@@ -20,7 +20,7 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | Go with the flow | `Level_GoWithTheFlow01` | 9 | spawner | [ ] |
 | Rush Hour I | `Level_TrafficJam_01` | 0 | spawner + 11 quads `MarqueeLights` | [ ] |
 | Death Row I | `Level_WesternFlow` | 4 | | [ ] |
-| Flower Power I | `Level_Flower03` | 0 | | [ ] à confirmer |
+| Flower Power I | `Level_Flower03` | 0 | | [x] 2026-12-01 |
 | TomaThrow | `Level_TomatoFest_01` | 24 | | [x] 2026-12-01 |
 | Lava Train I | `Level_LavaTrain01` | 2 | | [ ] |
 | Lava Train II | `Level_LavaTrain02` | 0 | | [ ] à confirmer |
@@ -31,7 +31,7 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | Pit'em All | `Level_Pit'em All` | 2 | | [ ] |
 | Western Canyon | `Level_WesternCanyon` | 0 | | [ ] à confirmer |
 | Lava Train III | `Level_LavaTrain03` | 0 | (système retiré au level art du 2026-12-01) | [ ] à confirmer |
-| Flower Power III | `Level_Flower02` | 26 | spawner | [ ] |
+| Flower Power III | `Level_Flower02` | 26 | spawner | [x] 2026-12-01 |
 | Void I | `Level_Casino` | 24 | | [ ] |
 | Rush Hour IV | `Level_TrafficJam_04` | 0 | | [ ] à confirmer |
 
