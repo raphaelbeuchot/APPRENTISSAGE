@@ -25511,12 +25511,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BrightEyesController
   stats: {fileID: 11400000, guid: 56f8281de24256a43a9268333d0e4791, type: 2}
   flameRenderer: {fileID: 496632967}
+  showHealthBar: 0
   healthBarUI: {fileID: 0}
   enemyDetectionRange: 8
   enemyAttractionForce: 3
   enemyLayer:
     serializedVersion: 2
     m_Bits: 0
+  detectionSpheres: []
 --- !u!65 &496632966
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -69831,7 +69833,7 @@ GameObject:
   - component: {fileID: 994921528}
   - component: {fileID: 994921531}
   m_Layer: 13
-  m_Name: Cube (6)
+  m_Name: KeyCollectibe_CylindreSOcle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69862,7 +69864,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a246de948c2ff9a46b93223e8361c608, type: 2}
+  - {fileID: 2100000, guid: 29f83e84614f87e41b904ab673aaf275, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -80823,6 +80825,8 @@ MonoBehaviour:
   quickRectRadius: 0
   quickRectBulgeX: 0
   quickRectBulgeZ: 0
+  safetyKillDelay: 3
+  safetyChecksPerSecond: 5
 --- !u!114 &1236391335
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -125623,6 +125627,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2099322821253505351, guid: ca352c5f5958c5b4795820a9ba810670, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 2143332274345380748, guid: ca352c5f5958c5b4795820a9ba810670, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.96
@@ -125662,6 +125670,10 @@ PrefabInstance:
     - target: {fileID: 2143332274345380748, guid: ca352c5f5958c5b4795820a9ba810670, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5855223166210765844, guid: ca352c5f5958c5b4795820a9ba810670, type: 3}
+      propertyPath: m_Mesh
+      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

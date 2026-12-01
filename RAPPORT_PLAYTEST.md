@@ -161,7 +161,7 @@
 ## Session du 2026-12-01 (prise de note rapide)
 
 ### Western Canyon (`Level_WesternCanyon`)
-- [ ] Porte à décaler : elle mange le décor
+- [x] Porte à décaler : elle mange le décor (2026-12-01)
 - [ ] Échelles praticables
 
 ### Trou normand (`Level_TrouNormand`)
@@ -175,7 +175,7 @@
 - [ ] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull
 
 ### Lava Train
-- [ ] Changer la couleur du cylindre qui tient la clé
+- [x] Changer la couleur du cylindre qui tient la clé (2026-12-01)
 
 ### Renvoyé ailleurs
 - Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
