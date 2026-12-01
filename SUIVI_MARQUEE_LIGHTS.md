@@ -21,7 +21,7 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | Rush Hour I | `Level_TrafficJam_01` | 0 | spawner + 11 quads `MarqueeLights` | [ ] |
 | Death Row I | `Level_WesternFlow` | 4 | | [ ] |
 | Flower Power I | `Level_Flower03` | 0 | | [ ] à confirmer |
-| TomaThrow | `Level_TomatoFest_01` | 24 | | [ ] |
+| TomaThrow | `Level_TomatoFest_01` | 24 | | [x] 2026-12-01 |
 | Lava Train I | `Level_LavaTrain01` | 2 | | [ ] |
 | Lava Train II | `Level_LavaTrain02` | 0 | | [ ] à confirmer |
 | Trou normand | `Level_TrouNormand` | 0 | | [ ] à confirmer |
