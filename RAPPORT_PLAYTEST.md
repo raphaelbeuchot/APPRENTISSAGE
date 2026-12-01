@@ -184,6 +184,15 @@
 ### Go with the flow (`Level_GoWithTheFlow01`)
 - [x] Spawn du perso pas calé, saut de caméra au départ (note F2 du 2026-11-30) : réglé le 2026-12-01 (utilisateur)
 
+### It's Show Time
+- [x] Enlever la croix au niveau de la sentinelle (note F2) : `Test Croix Rouge` 1 et 2 retirés (2026-12-01, utilisateur)
+
+### Heart goes Broom (`Level_Acid_02`)
+- [x] Enlever les colliders des passerelles (note F2) : `Colliders_Left` / `Colliders_Right` retirés, plus du level art (2026-12-01, utilisateur)
+
+### Tous niveaux
+- [x] Marquee lights enfoncées de moitié dans leur mur (note F2, Ice) : suivi clos dans `SUIVI_MARQUEE_LIGHTS.md` (2026-12-01)
+
 ### Renvoyé ailleurs
 - Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
 - Écran de complétion, étoiles, secrets (`DIFFICULTE_ET_PARTIE.md`)

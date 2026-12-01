@@ -176,7 +176,7 @@
   spawn persopas calé saut camzera au depart
 - [x] **Level_Ice** — 2026-12-01 17:58 — pos (4.1, 0.0, 13.6)
   dans tous le sniveaux concernés, enfoncer les marqueelights a la moitié ds leur murs de ref → suivi dans SUIVI_MARQUEE_LIGHTS.md
-- [ ] **Level_It's Show Time** — 2026-12-01 19:00 — pos (4.9, 0.0, 27.2)
+- [x] **Level_It's Show Time** — 2026-12-01 19:00 — pos (4.9, 0.0, 27.2)
   enlever la croix au niveau de la sentinelle
-- [ ] **Level_Acid_02** — 2026-12-01 19:16 — pos (3.7, 0.0, 28.6)
+- [x] **Level_Acid_02** — 2026-12-01 19:16 — pos (3.7, 0.0, 28.6)
   enelever colliders passerelles
