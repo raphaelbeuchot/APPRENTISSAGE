@@ -156,19 +156,19 @@
   les flares a faire disparaitre. creer u gab entre zone blanche et jaune car enemy ne marhce pas sur zone jaune
 - [x] **Level_TrafficJam_04** — 2026-11-26 15:44 — pos (3.2, 0.0, -10.0)
   placer le perso derriere la start door
-- [ ] **Level_TrafficJam_04** — 2026-11-26 15:44 — pos (3.9, 0.0, -3.5)
+- [x] **Level_TrafficJam_04** — 2026-11-26 15:44 — pos (3.9, 0.0, -3.5)
   mettre les 4 phases
 - [x] **Level_TrafficJam_04** — 2026-11-26 15:46 — pos (84.6, -0.4, 76.0)
   la porte ne marche plus, celle de la fin ! pas de trasitino au noir*
-- [ ] **Level_TrafficJam_04** — 2026-11-27 21:32 — pos (-1.4, 0.0, 18.2)
+- [x] **Level_TrafficJam_04** — 2026-11-27 21:32 — pos (-1.4, 0.0, 18.2)
   edesactiver le ciollider de cmaera  apres la victry, verifier si il est ralluém automatiquement a lf in ?
 - [x] **Level_TrouNormand** — 2026-11-27 21:52 — pos (52.8, 10.3, 29.9)
   mettre u collider derriere les fenetres du point de vuie
 - [x] **Level_TrouNormand** — 2026-11-27 21:52 — pos (54.3, 10.3, 28.4)
   mettre un son d'engrenage
-- [ ] **Level_TrafficJam_04** — 2026-11-27 22:36 — pos (4.7, 0.0, 16.8)
+- [x] **Level_TrafficJam_04** — 2026-11-27 22:36 — pos (4.7, 0.0, 16.8)
   fenetres qui ne swap mat pas a gauche dans un immeuble
-- [ ] **Level_HandleHurdles** — 2026-11-30 15:50 — pos (4.1, 0.8, 29.1)
+- [x] **Level_HandleHurdles** — 2026-11-30 15:50 — pos (4.1, 0.8, 29.1)
   l'ombre sous le perso ne disaprait pas pendant le victory, alors qu'elle devrait reapparaitre qd le peros reapparait
 - [ ] **Level_LavaTrain03** — 2026-11-30 19:31 — pos (1.5, 0.3, 15.6)
   les pips ne sont plus blancs en chase ?

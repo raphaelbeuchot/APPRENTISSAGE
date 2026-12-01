@@ -170,6 +170,7 @@
 
 ### Rush Hour IV (boss)
 - [x] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir (réglé le 2026-12-01, utilisateur)
+- [x] Notes F2 du 2026-11-26 / 27 (4 phases, collider de caméra après la victoire, fenêtres qui ne changent pas de matériau à gauche) : réglées (2026-12-01, utilisateur)
 
 ### Strange Attractor (`Level_StrangeAttractor`)
 - [x] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull (fait le 2026-12-01, utilisateur)
