@@ -157,3 +157,27 @@
 - Texte de fin de niveau qui doit rester jusqu'au fondu (POLISH)
 - Fondu des textes de commentaire (POLISH)
 - Double tir sur rotplat (BUGS)
+
+## Session du 2026-12-01 (prise de note rapide)
+
+### Western Canyon (`Level_WesternCanyon`)
+- [ ] Porte à décaler : elle mange le décor
+- [ ] Échelles praticables
+
+### Trou normand (`Level_TrouNormand`)
+- [ ] **Pupitre qui fait apparaître des dummies** : un appui = un dummy apparaît au bout d'une pince accrochée au plafond (dans l'esprit du modèle de la poutre de Death Row I) ; appui suivant = la pince lâche le dummy, remonte, et redescend avec un nouveau dummy. Système le plus simple possible.
+- [ ] **Autre pupitre** : il fait juste monter un rideau (le composant rideau existe déjà).
+
+### Rush Hour IV (boss)
+- [ ] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir
+
+### Strange Attractor (`Level_StrangeAttractor`)
+- [ ] Acide : ajouter l'effet de profondeur du liquide (depth fade), ajouter le quad AcidSkull
+
+### Lava Train
+- [ ] Changer la couleur du cylindre qui tient la clé
+
+### Renvoyé ailleurs
+- Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
+- Écran de complétion, étoiles, secrets (`DIFFICULTE_ET_PARTIE.md`)
+- Nom du studio et du jeu (`SORTIE_DEMO.md`)

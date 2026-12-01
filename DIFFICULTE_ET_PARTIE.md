@@ -73,6 +73,24 @@ Spectre + Trompe la mort = Ghost Survivor, identifiable d'un coup d'œil.
 
 Côté code : il faudra deux compteurs cumulés sur la partie (aujourd'hui le bilan ne garde que des oui / non).
 
+## Écran de complétion : étoiles et secrets (note de l'utilisateur, 2026-12-01)
+
+Écran de complétion **après l'écran noir de fin** (fin du boss), avec :
+
+- « 2 morts » → compteur d'étoiles, **4 étoiles** au maximum. Classement selon le nombre de morts :
+
+| Morts | Étoiles |
+|---|---|
+| 0 | 4 |
+| 1 à 5 | 3 |
+| 6 à 15 | 2 |
+| 16 et plus | 1 |
+
+- Compteur d'étoiles : fond orange, étoiles obtenues en blanc.
+- « Secrets trouvés : 3/10 » (boîtes de céréales cachées, voir `CE_QUI_RESTE_A_FAIRE.md`).
+
+Reste ouvert : la question 1 ci-dessus (ce qu'on compte comme une mort : vraies morts ou aussi Restart / quitter).
+
 ## Suite
 
 1. **Écran de fin du boss** plus travaillé (aujourd'hui `DemoEndPanel`, simple écran d'options) : un texte selon la difficulté, plus Ghost / Survivor / Ghost Survivor de la partie (`RunGhost`, `RunSurvivor`, `RunUnranked`). Textes et forme : l'utilisateur.
