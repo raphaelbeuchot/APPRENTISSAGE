@@ -91,6 +91,12 @@ Côté code : il faudra deux compteurs cumulés sur la partie (aujourd'hui le bi
 
 Reste ouvert : la question 1 ci-dessus (ce qu'on compte comme une mort : vraies morts ou aussi Restart / quitter).
 
+**Discussion du 2026-12-01 :**
+- **Décidé** : afficher « Niveaux réussis du premier coup : 16/22 » (régularité : pardonne le niveau maudit ; 22/22 = Survivor).
+- **Penche pour (« peut-être »)** : nombre de morts **au total** sur la partie, plutôt qu'une moyenne par niveau. Moyenne = même classement (total ÷ nombre de niveaux), lisible seulement si le nombre de niveaux change ; médiane écartée : vaut 0 pour la plupart des joueurs (morts concentrées sur quelques niveaux). Le barème d'étoiles ci-dessus est déjà en total.
+- Difficulté : une mort ne veut pas dire la même chose selon le mode (Easy : deux tirs avant de mourir). Les tirs reçus mesurent plutôt la discrétion (axe détections / Spectre), pas la réussite.
+- Côté code : compteur cumulé sur la partie à ajouter (le bilan ne garde que des oui / non) ; `LevelStatsTracker.AttemptCount` donne déjà les essais par niveau.
+
 ## Suite
 
 1. **Écran de fin du boss** plus travaillé (aujourd'hui `DemoEndPanel`, simple écran d'options) : un texte selon la difficulté, plus Ghost / Survivor / Ghost Survivor de la partie (`RunGhost`, `RunSurvivor`, `RunUnranked`). Textes et forme : l'utilisateur.
