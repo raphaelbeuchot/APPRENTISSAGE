@@ -181,6 +181,9 @@
 ### Lava Train III (`Level_LavaTrain03`)
 - [x] Pips des Rock Variants pas blancs en poursuite (note F2 du 2026-11-30). **Réglé le 2026-12-01** : sur une plateforme `IslandPlatform`, l'IA poursuit depuis l'état `OnIslandPlatform`, que la barre ignorait ; `EnemyHealthBarManager` compte maintenant « sur une île avec une cible » comme poursuite (même règle que `SentinelDetector`).
 
+### Go with the flow (`Level_GoWithTheFlow01`)
+- [x] Spawn du perso pas calé, saut de caméra au départ (note F2 du 2026-11-30) : réglé le 2026-12-01 (utilisateur)
+
 ### Renvoyé ailleurs
 - Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
 - Écran de complétion, étoiles, secrets (`DIFFICULTE_ET_PARTIE.md`)
