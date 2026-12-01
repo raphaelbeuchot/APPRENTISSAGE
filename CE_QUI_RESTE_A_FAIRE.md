@@ -122,7 +122,7 @@
 
 - [x] 🟢 **Corps du joueur sur tapis roulant** (2026-11-23) : la rotplat entraîne maintenant le ragdoll du joueur mort (b961c1b3, `PlayerRagdoll.IsActive`) ; le `ConveyorBelt` emporte les cadavres d'ennemis mais pas encore celui du joueur. Même ajout à faire, plus tard. **✅ Fait le 2026-11-30** : ConveyorBelt emporte aussi le corps du joueur (même principe).
 - [x] 🟡 **Sol des TransitionRooms** (2026-12-01) : changer la couleur, essayer autre chose, plus rouge orangé ? **Fait le 2026-12-01** (utilisateur).
-- [ ] 🟢 **Télé qui bave : GameOver UI et LevelMenu** (2026-11-30, redemandé le 2026-12-01 pour le menu des niveaux) : restent en Overlay, à faire baver comme victoire / titre / pause / commentaires (CanvasBave + CameraCanvasBinder ; multi à part, voir MULTIJOUEUR_LOCAL.md).
+- [ ] 🟢 **Télé qui bave : GameOver UI et LevelMenu** (2026-11-30, redemandé le 2026-12-01 pour le menu des niveaux) : restent en Overlay, à faire baver comme victoire / titre / pause / commentaires (CanvasBave + CameraCanvasBinder ; multi à part, voir MULTIJOUEUR_LOCAL.md). **LevelSelect fait le 2026-12-01** (utilisateur) : liste dans un `CanvasBave` (camera de la scène, Canvas Scaler 1920×1080), toute la liste tient dans `ListContainer` (`LevelSelectUI` partage sa hauteur, plus de défilement ; marges = Rect Transform de `ListContainer`, taille du texte = prefab `LevelEntry`), cadre passé sur `Vignette_002`. Reste : GameOver UI ; ménage des doublons `CadreTV` / `VignetteTest` / ancien `ListContainer` décochés dans LevelSelect.
 
 - [ ] ⚪ **Loading screen — cercles concentriques** (idée du 2026-11-19, à discuter) : des cercles concentriques qui s'effacent un par un, depuis l'extérieur.
 

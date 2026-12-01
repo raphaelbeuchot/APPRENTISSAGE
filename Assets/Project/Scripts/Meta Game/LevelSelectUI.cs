@@ -21,16 +21,9 @@ public class LevelSelectUI : MonoBehaviour
     [SerializeField] private float selectedScale = 1.2f;
     [SerializeField] private float transitionSpeed = 10f;
 
-    [Header("Scroll")]
-    [SerializeField] private float lineHeight = 40f;
-    [SerializeField] private float lineSpacing = 0f;
-
-    private int visibleCount => Mathf.FloorToInt(listContainer.GetComponent<RectTransform>().rect.height / (lineHeight + lineSpacing));
-
     private List<LevelData> levels;
     private List<GameObject> entries = new List<GameObject>();
     private int currentSelection = 0;
-    private int scrollOffset = 0;
     private float navigationCooldown = 0f;
     private float cooldownDuration = 0.2f;
     private Vector3 normalScale = Vector3.one;
@@ -53,14 +46,12 @@ public class LevelSelectUI : MonoBehaviour
         }
 
         levels = LevelProgressionManager.Instance.GetAllLevels();
+        FitListToContainer();
         BuildList();
         UpdateVisuals();
         int startIndex = LevelProgressionManager.Instance.lastUnlockedLevelIndex;
         if (startIndex > 0 && startIndex < levels.Count)
-        {
             currentSelection = startIndex;
-            scrollOffset = Mathf.Max(0, currentSelection - 1);
-        }
     }
 
     void Update()
@@ -82,14 +73,12 @@ public class LevelSelectUI : MonoBehaviour
         if (input.y > 0.5f)
         {
             currentSelection = Mathf.Max(0, currentSelection - 1);
-            AdjustScroll();
             navigationCooldown = cooldownDuration;
             if (uiAudio != null) uiAudio.PlayUp();
         }
         else if (input.y < -0.5f)
         {
             currentSelection = Mathf.Min(totalItems - 1, currentSelection + 1);
-            AdjustScroll();
             navigationCooldown = cooldownDuration;
             if (uiAudio != null) uiAudio.PlayDown();
         }
@@ -102,14 +91,6 @@ public class LevelSelectUI : MonoBehaviour
             if (uiAudio != null) uiAudio.PlayB();
             GoBack();
         }
-    }
-
-    void AdjustScroll()
-    {
-        if (currentSelection < scrollOffset)
-            scrollOffset = currentSelection;
-        else if (currentSelection >= scrollOffset + visibleCount)
-            scrollOffset = currentSelection - visibleCount + 1;
     }
 
     void SelectCurrentOption()
@@ -137,6 +118,17 @@ public class LevelSelectUI : MonoBehaviour
         SceneManager.LoadScene(1);
     }
 
+    // Toute la liste tient dans ListContainer : le Layout Group partage sa hauteur en parts egales entre les lignes.
+    // Les marges haut / bas = le Rect Transform de ListContainer. La taille du texte reste celle du prefab LevelEntry.
+    void FitListToContainer()
+    {
+        VerticalLayoutGroup layout = listContainer.GetComponent<VerticalLayoutGroup>();
+        if (layout == null) return;
+        layout.childControlHeight = true;
+        layout.childForceExpandHeight = true;
+        layout.spacing = 0f;
+    }
+
     void BuildList()
     {
         foreach (GameObject go in entries)
@@ -145,18 +137,10 @@ public class LevelSelectUI : MonoBehaviour
 
         for (int i = 0; i < levels.Count; i++)
         {
-            GameObject entry = Instantiate(levelEntryPrefab, listContainer);
-            LayoutElement le = entry.GetComponent<LayoutElement>();
-            if (le == null) le = entry.AddComponent<LayoutElement>();
-            le.preferredHeight = lineHeight;
-            entries.Add(entry);
+            entries.Add(Instantiate(levelEntryPrefab, listContainer));
         }
 
-        GameObject retourEntry = Instantiate(levelEntryPrefab, listContainer);
-        LayoutElement lRetour = retourEntry.GetComponent<LayoutElement>();
-        if (lRetour == null) lRetour = retourEntry.AddComponent<LayoutElement>();
-        lRetour.preferredHeight = lineHeight;
-        entries.Add(retourEntry);
+        entries.Add(Instantiate(levelEntryPrefab, listContainer)); // ligne Retour
     }
 
     void UpdateVisuals()
@@ -165,12 +149,6 @@ public class LevelSelectUI : MonoBehaviour
 
         for (int i = 0; i < entries.Count; i++)
         {
-            int displayIndex = i - scrollOffset;
-            bool visible = displayIndex >= 0 && displayIndex < visibleCount;
-            entries[i].SetActive(visible);
-
-            if (!visible) continue;
-
             TMP_Text nameText = entries[i].transform.Find("LevelName")?.GetComponent<TMP_Text>();
 
             bool isRetour = i == levels.Count;

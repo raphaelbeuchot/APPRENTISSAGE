@@ -62,8 +62,8 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_WesternFlow.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower03 (Flower Power III)", priority = 9)]
-    private static void Open_Solo_Level_Flower03__Flower_Power_III_()
+    [MenuItem("Scene/Solo/Level_Flower03 (Flower Power I)", priority = 9)]
+    private static void Open_Solo_Level_Flower03__Flower_Power_I_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower03.unity");
@@ -179,8 +179,8 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Acid_01.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power I)", priority = 20)]
-    private static void Open_Solo_Level_Flower01__Flower_Power_I_()
+    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power II)", priority = 20)]
+    private static void Open_Solo_Level_Flower01__Flower_Power_II_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower01.unity");
@@ -207,8 +207,8 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_LavaTrain03.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power II)", priority = 24)]
-    private static void Open_Solo_Level_Flower02__Flower_Power_II_()
+    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 24)]
+    private static void Open_Solo_Level_Flower02__Flower_Power_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower02.unity");
