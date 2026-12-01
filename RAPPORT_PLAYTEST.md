@@ -165,8 +165,8 @@
 - [ ] Échelles praticables
 
 ### Trou normand (`Level_TrouNormand`)
-- [ ] **Pupitre qui fait apparaître des dummies** : un appui = un dummy apparaît au bout d'une pince accrochée au plafond (dans l'esprit du modèle de la poutre de Death Row I) ; appui suivant = la pince lâche le dummy, remonte, et redescend avec un nouveau dummy. Système le plus simple possible.
-- [ ] **Autre pupitre** : il fait juste monter un rideau (le composant rideau existe déjà).
+- [x] **Pupitre qui fait apparaître des dummies** (fait le 2026-12-01, version simplifiée par l'utilisateur : un dummy suspendu à une grue tombe au press, sans code) : un appui = un dummy apparaît au bout d'une pince accrochée au plafond (dans l'esprit du modèle de la poutre de Death Row I) ; appui suivant = la pince lâche le dummy, remonte, et redescend avec un nouveau dummy. Système le plus simple possible.
+- [x] **Autre pupitre** (fait le 2026-12-01) : il fait juste monter un rideau (le composant rideau existe déjà).
 
 ### Rush Hour IV (boss)
 - [x] Un material de building (fenêtres allumées) reste allumé quand tout est censé être noir (réglé le 2026-12-01, utilisateur)
