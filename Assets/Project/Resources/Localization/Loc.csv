@@ -8,13 +8,13 @@ Niveaux,level.attractor,Strange Attractor,Attracteur étrange,Nom + titre de lan
 Niveaux,level.flow,Go with the Flow !,Suivre le courant,Nom + titre de lancement,LevelCatalog : GoWithTheFlow01 (levelName « Go with the flow » + launchText),levelName sans majuscule ni « ! » : un seul texte proposé
 Niveaux,level.rush.launch,Rush Hour !,Heure de pointe,Titre de lancement,LevelCatalog : TrafficJam_01 (launchText),
 Niveaux,level.rush1.name,Rush Hour I,Heure de pointe I,Nom dans la sélection de niveau,LevelCatalog : TrafficJam_01 (levelName),
-Niveaux,level.rush4.name,Rush Hour IV,Heure de pointe IV,Nom dans la sélection de niveau (boss),LevelCatalog : TrafficJam_04 (levelName),
+Niveaux,level.rush4.name,Rush Hour IV,Super Banco !,Nom dans la sélection de niveau (boss),LevelCatalog : TrafficJam_04 (levelName),
 Niveaux,level.rush4.launch,Super Banco !,Super Banco !,Titre de lancement (boss),LevelCatalog : TrafficJam_04 (launchText),référence télé : garder tel quel ?
 Niveaux,level.deathrow.name,Death Row I,Couloir de la mort I,Nom dans la sélection de niveau,LevelCatalog : WesternFlow (levelName),
 Niveaux,level.deathrow.launch,Row Deal,Couloir de la mort,Titre de lancement,LevelCatalog : WesternFlow (launchText),jeu de mots : à trouver
-Niveaux,level.flower1.name,Flower Power I,Flower Power I,Nom dans la sélection de niveau,LevelCatalog : Flower01 (levelName),
-Niveaux,level.flower2.name,Flower Power II,Flower Power II,Nom dans la sélection de niveau,LevelCatalog : Flower02 (levelName),
-Niveaux,level.flower3.name,Flower Power III,Flower Power III,Nom dans la sélection de niveau,LevelCatalog : Flower03 (levelName),
+Niveaux,level.flower1.name,Flower Power I,Flower Power I,Nom dans la sélection de niveau,"LevelCatalog : Flower03 (levelName), 1er Flower du jeu",
+Niveaux,level.flower2.name,Flower Power II,Flower Power II,Nom dans la sélection de niveau,"LevelCatalog : Flower01 (levelName), 2e Flower du jeu",
+Niveaux,level.flower3.name,Flower Power III,Flower Power III,Nom dans la sélection de niveau,"LevelCatalog : Flower02 (levelName), 3e Flower du jeu",
 Niveaux,level.flower.launch,Flower Power !,Flower Power,Titre de lancement,"LevelCatalog : Flower01, Flower02, Flower03 (launchText)",Flower03 écrit sans « ! » : harmonisé ici
 Niveaux,level.tomato,TomaThrow,,Nom + titre de lancement,LevelCatalog : TomatoFest_01 (levelName + launchText),jeu de mots : à trouver
 Niveaux,level.lava1.name,Lava Train I,Train de lave I,Nom dans la sélection de niveau,LevelCatalog : LavaTrain01 (levelName),
@@ -22,14 +22,14 @@ Niveaux,level.lava2.name,Lava Train II,Train de lave II,Nom dans la sélection d
 Niveaux,level.lava3.name,Lava Train III,Train de lave III,Nom dans la sélection de niveau,LevelCatalog : LavaTrain03 (levelName),
 Niveaux,level.lava.launch,Magma Mia !,Magma Mia !,Titre de lancement,"LevelCatalog : LavaTrain01, 02, 03 (launchText)",le jeu de mots marche aussi en français ?
 Niveaux,level.trounormand.name,Trou Normand,Trou normand,Nom dans la sélection de niveau,LevelCatalog : TrouNormand (levelName),écrit « TrouNormand » dans le catalogue ; pas de titre de lancement
-Niveaux,level.acid2.name,Heart goes Broom,,Nom dans la sélection de niveau,LevelCatalog : Acid_02 (levelName),jeu de mots : à trouver
+Niveaux,level.acid2.name,Heart goes Broom,Un bon coup de balai,Nom dans la sélection de niveau,LevelCatalog : Acid_02 (levelName),jeu de mots : à trouver
 Niveaux,level.acid2.launch,Not alone anymore !,Un bon coup de balai,Titre de lancement,LevelCatalog : Acid_02 (launchText),écrit sans « ! » dans le catalogue ; tu ou vous à trancher
-Niveaux,level.acid1.name,AcidFloor I,Sol acide I,Nom dans la sélection de niveau,LevelCatalog : Acid_01 (levelName),
+Niveaux,level.acid1.name,AcidFloor I,Purple Pain,Nom dans la sélection de niveau,LevelCatalog : Acid_01 (levelName),
 Niveaux,level.acid1.launch,Purple Pain,Purple Pain,Titre de lancement,LevelCatalog : Acid_01 (launchText),jeu de mots : à trouver
 Niveaux,level.pit,Pit 'em All !,Pit'em all !,Nom + titre de lancement,LevelCatalog : Pit'em All (levelName « Pit'em All » + launchText « Pit 'em all ! »),jeu de mots : à trouver ; deux graphies dans le catalogue
 Niveaux,level.western.name,Western Canyon,Western Canyon,Nom dans la sélection de niveau,LevelCatalog : WesternCanyon (levelName),
 Niveaux,level.western.launch,Wild Wild West !,Wild wild west,Titre de lancement,LevelCatalog : WesternCanyon (launchText),titre français de la série Wild Wild West ; à valider
-Niveaux,level.void.name,Void I,Le Vide I,Nom dans la sélection de niveau,LevelCatalog : Casino (levelName),
+Niveaux,level.void.name,Void I,L'appel du vide,Nom dans la sélection de niveau,LevelCatalog : Casino (levelName),
 Niveaux,level.void.launch,Call of the Void,L'appel du vide,Titre de lancement + nom de niveau dans le menu multi,LevelCatalog : Casino (launchText) + MultiStart (Lvl003),
 Menus,menu.newgame,New Game,Nouvelle partie,Menu principal,MainMenu (New Game),
 Menus,menu.solo,Solo,Solo,Menu principal,MainMenu (SoloTxt),
@@ -117,25 +117,25 @@ Options,difficulty.normal.desc,- The sentinel kills in two hits\n- Enemies have 
 Options,difficulty.hard.desc,- The sentinel kills in one hit\n- Enemies have twice the health,- La sentinelle tue en un coup\n- Les ennemis ont deux fois plus de vie,Légende du choix de difficulté (Hard en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),
 Tutos,tuto.toggle,Press [ToggleCameraView]\nto switch camera,Appuyez sur [ToggleCameraView]\npour changer de caméra,Panneau dans le niveau,StrangeAttractor (TMP_ToggleCamera),"texte de la scène : « Press B », mauvais bouton (Y à la manette)"
 ,,,,,,
-Fin de niveau,level.showtime.exit,"Well done, you've got the idea.","Bravo, vous avez compris le principe.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : It's Show Time (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.ice.exit,"That was easy, wasn't it?","C'était facile, n'est-ce pas ?",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Ice (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.spin.exit,Not too dizzy? Let's move on.,Pas trop la tête qui tourne ? On continue.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Go For a Spin (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.hurdles.exit,"Climbing is slow, so be careful.","Pas rapide comme grimpe, il faudra être prudent.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : HandleHurdles (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.attractor.exit,Not too hard? Then let's keep going.,Pas trop dur ? Alors on continue.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : StrangeAttractor (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.flow.exit,Thighs of steel! Well played.,Des cuisses d'acier ! Bien joué.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : GoWithTheFlow01 (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.rushhour1.exit,"No rushing, and you stay alive.","Sans précipitation, on reste en vie.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : TrafficJam_01 (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.deathrow1.exit,Was that hard? The next one is easier.,C'était dur ? Le prochain est plus facile.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : WesternFlow (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.flower3.exit,"A walk in the park, wasn't it?","Une vraie balade, n'est-ce pas ?",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Flower03 (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.showtime.exit,"Well done, you've got the idea.",Bravo ! Vous avez compris le jeu.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : It's Show Time (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.ice.exit,,,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Ice (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.spin.exit,Not too dizzy? Let's move on.,Vous ne tournez pas autour du pot !,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Go For a Spin (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.hurdles.exit,"Climbing is slow, so be careful.","Vos franchissements sont laborieux, donc dangereux.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : HandleHurdles (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.attractor.exit,Not too hard? Then let's keep going.,,Porte de la TransitionRoom (texte de sortie),LevelCatalog : StrangeAttractor (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.flow.exit,Thighs of steel! Well played.,"Accroupi, on reste en vie.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : GoWithTheFlow01 (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.rushhour1.exit,"No rushing, and you stay alive.",,Porte de la TransitionRoom (texte de sortie),LevelCatalog : TrafficJam_01 (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.deathrow1.exit,Was that hard? The next one is easier.,,Porte de la TransitionRoom (texte de sortie),LevelCatalog : WesternFlow (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.flower3.exit,"A walk in the park, wasn't it?",,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Flower03 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.tomato.exit,How about we spice things up a bit?,Et si on corsait un peu le niveau ?,Porte de la TransitionRoom (texte de sortie),LevelCatalog : TomatoFest_01 (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.lavatrain1.exit,How about we spice things up even more?,Et si on corsait encore plus le niveau ?,Porte de la TransitionRoom (texte de sortie),LevelCatalog : LavaTrain01 (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.lavatrain1.exit,How about we spice things up even more?,,Porte de la TransitionRoom (texte de sortie),LevelCatalog : LavaTrain01 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.lavatrain2.exit,What an ace! Let's see what's next.,Quel as ! Voyons la suite.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : LavaTrain02 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.trounormand.exit,Break time is over. Back to the game.,La récréation est terminée. Retour au jeu.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : TrouNormand (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.acid2.exit,"Keep the broom, it's on the house.","Gardez le balai, c'est cadeau.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Acid_02 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.acid1.exit,"A cleaning pro, huh?","Un pro du nettoyage, hein ?",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Acid_01 (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.flower1.exit,Beware of the big enemies.,Méfiez-vous des gros ennemis.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Flower01 (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.flower1.exit,Beware of the big enemies.,"Gros ennemis, gros ennuis",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Flower01 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.pitemall.exit,"Take a rest, you've earned it.","Reposez-vous, vous l'avez mérité.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Pit'em All (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.canyon.exit,Don't forget to not forget the key.,N'oubliez pas de ne pas oublier la clé.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : WesternCanyon (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.lavatrain3.exit,"That was a hot one, wasn't it?","C'était chaud, non ?",Porte de la TransitionRoom (texte de sortie),LevelCatalog : LavaTrain03 (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.flower2.exit,Your performance was dynamite.,"Votre performance, c'était de la dynamite.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Flower02 (exitText),"EN traduit par Claude, à relire"
-Fin de niveau,level.casino.exit,"One last push, you're almost there.","Un dernier effort, vous y êtes presque.",Porte de la TransitionRoom (texte de sortie),LevelCatalog : Casino (exitText),"EN traduit par Claude, à relire"
+Fin de niveau,level.casino.exit,"One last push, you're almost there.",,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Casino (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.rushhour4.exit,See you in two-player mode!,Rendez-vous dans le mode deux joueurs !,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Rush Hour IV (exitText),"EN traduit par Claude, à relire"
