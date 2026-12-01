@@ -99,27 +99,24 @@ Reste ouvert : la question 1 ci-dessus (ce qu'on compte comme une mort : vraies 
 - Difficulté : une mort ne veut pas dire la même chose selon le mode (Easy : deux tirs avant de mourir). Les tirs reçus mesurent plutôt la discrétion (axe détections / Spectre), pas la réussite.
 - Côté code : compteur cumulé sur la partie à ajouter (le bilan ne garde que des oui / non) ; `LevelStatsTracker.AttemptCount` donne déjà les essais par niveau.
 
-## Écran bilan, première version (codée le 2026-12-01, pas encore testée)
+## Écran bilan, première version (codée et validée le 2026-12-01)
 
-Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) → premier appui = **bilan** → **Quitter** (Entrée / Submit) = menu principal.
+Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) → premier appui = **bilan** → **appui long 2 s** sur A / Entrée = menu principal.
 
 | Ligne | Valeur | Source |
 |---|---|---|
 | Niveaux réussis du premier coup | 16/22 | `RunFirstTry` / `RunLevelsDone` |
-| Détections sentinelle | total | détections de l'essai réussi de chaque niveau (`RunDetections`) |
-| Morts | total | vraies morts de la partie (`RunDeaths`, compté dès `OnDying`) |
-| Quitter | | `common.quit` |
+| Nombre de détections sentinelle | total | détections de l'essai réussi de chaque niveau (`RunDetections`) |
+| Nombre de morts | total | vraies morts de la partie (`RunDeaths`, compté dès `OnDying`) |
+| Maintenir A pour quitter | | `endrun.holdquit` ({0} = A manette, `input.enter` « Entrée » au clavier) |
 
-- Code : `EndRunSummaryUI` (Boss/) construit l'écran par le code, rien à poser dans la scène ; police KeeponTruckin et couleurs du menu pause (orange, blanc). Canvas Overlay juste au-dessus de l'image noire de `BossEndRun` : **ne bave pas** (un Canvas caméra serait caché par le noir).
+- Code : `EndRunSummaryUI` (Boss/) construit l'écran par le code, rien à poser dans la scène ; police KeeponTruckin, libellés orange FFA802, valeurs blanches. Posé dans le **CanvasBave** (bave TV, cadre TV par-dessus) avec son propre fond noir ; `BossEndRun` efface alors son image noire. Sans CanvasBave : Canvas Overlay de secours.
+- Appui long : texte rouge (0.31, 0, 0, rouge des menus du MainMenu) qui se remplit de jaune FFA802 de gauche à droite en 2 s, lâcher = jauge à zéro ; l'appui qui ouvre le bilan doit d'abord être relâché. Réglages sur BOSSENDRUN (Level_TrafficJam_04, Root > ExclusionsSwap) : Hold To Quit, Quit Base Color, Quit Fill Color.
 - Compteurs dans `LevelProgressionManager` (sauvegardés, remis à zéro à New Game, seulement pendant une vraie partie lancée depuis MainMenu ; un niveau rejoué en cours de partie n'est pas recompté).
 - Essais (`LevelStatsTracker`) : PlayerPrefs garde maintenant les essais **ratés** ; une mort ou « Recommencer le niveau » (pause) en ajoute un, au plus un par chargement ; quitter puis Continuer ne compte plus. Survivor et « First try ! » suivent la même règle.
-- Textes : Sheet, `endrun.firsttry` (FR de l'utilisateur), `endrun.detections` et `endrun.deaths` (FR à écrire, EN à relire).
+- Textes : Sheet, `endrun.*` et `input.enter`, FR de l'utilisateur.
 - Pas encore : étoiles, secrets, messages personnalisés, fiche participant.
-
-**À tester :**
-1. Un niveau quelconque : mourir → victoire sans « First try ! » ; Recommencer depuis la pause → idem ; quitter au menu puis Continuer → « First try ! » toujours possible.
-2. Boss lancé depuis l'éditeur : l'écran s'affiche (chiffres à 0), mise en page, Quitter → menu principal.
-3. Vraie partie depuis MainMenu : New Game, jouer 2-3 niveaux (une mort, un Recommencer, un quitter/Continuer), puis DevPanel « Débloquer jusqu'ici » sur le boss et le finir : les chiffres doivent correspondre à ce qu'on a fait (Console : `[LevelProgression] Bilan ecran`). La partie devient non classée (marques), sans effet sur l'écran.
+- Tester sans jouer toute la partie : jouer quelques niveaux depuis MainMenu, puis lancer la scène du boss directement : le manager recharge les compteurs sauvegardés (le boss lui-même n'est pas compté).
 
 ## Suite
 
