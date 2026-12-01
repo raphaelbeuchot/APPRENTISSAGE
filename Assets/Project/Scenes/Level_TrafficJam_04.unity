@@ -1627,11 +1627,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
   inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
+  angleMaximum: 0.35
+  amplitudeFlottement: 0.15
   rapiditeFlottement: 0.5
   vitesseFlottementPlein: 2
-  raideurRessort: 60
+  raideurRessort: 30
   amortissement: 6
   inverserLeSens: 0
 --- !u!1001 &16574399
@@ -9234,17 +9234,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &133825755 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
-  m_PrefabInstance: {fileID: 133825751}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 133825753}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!1001 &136846385
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18819,7 +18808,6 @@ GameObject:
   - component: {fileID: 267719773}
   - component: {fileID: 267719772}
   - component: {fileID: 267719771}
-  - component: {fileID: 267719774}
   m_Layer: 3
   m_Name: Rideau03
   m_TagString: Untagged
@@ -18919,26 +18907,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 267719769}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &267719774
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 267719769}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!4 &267899186 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: b529e64c8efcbf8499896de24df6f28b, type: 3}
@@ -34362,17 +34330,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &467406092 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
-  m_PrefabInstance: {fileID: 1258154205}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 467406089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!4 &469150369 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: c4553cd506fc1bc4aac3a669a39dbacc, type: 3}
@@ -40841,8 +40798,8 @@ MonoBehaviour:
   outlineRange: 2
   shrinkDuration: 0.4
   growDuration: 0.2
-  usedWidth: 1.2000002
-  widthSource: {fileID: 1402757534}
+  usedWidth: 1.1999999
+  widthSource: {fileID: 1386927541}
 --- !u!23 &561584258
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -42641,11 +42598,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
   inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
+  angleMaximum: 0.35
+  amplitudeFlottement: 0.15
   rapiditeFlottement: 0.5
   vitesseFlottementPlein: 2
-  raideurRessort: 60
+  raideurRessort: 30
   amortissement: 6
   inverserLeSens: 0
 --- !u!4 &583358618 stripped
@@ -43399,7 +43356,7 @@ Transform:
   m_GameObject: {fileID: 599572435}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.37, y: 5.48, z: -5.5}
+  m_LocalPosition: {x: -4.96, y: 5.6, z: -5.5}
   m_LocalScale: {x: 17.500002, y: 10, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -43495,11 +43452,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
   inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
+  angleMaximum: 0.15
+  amplitudeFlottement: 0.3
   rapiditeFlottement: 0.3
   vitesseFlottementPlein: 2
-  raideurRessort: 60
+  raideurRessort: 30
   amortissement: 6
   inverserLeSens: 0
 --- !u!4 &599922132 stripped
@@ -45585,7 +45542,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &627479364
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -46062,6 +46019,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1435904409}
   m_SourcePrefab: {fileID: 100100000, guid: 265b95b0768b200439126120894c07a1, type: 3}
+--- !u!114 &630568484 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
+  m_PrefabInstance: {fileID: 630568483}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435904407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!1001 &631527347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53655,7 +53623,6 @@ GameObject:
   - component: {fileID: 746441047}
   - component: {fileID: 746441046}
   - component: {fileID: 746441045}
-  - component: {fileID: 746441048}
   m_Layer: 3
   m_Name: Rideau03
   m_TagString: Untagged
@@ -53755,26 +53722,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 746441043}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &746441048
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746441043}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!1001 &746813271
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62601,7 +62548,6 @@ GameObject:
   - component: {fileID: 858168754}
   - component: {fileID: 858168753}
   - component: {fileID: 858168752}
-  - component: {fileID: 858168755}
   m_Layer: 3
   m_Name: Rideau 2
   m_TagString: Untagged
@@ -62701,26 +62647,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 858168750}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &858168755
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 858168750}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!4 &858732467 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: 4147fdfa88e9aef4eba4a5ffbfebaeb1, type: 3}
@@ -80778,7 +80704,6 @@ GameObject:
   - component: {fileID: 1114402530}
   - component: {fileID: 1114402529}
   - component: {fileID: 1114402528}
-  - component: {fileID: 1114402531}
   m_Layer: 3
   m_Name: Rideau 2 (1)
   m_TagString: Untagged
@@ -80878,26 +80803,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1114402526}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1114402531
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114402526}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!1001 &1114822824
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88120,7 +88025,6 @@ GameObject:
   - component: {fileID: 1216035904}
   - component: {fileID: 1216035903}
   - component: {fileID: 1216035902}
-  - component: {fileID: 1216035905}
   m_Layer: 3
   m_Name: MetalShutter (3)
   m_TagString: Untagged
@@ -88220,26 +88124,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1216035900}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1216035905
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1216035900}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!4 &1217312085 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: 4147fdfa88e9aef4eba4a5ffbfebaeb1, type: 3}
@@ -99653,6 +99537,17 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1380846529 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
+  m_PrefabInstance: {fileID: 1380846525}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380846527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!4 &1381489539 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: 4147fdfa88e9aef4eba4a5ffbfebaeb1, type: 3}
@@ -100312,6 +100207,17 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1386927541 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
+  m_PrefabInstance: {fileID: 1386927537}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1386927539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!114 &1386927546
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -101674,17 +101580,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1402757534 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8321031686715922476, guid: 265b95b0768b200439126120894c07a1, type: 3}
-  m_PrefabInstance: {fileID: 1402757530}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1402757532}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5e8209215008414b9b511829ef1cb4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoamingObstacle
 --- !u!1001 &1402812139
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -110611,7 +110506,6 @@ GameObject:
   - component: {fileID: 1522579241}
   - component: {fileID: 1522579240}
   - component: {fileID: 1522579239}
-  - component: {fileID: 1522579242}
   m_Layer: 3
   m_Name: MetalShutter (4)
   m_TagString: Untagged
@@ -110711,26 +110605,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1522579237}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1522579242
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1522579237}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!4 &1523754736 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: c4553cd506fc1bc4aac3a669a39dbacc, type: 3}
@@ -120831,7 +120705,6 @@ GameObject:
   - component: {fileID: 1644610188}
   - component: {fileID: 1644610187}
   - component: {fileID: 1644610186}
-  - component: {fileID: 1644610189}
   m_Layer: 3
   m_Name: MetalShutter (3)
   m_TagString: Untagged
@@ -120931,26 +120804,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1644610184}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1644610189
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1644610184}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!1 &1645193019
 GameObject:
   m_ObjectHideFlags: 0
@@ -126446,7 +126299,7 @@ Transform:
   m_GameObject: {fileID: 1723511284}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.05961491, w: 0.9982215}
-  m_LocalPosition: {x: 6.16, y: -0.47, z: -0.67}
+  m_LocalPosition: {x: 6.16, y: -0.47, z: -0.85}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -127615,7 +127468,6 @@ GameObject:
   - component: {fileID: 1738482290}
   - component: {fileID: 1738482289}
   - component: {fileID: 1738482288}
-  - component: {fileID: 1738482291}
   m_Layer: 3
   m_Name: MetalShutter (4)
   m_TagString: Untagged
@@ -127715,26 +127567,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1738482286}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1738482291
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1738482286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1719f5d9ece42644ca93a02cd541f526, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
-  inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
-  rapiditeFlottement: 0.3
-  vitesseFlottementPlein: 2
-  raideurRessort: 60
-  amortissement: 6
-  inverserLeSens: 0
 --- !u!4 &1739225950 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2971840628774419974, guid: b529e64c8efcbf8499896de24df6f28b, type: 3}
@@ -142110,8 +141942,8 @@ MonoBehaviour:
   outlineRange: 2
   shrinkDuration: 0.4
   growDuration: 0.2
-  usedWidth: 1.0000001
-  widthSource: {fileID: 133825755}
+  usedWidth: 1
+  widthSource: {fileID: 1380846529}
 --- !u!23 &1928467117
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -148303,8 +148135,8 @@ MonoBehaviour:
   outlineRange: 2
   shrinkDuration: 0.4
   growDuration: 0.2
-  usedWidth: 1.0000001
-  widthSource: {fileID: 467406092}
+  usedWidth: 1.0000004
+  widthSource: {fileID: 630568484}
 --- !u!23 &2015631814
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -151634,11 +151466,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
   inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
+  angleMaximum: 0.15
+  amplitudeFlottement: 0.3
   rapiditeFlottement: 0.3
   vitesseFlottementPlein: 2
-  raideurRessort: 60
+  raideurRessort: 30
   amortissement: 6
   inverserLeSens: 0
 --- !u!1 &2062505079
@@ -154003,11 +153835,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurtainSway
   inclinaisonParVitesse: 0
-  angleMaximum: 0.1
-  amplitudeFlottement: 0.02
+  angleMaximum: 0.15
+  amplitudeFlottement: 0.3
   rapiditeFlottement: 0.3
   vitesseFlottementPlein: 2
-  raideurRessort: 60
+  raideurRessort: 30
   amortissement: 6
   inverserLeSens: 0
 --- !u!4 &2101126375 stripped
