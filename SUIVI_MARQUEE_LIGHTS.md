@@ -27,7 +27,7 @@ Un niveau à 0 partout peut quand même en avoir (copie dépaquetée, autre mat�
 | Trou normand | `Level_TrouNormand` | 0 | | [ ] à confirmer |
 | Heart goes Broom | `Level_Acid_02` | 0 | | [ ] à confirmer |
 | AcidFloor I | `Level_Acid_01` | 24 | | [ ] |
-| Flower Power II | `Level_Flower01` | 24 | spawner | [ ] |
+| Flower Power II | `Level_Flower01` | 24 | spawner | [x] 2026-12-01 |
 | Pit'em All | `Level_Pit'em All` | 2 | | [ ] |
 | Western Canyon | `Level_WesternCanyon` | 0 | | [ ] à confirmer |
 | Lava Train III | `Level_LavaTrain03` | 0 | (système retiré au level art du 2026-12-01) | [ ] à confirmer |
