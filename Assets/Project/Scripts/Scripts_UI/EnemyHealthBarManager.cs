@@ -202,8 +202,11 @@ public class EnemyHealthBarManager : MonoBehaviour
 
             EnemyAI_AStar ai = enemy.GetComponent<EnemyAI_AStar>();
             EnemyStats stats = ai != null ? ai.stats : null;
+            // Sur une ile (layer IslandPlatform), l'IA poursuit depuis l'etat OnIslandPlatform :
+            // poursuite = elle a une cible (meme regle que SentinelDetector)
             bool isChasing = ai != null && (ai.currentState == EnemyAI_AStar.State.Chasing
-                                          || ai.currentState == EnemyAI_AStar.State.Attacking);
+                                          || ai.currentState == EnemyAI_AStar.State.Attacking
+                                          || (ai.currentState == EnemyAI_AStar.State.OnIslandPlatform && ai.targetHuman != null));
 
             // recentlyHitBySentinel (flash "je viens de me faire tirer dessus") volontairement
             // retire de shouldIgnoreDistance (2026) : ce flag est sur l'ennemi, pas par joueur --
