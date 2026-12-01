@@ -64,13 +64,18 @@ public class LevelProgressionManager : MonoBehaviour
     private const string PREFS_CATALOG_SIGNATURE = "CatalogSignature";
 
     // --- Bilan de la partie en cours (remis a zero a New Game) ---
-    // Survivor : chaque niveau reussi au premier essai (LevelStatsTracker.AttemptCount, mort, Restart
-    // et quitter/Continuer rechargent le niveau). Ghost : l'essai reussi de chaque niveau sans detection.
+    // Survivor : chaque niveau reussi au premier essai (LevelStatsTracker.AttemptCount : une mort ou Recommencer le niveau
+    // depuis la pause ajoutent un essai ; quitter puis Continuer, non). Ghost : l'essai reussi de chaque niveau sans detection.
     // Non classee : une aide du DevPanel a servi. Terminee : dernier niveau de la campagne reussi.
     private const string PREFS_RUN_SURVIVOR = "RunSurvivor";
     private const string PREFS_RUN_GHOST = "RunGhost";
     private const string PREFS_RUN_UNRANKED = "RunUnranked";
     private const string PREFS_RUN_FINISHED = "RunFinished";
+    // Compteurs de la partie pour l ecran bilan (fin du boss)
+    private const string PREFS_RUN_LEVELS_DONE = "RunLevelsDone";
+    private const string PREFS_RUN_FIRST_TRY = "RunFirstTry";
+    private const string PREFS_RUN_DEATHS = "RunDeaths";
+    private const string PREFS_RUN_DETECTIONS = "RunDetections";
     // --- Marques de fin de jeu, par difficulte (permanentes : ni New Game ni le catalogue ne les effacent) ---
     private const string PREFS_ENDING_MARKS = "EndingMarks_"; // + (int)OptionsManager.Difficulty
 
@@ -81,6 +86,15 @@ public class LevelProgressionManager : MonoBehaviour
     public bool RunGhost { get; private set; }
     public bool RunUnranked { get; private set; }
     public bool RunFinished { get; private set; }
+    // Ecran bilan : niveaux reussis, dont du premier coup (essai = mort ou Recommencer le niveau ; quitter ne compte pas),
+    // vraies morts de toute la partie, detections de la sentinelle dans l essai reussi de chaque niveau
+    public int RunLevelsDone { get; private set; }
+    public int RunFirstTry { get; private set; }
+    public int RunDeaths { get; private set; }
+    public int RunDetections { get; private set; }
+
+    // Sans auto-instanciation (multi, scenes de test : ne cree pas le manager pour rien)
+    public static LevelProgressionManager Existing => _instance;
 
     void Awake()
     {
@@ -147,6 +161,8 @@ public class LevelProgressionManager : MonoBehaviour
         if (saveEnabled && !RunFinished)
         {
             UpdateRunRecord();
+            // Niveau deja reussi dans cette partie (rejoue depuis LevelSelect) : pas compte deux fois a l'ecran bilan
+            if (!completedLevels.Contains(idx)) CountRunLevel();
             if (idx == levels.Count - 1) FinishRun();
         }
 
@@ -177,6 +193,28 @@ public class LevelProgressionManager : MonoBehaviour
         if (stats.AttemptCount > 1) RunSurvivor = false;
         if (stats.DetectionCount > 0) RunGhost = false;
         Debug.Log("[LevelProgression] Bilan de partie : Survivor " + RunSurvivor + " | Ghost " + RunGhost + (RunUnranked ? " | NON CLASSEE (DevPanel)" : ""));
+    }
+
+    // Ecran bilan : un niveau de plus, du premier coup ou non, et les detections de l essai reussi
+    private void CountRunLevel()
+    {
+        RunLevelsDone++;
+        LevelStatsTracker stats = LevelStatsTracker.Instance;
+        if (stats != null)
+        {
+            if (stats.AttemptCount <= 1) RunFirstTry++;
+            RunDetections += stats.DetectionCount;
+        }
+        Debug.Log("[LevelProgression] Bilan ecran : " + RunFirstTry + "/" + RunLevelsDone + " du premier coup | Morts " + RunDeaths + " | Detections " + RunDetections);
+    }
+
+    // Une vraie mort du joueur (PlayerHealth.OnDying, via LevelStatsTracker), pendant la vraie partie seulement
+    public void RegisterRunDeath()
+    {
+        if (!saveEnabled || RunFinished) return;
+        RunDeaths++;
+        PlayerPrefs.SetInt(PREFS_RUN_DEATHS, RunDeaths);
+        PlayerPrefs.Save();
     }
 
     // Dernier niveau reussi : la partie est close, ses marques s'ajoutent a celles de sa difficulte
@@ -292,6 +330,10 @@ public class LevelProgressionManager : MonoBehaviour
         RunGhost = true;
         RunUnranked = false;
         RunFinished = false;
+        RunLevelsDone = 0;
+        RunFirstTry = 0;
+        RunDeaths = 0;
+        RunDetections = 0;
         DevFlags.UsedThisSession = false;
         Save(force: true);
         Debug.Log("[LevelProgression] Progression reinitalisee.");
@@ -369,6 +411,10 @@ public class LevelProgressionManager : MonoBehaviour
         PlayerPrefs.SetInt(PREFS_RUN_GHOST, RunGhost ? 1 : 0);
         PlayerPrefs.SetInt(PREFS_RUN_UNRANKED, RunUnranked ? 1 : 0);
         PlayerPrefs.SetInt(PREFS_RUN_FINISHED, RunFinished ? 1 : 0);
+        PlayerPrefs.SetInt(PREFS_RUN_LEVELS_DONE, RunLevelsDone);
+        PlayerPrefs.SetInt(PREFS_RUN_FIRST_TRY, RunFirstTry);
+        PlayerPrefs.SetInt(PREFS_RUN_DEATHS, RunDeaths);
+        PlayerPrefs.SetInt(PREFS_RUN_DETECTIONS, RunDetections);
         PlayerPrefs.Save();
     }
 
@@ -382,6 +428,10 @@ public class LevelProgressionManager : MonoBehaviour
         RunGhost = PlayerPrefs.GetInt(PREFS_RUN_GHOST, 0) == 1;
         RunUnranked = PlayerPrefs.GetInt(PREFS_RUN_UNRANKED, 0) == 1;
         RunFinished = PlayerPrefs.GetInt(PREFS_RUN_FINISHED, 0) == 1;
+        RunLevelsDone = PlayerPrefs.GetInt(PREFS_RUN_LEVELS_DONE, 0);
+        RunFirstTry = PlayerPrefs.GetInt(PREFS_RUN_FIRST_TRY, 0);
+        RunDeaths = PlayerPrefs.GetInt(PREFS_RUN_DEATHS, 0);
+        RunDetections = PlayerPrefs.GetInt(PREFS_RUN_DETECTIONS, 0);
 
         // Ordre du catalogue change depuis la derniere sauvegarde -> progression remise a zero.
         // Pas d'empreinte (sauvegarde anterieure a ce controle) : on adopte l'ordre actuel sans rien effacer.

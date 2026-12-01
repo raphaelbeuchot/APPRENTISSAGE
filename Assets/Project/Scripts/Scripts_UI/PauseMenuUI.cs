@@ -275,6 +275,9 @@ public class PauseMenuUI : MonoBehaviour
 
     void RestartLevel()
     {
+        // Recommencer = un essai rate (quitter, lui, ne compte pas)
+        if (LevelStatsTracker.Instance != null) LevelStatsTracker.Instance.RegisterRestart();
+
         Time.timeScale = 1f;
         AudioListener.pause = false;
         isPaused = false;

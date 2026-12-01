@@ -10,7 +10,8 @@ using UnityEngine.UI;
 /// - trigger A -> Play() : le joueur perd la main, course automatique ;
 /// - trigger B, apres le dernier texte -> Stop() : fin de la course, le joueur reprend la main ;
 /// - trigger de la porte finale -> End() : fondu au noir (Fade Image) et volume des pas a zero
-///   pendant "Fade Duration", puis le perso est fige ; ecran noir, un appui (apres Black Screen Lock) = menu principal.
+///   pendant "Fade Duration", puis le perso est fige ; ecran noir, un appui (apres Black Screen Lock) = ecran bilan
+///   (EndRunSummaryUI), puis Quitter = menu principal.
 /// </summary>
 public class BossEndRun : MonoBehaviour
 {
@@ -27,7 +28,7 @@ public class BossEndRun : MonoBehaviour
     [SerializeField] private Image fadeImage;
     [Tooltip("Duree du passage au noir (s).")]
     [Min(0f)] [SerializeField] private float fadeDuration = 4f;
-    [Tooltip("Ecran noir : duree (s) pendant laquelle aucun appui n'est pris en compte. Ensuite, un appui = menu principal.")]
+    [Tooltip("Ecran noir : duree (s) pendant laquelle aucun appui n'est pris en compte. Ensuite, un appui = ecran bilan.")]
     [Min(0f)] [SerializeField] private float blackScreenLock = 2f;
     [Tooltip("Porte finale (DoorBasic). Quand elle a fini de se refermer derriere le joueur (ForceClose) : " +
              "coupure nette au noir, sans fondu. Vide = rien.")]
@@ -151,10 +152,21 @@ public class BossEndRun : MonoBehaviour
             }
         }
 
-        // 3. Ecran noir : rien pendant blackScreenLock, puis n'importe quel appui -> menu principal
+        // 3. Ecran noir : rien pendant blackScreenLock, puis n'importe quel appui -> ecran bilan
         Debug.Log("[BOSS END RUN] Ecran noir");
         yield return new WaitForSecondsRealtime(blackScreenLock);
         yield return new WaitUntil(() => Input.anyKeyDown);
+
+        // 4. Bilan de la partie par-dessus le noir ; Quitter (Submit / Entree) -> menu principal
+        Canvas fadeCanvas = fadeImage != null ? fadeImage.canvas : null;
+        int order = fadeCanvas != null ? fadeCanvas.rootCanvas.sortingOrder + 1 : 1000;
+        EndRunSummaryUI summary = EndRunSummaryUI.Show(order);
+        // Bilan dans le CanvasBave avec son propre noir : l'image noire de fin s'efface, le cadre TV revient par-dessus
+        if (summary.InCameraCanvas) SetFadeAlpha(0f);
+        yield return null; // l'appui qui a ouvert le bilan ne vaut pas Quitter
+        yield return new WaitUntil(() => Input.GetKeyDown(KeyCode.Return) || Input.GetButtonDown("Submit"));
+        UIAudioPlayer uiAudio = FindObjectOfType<UIAudioPlayer>();
+        if (uiAudio != null) uiAudio.PlayA();
 
         Debug.Log("[BOSS END RUN] Retour au menu principal");
         Time.timeScale = 1f;

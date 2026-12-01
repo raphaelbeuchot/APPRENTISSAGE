@@ -1,0 +1,174 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Ecran bilan de fin de partie (apres l'ecran noir du boss), facon vieux generique :
+///   Libelle ............................ valeur
+/// Construit entierement par le code (aucun objet a poser dans la scene) : appele par BossEndRun.
+/// Lignes : niveaux reussis du premier coup, detections de la sentinelle (essai reussi de chaque niveau),
+/// morts (vraies morts de toute la partie). Puis "Quitter", seul choix, deja selectionne.
+/// Chiffres : LevelProgressionManager (bilan de la partie en cours, 0 si le boss est lance hors MainMenu).
+/// Textes : Sheet VF (cles endrun.*, common.quit). Style : police et couleurs du menu pause.
+/// Place dans le CanvasBave du prefab UI (tele qui bave, cadre TV par-dessus) avec son propre fond noir ;
+/// BossEndRun efface alors son image noire de fin. Sans CanvasBave : Canvas Overlay au-dessus du noir.
+/// </summary>
+public class EndRunSummaryUI : MonoBehaviour
+{
+    // Couleurs du menu pause (PauseMenuUI du prefab UI : orange = normal, blanc = selection)
+    private static readonly Color LabelColor = new Color(1f, 0.657f, 0.0094f, 1f);
+    private static readonly Color ValueColor = Color.white;
+
+    private const float LineWidth = 1000f;
+    private const float LineHeight = 64f;
+    private const float FontSize = 44f;
+    private const float QuitScale = 1.2f;
+    private const float SpaceBeforeQuit = 70f;
+
+    private TMP_FontAsset font;
+
+    /// <summary>Vrai : le bilan est dans le CanvasBave (sous le cadre TV, avec son propre fond noir) ;
+    /// l'image noire de fin peut alors etre effacee pour laisser voir le cadre.</summary>
+    public bool InCameraCanvas { get; private set; }
+
+    /// <summary>Affiche le bilan : dans le CanvasBave de la scene (prefab UI) s'il existe, sinon sur un
+    /// Canvas Overlay d'ordre Fallback Sorting Order (au-dessus du noir de fin, cadre TV cache).</summary>
+    public static EndRunSummaryUI Show(int fallbackSortingOrder)
+    {
+        CameraCanvasBinder bave = FindObjectOfType<CameraCanvasBinder>();
+        GameObject go = new GameObject("EndRunSummary", typeof(RectTransform));
+        EndRunSummaryUI ui = go.AddComponent<EndRunSummaryUI>();
+
+        if (bave != null)
+        {
+            // Plein ecran dans le CanvasBave, dessine par-dessus ses autres elements
+            go.layer = bave.gameObject.layer;
+            RectTransform rt = (RectTransform)go.transform;
+            rt.SetParent(bave.transform, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            rt.SetAsLastSibling();
+            ui.InCameraCanvas = true;
+        }
+        else
+        {
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = fallbackSortingOrder;
+            CanvasScaler scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            Debug.LogWarning("[EndRunSummary] Pas de CanvasBave (CameraCanvasBinder) dans la scene : bilan en Overlay, sans cadre TV.");
+        }
+
+        ui.Build();
+        return ui;
+    }
+
+    private void Build()
+    {
+        font = FindGameFont();
+
+        // Fond noir plein ecran (remplace l'image noire de fin, qui passerait devant le CanvasBave)
+        RectTransform background = NewRect("Background", transform);
+        background.anchorMin = Vector2.zero;
+        background.anchorMax = Vector2.one;
+        background.offsetMin = background.offsetMax = Vector2.zero;
+        Image black = background.gameObject.AddComponent<Image>();
+        black.color = Color.black;
+        black.raycastTarget = false;
+
+        // Colonne centree a l'ecran (dans le trou du cadre TV, 1170 x 894 en 1920 x 1080)
+        RectTransform column = NewRect("Lines", transform);
+        column.anchorMin = column.anchorMax = new Vector2(0.5f, 0.5f);
+        column.pivot = new Vector2(0.5f, 0.5f);
+        column.sizeDelta = new Vector2(LineWidth, 0f);
+        VerticalLayoutGroup v = column.gameObject.AddComponent<VerticalLayoutGroup>();
+        v.childAlignment = TextAnchor.MiddleCenter;
+        v.childControlWidth = true;
+        v.childControlHeight = true;
+        v.childForceExpandWidth = true;
+        v.childForceExpandHeight = false;
+        ContentSizeFitter fitter = column.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        LevelProgressionManager run = LevelProgressionManager.Existing;
+        int levelsDone = run != null ? run.RunLevelsDone : 0;
+        int firstTry = run != null ? run.RunFirstTry : 0;
+        int detections = run != null ? run.RunDetections : 0;
+        int deaths = run != null ? run.RunDeaths : 0;
+
+        AddLine(column, Loc.Get("endrun.firsttry"), firstTry + "/" + levelsDone);
+        AddLine(column, Loc.Get("endrun.detections"), detections.ToString());
+        AddLine(column, Loc.Get("endrun.deaths"), deaths.ToString());
+
+        // Espace puis Quitter (seul choix : affiche selectionne, comme dans le menu pause)
+        RectTransform space = NewRect("Space", column);
+        space.gameObject.AddComponent<LayoutElement>().preferredHeight = SpaceBeforeQuit;
+
+        TextMeshProUGUI quit = NewText("Quit", column, Loc.Get("common.quit"), ValueColor, TextAlignmentOptions.Center);
+        quit.gameObject.AddComponent<LayoutElement>().preferredHeight = LineHeight;
+        quit.transform.localScale = Vector3.one * QuitScale;
+
+        Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | detections " + detections + " | morts " + deaths);
+    }
+
+    // Libelle a gauche, points qui s'etirent, valeur a droite
+    private void AddLine(RectTransform parent, string label, string value)
+    {
+        RectTransform line = NewRect("Line", parent);
+        line.gameObject.AddComponent<LayoutElement>().preferredHeight = LineHeight;
+        HorizontalLayoutGroup h = line.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.childAlignment = TextAnchor.MiddleLeft;
+        h.spacing = 16f;
+        h.childControlWidth = true;
+        h.childControlHeight = true;
+        h.childForceExpandWidth = false;
+        h.childForceExpandHeight = true;
+
+        NewText("Label", line, label, LabelColor, TextAlignmentOptions.BaselineLeft);
+
+        // Points : prennent toute la place restante, coupes au bord (pas de largeur propre)
+        TextMeshProUGUI dots = NewText("Dots", line, new string('.', 300), LabelColor, TextAlignmentOptions.BaselineLeft);
+        dots.overflowMode = TextOverflowModes.Truncate;
+        LayoutElement dotsLayout = dots.gameObject.AddComponent<LayoutElement>();
+        dotsLayout.minWidth = 0f;
+        dotsLayout.preferredWidth = 0f;
+        dotsLayout.flexibleWidth = 1f;
+
+        NewText("Value", line, value, ValueColor, TextAlignmentOptions.BaselineRight);
+    }
+
+    private TextMeshProUGUI NewText(string name, Transform parent, string text, Color color, TextAlignmentOptions alignment)
+    {
+        RectTransform rt = NewRect(name, parent);
+        TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
+        tmp.fontSize = FontSize;
+        tmp.color = color;
+        tmp.alignment = alignment;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.raycastTarget = false;
+        tmp.text = text;
+        return tmp;
+    }
+
+    private static RectTransform NewRect(string name, Transform parent)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.layer = LayerMask.NameToLayer("UI");
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        return rt;
+    }
+
+    // Police des menus (KeeponTruckin), prise sur un texte deja present dans la scene ; sinon police TMP par defaut
+    private static TMP_FontAsset FindGameFont()
+    {
+        foreach (TMP_Text t in FindObjectsOfType<TMP_Text>(true))
+            if (t.font != null && t.font.name.Contains("KeeponTruckin")) return t.font;
+        return TMP_Settings.defaultFontAsset;
+    }
+}

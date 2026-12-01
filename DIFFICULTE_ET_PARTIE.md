@@ -99,6 +99,28 @@ Reste ouvert : la question 1 ci-dessus (ce qu'on compte comme une mort : vraies 
 - Difficulté : une mort ne veut pas dire la même chose selon le mode (Easy : deux tirs avant de mourir). Les tirs reçus mesurent plutôt la discrétion (axe détections / Spectre), pas la réussite.
 - Côté code : compteur cumulé sur la partie à ajouter (le bilan ne garde que des oui / non) ; `LevelStatsTracker.AttemptCount` donne déjà les essais par niveau.
 
+## Écran bilan, première version (codée le 2026-12-01, pas encore testée)
+
+Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) → premier appui = **bilan** → **Quitter** (Entrée / Submit) = menu principal.
+
+| Ligne | Valeur | Source |
+|---|---|---|
+| Niveaux réussis du premier coup | 16/22 | `RunFirstTry` / `RunLevelsDone` |
+| Détections sentinelle | total | détections de l'essai réussi de chaque niveau (`RunDetections`) |
+| Morts | total | vraies morts de la partie (`RunDeaths`, compté dès `OnDying`) |
+| Quitter | | `common.quit` |
+
+- Code : `EndRunSummaryUI` (Boss/) construit l'écran par le code, rien à poser dans la scène ; police KeeponTruckin et couleurs du menu pause (orange, blanc). Canvas Overlay juste au-dessus de l'image noire de `BossEndRun` : **ne bave pas** (un Canvas caméra serait caché par le noir).
+- Compteurs dans `LevelProgressionManager` (sauvegardés, remis à zéro à New Game, seulement pendant une vraie partie lancée depuis MainMenu ; un niveau rejoué en cours de partie n'est pas recompté).
+- Essais (`LevelStatsTracker`) : PlayerPrefs garde maintenant les essais **ratés** ; une mort ou « Recommencer le niveau » (pause) en ajoute un, au plus un par chargement ; quitter puis Continuer ne compte plus. Survivor et « First try ! » suivent la même règle.
+- Textes : Sheet, `endrun.firsttry` (FR de l'utilisateur), `endrun.detections` et `endrun.deaths` (FR à écrire, EN à relire).
+- Pas encore : étoiles, secrets, messages personnalisés, fiche participant.
+
+**À tester :**
+1. Un niveau quelconque : mourir → victoire sans « First try ! » ; Recommencer depuis la pause → idem ; quitter au menu puis Continuer → « First try ! » toujours possible.
+2. Boss lancé depuis l'éditeur : l'écran s'affiche (chiffres à 0), mise en page, Quitter → menu principal.
+3. Vraie partie depuis MainMenu : New Game, jouer 2-3 niveaux (une mort, un Recommencer, un quitter/Continuer), puis DevPanel « Débloquer jusqu'ici » sur le boss et le finir : les chiffres doivent correspondre à ce qu'on a fait (Console : `[LevelProgression] Bilan ecran`). La partie devient non classée (marques), sans effet sur l'écran.
+
 ## Suite
 
 1. **Écran de fin du boss** plus travaillé (aujourd'hui `DemoEndPanel`, simple écran d'options) : un texte selon la difficulté, plus Ghost / Survivor / Ghost Survivor de la partie (`RunGhost`, `RunSurvivor`, `RunUnranked`). Textes et forme : l'utilisateur.

@@ -174,3 +174,5 @@
   les pips ne sont plus blancs en chase ?
 - [ ] **Level_GoWithTheFlow01** — 2026-11-30 23:21 — pos (-4.9, 0.0, -2.5)
   spawn persopas calé saut camzera au depart
+- [ ] **Level_Ice** — 2026-12-01 17:58 — pos (4.1, 0.0, 13.6)
+  dans tous le sniveaux concernés, enfoncer les marqueelights a la moitié ds leur murs de ref

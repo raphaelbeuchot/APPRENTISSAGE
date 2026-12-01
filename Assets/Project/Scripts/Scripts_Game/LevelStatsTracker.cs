@@ -26,13 +26,16 @@ public class LevelStatsTracker : MonoBehaviour
     public float ElapsedTime     { get; private set; }
 
     /// <summary>
-    /// Nombre total de tentatives pour ce niveau (persiste entre sessions via PlayerPrefs).
-    /// Increment au chargement, remis a 0 quand le niveau est valide.
+    /// Numero de la tentative en cours pour ce niveau (1 = premier essai).
+    /// PlayerPrefs garde le nombre d'essais RATES (persiste entre sessions) : une mort ou "Recommencer le niveau"
+    /// depuis la pause en ajoutent un ; quitter puis Continuer, non (decide le 2026-12-01). Remis a 0 quand le niveau est valide.
     /// </summary>
     public int AttemptCount { get; private set; }
 
     private bool timerRunning = false;
     private PlayerHealth trackedHealth;
+    // Un seul essai rate par chargement (ex. mort puis Recommencer, ou deux morts sans rechargement)
+    private bool failureRecorded = false;
 
     private string AttemptKey => AttemptKeyFor(SceneManager.GetActiveScene().buildIndex);
     private static string AttemptKeyFor(int buildIndex) => "Attempts_" + buildIndex;
@@ -47,7 +50,8 @@ public class LevelStatsTracker : MonoBehaviour
     public void SetCurrentRunAsFirstAttempt()
     {
         AttemptCount = 1;
-        PlayerPrefs.SetInt(AttemptKey, AttemptCount);
+        failureRecorded = false;
+        PlayerPrefs.SetInt(AttemptKey, 0);
         PlayerPrefs.Save();
         Debug.Log($"[LevelStats] Essais remis a 1 — scene {SceneManager.GetActiveScene().name}");
     }
@@ -65,10 +69,8 @@ public class LevelStatsTracker : MonoBehaviour
         }
         Instance = this;
 
-        // Chaque chargement de scene = une tentative
+        // Tentative en cours = essais rates + 1 (le chargement seul ne compte pas : quitter puis Continuer est gratuit)
         AttemptCount = PlayerPrefs.GetInt(AttemptKey, 0) + 1;
-        PlayerPrefs.SetInt(AttemptKey, AttemptCount);
-        PlayerPrefs.Save();
 
         Debug.Log($"[LevelStats] Tentative #{AttemptCount} — scene {SceneManager.GetActiveScene().name}");
     }
@@ -78,7 +80,10 @@ public class LevelStatsTracker : MonoBehaviour
         // Branchement mort joueur
         trackedHealth = FindObjectOfType<PlayerHealth>();
         if (trackedHealth != null)
+        {
             trackedHealth.OnDeath += HandleDeath;
+            trackedHealth.OnDying += HandleDying;
+        }
         else
             Debug.LogWarning("[LevelStats] PlayerHealth introuvable — morts non traquees.");
 
@@ -97,7 +102,10 @@ public class LevelStatsTracker : MonoBehaviour
     void OnDestroy()
     {
         if (trackedHealth != null)
+        {
             trackedHealth.OnDeath -= HandleDeath;
+            trackedHealth.OnDying -= HandleDying;
+        }
 
         CorpsePitHandler.OnCorpseCleaned -= HandleCleanup;
     }
@@ -110,6 +118,29 @@ public class LevelStatsTracker : MonoBehaviour
     {
         DeathCount++;
         Debug.Log($"[LevelStats] Morts : {DeathCount}");
+    }
+
+    // Au tout debut de la mort (pas a la fin de la DeathSequence) : comptee meme si le joueur quitte pendant l'animation
+    private void HandleDying(DeathCause _)
+    {
+        RecordFailedAttempt();
+        LevelProgressionManager progression = LevelProgressionManager.Existing;
+        if (progression != null) progression.RegisterRunDeath();
+    }
+
+    /// <summary>Appeler depuis le menu pause, "Recommencer le niveau" : compte comme un essai rate.</summary>
+    public void RegisterRestart()
+    {
+        RecordFailedAttempt();
+    }
+
+    private void RecordFailedAttempt()
+    {
+        if (failureRecorded) return;
+        failureRecorded = true;
+        PlayerPrefs.SetInt(AttemptKey, AttemptCount); // essai en cours rate : le prochain chargement sera AttemptCount + 1
+        PlayerPrefs.Save();
+        Debug.Log($"[LevelStats] Essai #{AttemptCount} rate - scene {SceneManager.GetActiveScene().name}");
     }
 
     private void HandleCleanup(CorpsePitHandler _)
