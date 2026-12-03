@@ -222,7 +222,7 @@
 - [x] Changer la musique du feu vert (2026-12-03, utilisateur)
 
 ### AcidFloor I (`Level_Acid_01`)
-- [ ] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ?
+- [x] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ? Vérifié le 2026-12-03 : même réglage que partout (aucun override de `CrowdReactionManager`), c'est le parcours qui fait s'arrêter souvent en fin d'alerte en vue de la sentinelle.
 - [x] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur. **Réglé le 2026-12-03** : la boîte du Decal Projector s'arrête 0,6 m sous la surface trouvée par le raycast (`BlobShadow`, tous les niveaux)
 
 ### Pit'em All (`Level_Pit'em All`)
