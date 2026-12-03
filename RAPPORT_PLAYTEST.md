@@ -226,8 +226,8 @@
 - [x] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur. **Réglé le 2026-12-03** : la boîte du Decal Projector s'arrête 0,6 m sous la surface trouvée par le raycast (`BlobShadow`, tous les niveaux)
 
 ### Pit'em All (`Level_Pit'em All`)
-- [ ] Le panneau de commentaires (CommentManager) semble plus haut qu'avant ; à vérifier dans tous les niveaux solo
-- [ ] Enfoncer dans le mur les marquees du couloir de droite
+- [x] Le panneau de commentaires (CommentManager) semble plus haut qu'avant ; à vérifier dans tous les niveaux solo. **Réglé le 2026-12-03** : décalé depuis son passage dans CanvasBave (fa088872, 30/11), Pos Y rebaissé dans le prefab UI (tous les niveaux solo)
+- [x] Enfoncer dans le mur les marquees du couloir de droite (2026-12-03, utilisateur)
 
 ### Western Canyon (`Level_WesternCanyon`)
 - [ ] Un peu de friction sur le pont du fond à droite, pour y passer depuis la plateforme du fond
