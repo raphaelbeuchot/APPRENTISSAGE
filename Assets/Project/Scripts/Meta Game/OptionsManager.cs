@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class OptionsManager : MonoBehaviour
 {
@@ -10,6 +11,17 @@ public class OptionsManager : MonoBehaviour
     private const string KEY_GAUGE = "GaugeVisible";
     private const string KEY_DIFFICULTY = "Difficulty";
     private const string KEY_VOLUME = "MasterVolume";
+    private const string KEY_RES_W = "ResolutionWidth";
+    private const string KEY_RES_H = "ResolutionHeight";
+
+    // Resolution par defaut au premier lancement : Full HD au format de l'ecran (1920x1080 en 16:9,
+    // 1920x1200 en 16:10) ; un ecran plus petit garde la sienne. Le joueur change dans les Options.
+    public const int DefaultMaxWidth = 1920;
+
+    // Resolutions proposees : celles de l'ecran au meme format que lui, de la plus petite a la plus grande
+    public List<Vector2Int> resolutions { get; private set; } = new List<Vector2Int>();
+    public int resolutionIndex { get; private set; } = -1;
+    public Vector2Int resolution => resolutionIndex >= 0 ? resolutions[resolutionIndex] : new Vector2Int(Screen.width, Screen.height);
 
     // Volume general en crans de 10 % (0 a 10), applique a AudioListener.volume (tous les sons)
     public const int VolumeSteps = 10;
@@ -71,6 +83,16 @@ public class OptionsManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    public void SetResolutionIndex(int index)
+    {
+        if (resolutions.Count == 0) return;
+        resolutionIndex = Mathf.Clamp(index, 0, resolutions.Count - 1);
+        ApplyResolution();
+        PlayerPrefs.SetInt(KEY_RES_W, resolution.x);
+        PlayerPrefs.SetInt(KEY_RES_H, resolution.y);
+        PlayerPrefs.Save();
+    }
+
     public float GetSentinelDamage(float baseDamage, float maxHealth)
     {
         // Sentinelle one-shot en Hard seulement ; Easy et Normal : deux touches
@@ -90,5 +112,43 @@ public class OptionsManager : MonoBehaviour
         savedDifficulty = (Difficulty)PlayerPrefs.GetInt(KEY_DIFFICULTY, (int)Difficulty.Superbanco);
         volumeStep = Mathf.Clamp(PlayerPrefs.GetInt(KEY_VOLUME, VolumeSteps), 0, VolumeSteps);
         AudioListener.volume = volumeStep / (float)VolumeSteps;
+        LoadResolution();
+    }
+
+    void LoadResolution()
+    {
+        // Taille native de l'ecran (Screen.currentResolution suit la resolution choisie, pas l'ecran)
+        int nativeW = Display.main.systemWidth;
+        int nativeH = Display.main.systemHeight;
+        float aspect = nativeW / (float)nativeH;
+
+        resolutions.Clear();
+        foreach (Resolution r in Screen.resolutions)
+        {
+            if (Mathf.Abs(r.width / (float)r.height - aspect) > 0.01f) continue;
+            var size = new Vector2Int(r.width, r.height);
+            if (!resolutions.Contains(size)) resolutions.Add(size);
+        }
+        var native = new Vector2Int(nativeW, nativeH);
+        if (!resolutions.Contains(native)) resolutions.Add(native);
+        resolutions.Sort((a, b) => a.x.CompareTo(b.x));
+
+        // Choix enregistre, s'il existe encore sur cet ecran ; sinon le defaut
+        var saved = new Vector2Int(PlayerPrefs.GetInt(KEY_RES_W, 0), PlayerPrefs.GetInt(KEY_RES_H, 0));
+        resolutionIndex = resolutions.IndexOf(saved);
+        if (resolutionIndex < 0)
+        {
+            resolutionIndex = 0;
+            for (int i = 0; i < resolutions.Count; i++)
+                if (resolutions[i].x <= DefaultMaxWidth) resolutionIndex = i;
+        }
+        ApplyResolution();
+    }
+
+    // Garde le mode d'affichage en cours (plein ecran ou fenetre). Sans effet dans l'editeur (Game view).
+    void ApplyResolution()
+    {
+        if (Application.isEditor) return;
+        Screen.SetResolution(resolution.x, resolution.y, Screen.fullScreenMode);
     }
 }

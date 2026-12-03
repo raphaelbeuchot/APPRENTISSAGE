@@ -16,6 +16,8 @@ public class OptionsPanelUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI audioText;
     [Tooltip("Ligne du choix de langue (vide = ligne absente du menu)")]
     [SerializeField] private TextMeshProUGUI languageText;
+    [Tooltip("Ligne du choix de resolution (vide = ligne absente du menu)")]
+    [SerializeField] private TextMeshProUGUI resolutionText;
 
     [Header("Visual Settings")]
     [SerializeField] private Color normalColor = Color.white;
@@ -40,6 +42,7 @@ public class OptionsPanelUI : MonoBehaviour
         optionTexts.Add(gaugeText);
         optionTexts.Add(audioText);
         if (languageText != null) optionTexts.Add(languageText);
+        if (resolutionText != null) optionTexts.Add(resolutionText);
         if (difficultyText != null) difficultyText.gameObject.SetActive(false);
 
         if (optionsPanel != null)
@@ -125,6 +128,11 @@ public class OptionsPanelUI : MonoBehaviour
         {
             OptionsManager.Instance.SetVolumeStep(OptionsManager.Instance.volumeStep + (goLeft ? -1 : 1));
         }
+        else if (line == resolutionText)
+        {
+            // Bute aux deux bouts (pas de saut de la plus petite a la plus grande)
+            OptionsManager.Instance.SetResolutionIndex(OptionsManager.Instance.resolutionIndex + (goLeft ? -1 : 1));
+        }
     }
 
     void UpdateTexts()
@@ -138,6 +146,12 @@ public class OptionsPanelUI : MonoBehaviour
 
         if (languageText != null)
             languageText.text = Loc.Get("options.language", Loc.Get("options.lang." + Loc.Current.ToString().ToLowerInvariant()));
+
+        if (resolutionText != null)
+        {
+            Vector2Int res = OptionsManager.Instance.resolution;
+            resolutionText.text = Loc.Get("options.resolution", res.x + " x " + res.y);
+        }
     }
 
     void UpdateVisuals()
