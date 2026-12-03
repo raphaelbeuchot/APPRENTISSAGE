@@ -230,8 +230,8 @@
 - [x] Enfoncer dans le mur les marquees du couloir de droite (2026-12-03, utilisateur)
 
 ### Western Canyon (`Level_WesternCanyon`)
-- [ ] Un peu de friction sur le pont du fond à droite, pour y passer depuis la plateforme du fond
-- [ ] `PostVictoryBounds` trop avancée vers −Z : la reculer de 2 ou 3 m
+- [x] Un peu de friction sur le pont du fond à droite, pour y passer depuis la plateforme du fond (2026-12-03, utilisateur)
+- [x] `PostVictoryBounds` trop avancée vers −Z : la reculer de 2 ou 3 m (2026-12-03, utilisateur)
 
 ### Multi : Race Lava (`Level_Race_Lava`)
 - [ ] Enfoncer les marquees
