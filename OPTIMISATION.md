@@ -18,6 +18,7 @@
 - Le coût est **par pixel** (GPU), pas dans le nombre d'objets ni côté processeur (processeur jamais mesuré sur ce portable, voir pistes).
 - Gagné aujourd'hui :
   - Decals (BlobShadow) en **Screen Space** au lieu de DBuffer : ~2 ms (de30570f).
+  - **VSync** (Qualité PC, Every V Blank) : avant, aucune limite d'images, puce à 100 % même dans les menus, donc chauffe. Build testé, aucune différence de fluidité (ccf63fbc). Every Second V Blank écarté (30 images/s sur écran 60 Hz). Avec la VSync, le compteur FPS plafonne à la fréquence de l'écran ; le temps GPU de F4 reste lisible.
   - Effet télé `TV_ChromaBleed` allégé, 36 → 20 lectures par pixel, rendu identique à l'œil (ad5454c9). Coût avant : ~4 ms ; gain non mesurable dans le bruit.
 - Mesures du jour (FrameTiming, 2880×1800) : Level_Ice 14,6 à 17,5 ms ; Go For a Spin en caméra basse 20-22 ms, dont **objets opaques 7 ms** ; It's Show Time en alerte 15,6 ms.
 
