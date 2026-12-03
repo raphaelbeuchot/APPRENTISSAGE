@@ -68,7 +68,7 @@
   - **Écartés** : Rush Hour II et III, Bowling I, II et III, Meet the Staff, Go with the Flow II (retiré ensuite par l'utilisateur).
   - **Fait le 2026-10-25** : case « In Demo » par ligne du catalogue (colonne Demo dans Game Catalog) + build profile `Assets/Settings/Build Profiles/Demo Playtest` avec le symbole `DEMO_BUILD` (seules les lignes cochées sont jouées). Même liste de scènes que le jeu complet (des numéros de build sont écrits en dur dans le code : une liste réduite les décalerait).
   - [x] **Avant d'envoyer un build démo aux testeurs** : dans le profil Demo Playtest, override du **Product Name** → sinon la démo partage sa sauvegarde (PlayerPrefs) avec le jeu complet. **Fait le 2026-11-24** (347ba30b) : Company `deBrume`, Product `Grand Panoptique Demo`, version 0.1.0 ; Player Settings du projet inchangés (`DefaultCompany` / `APPRENTISSAGE`). Détail dans `SORTIE_DEMO.md`.
-  - [ ] Écran de fin de démo (après Rush Hour IV, le jeu renvoie aujourd'hui vers l'ancien LevelSelect). **Décidé le 2026-11-07** : un écran tout simple avec « Retour au menu principal ».
+  - [x] Écran de fin de démo : **réglé** (confirmé le 2026-12-03) : après Rush Hour IV, écran bilan puis retour au menu principal.
     - Idée (2026-11-07, pas urgent, l'utilisateur n'en est pas sûr) : finir la démo débloquerait le choix libre du niveau à jouer. Lien avec « Remettre un écran de sélection de niveau » plus haut.
   - **Testeurs pressentis** (noté le 2026-10-28) : Maxime, Florent, Aurélien, Simon (Redondo), éventuellement Johan (Corgié).
   - [ ] Pour une démo publique : nettoyer les numéros de build en dur (`LoadScene(0/1/2/19)`, cas des builds 3 et 4 dans `LevelManager`) avant de réduire la liste de scènes.
