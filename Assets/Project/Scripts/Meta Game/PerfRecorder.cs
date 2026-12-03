@@ -146,7 +146,11 @@ public class PerfRecorder : MonoBehaviour
             if (kb.f7Key.wasPressedThisFrame) ToggleLights();
             if (kb.f8Key.wasPressedThisFrame) ToggleReactive();
             if (kb.f9Key.wasPressedThisFrame) WriteSnapshot();
-            if (kb.f4Key.wasPressedThisFrame && !gpuCaptureRunning) StartCoroutine(GpuCapture());
+            if (kb.f4Key.wasPressedThisFrame)
+            {
+                if (gpuCaptureRunning) Debug.Log("[PERF] mesure deja en cours, appui ignore");
+                else StartCoroutine(GpuCapture());
+            }
             if (kb.f10Key.wasPressedThisFrame) ToggleSsao();
             if (kb.f11Key.wasPressedThisFrame) ToggleTaa();
             if (kb.f12Key.wasPressedThisFrame) CycleRenderScale();
@@ -376,6 +380,7 @@ public class PerfRecorder : MonoBehaviour
 
     private const int GPU_CAPTURE_FRAMES = 120;
     private bool gpuCaptureRunning;
+    private int gpuCaptureCount;
 
     private System.Collections.IEnumerator GpuCapture()
     {
@@ -416,7 +421,9 @@ public class PerfRecorder : MonoBehaviour
         double[] sums = new double[recorders.Count];
         double gpuTotal = 0;
         int gpuTotalSamples = 0;
-        Debug.Log("[PerfRecorder] Capture GPU par etape (" + GPU_CAPTURE_FRAMES + " images)...");
+        gpuCaptureCount++;
+        int captureNumber = gpuCaptureCount;
+        Debug.Log("[PERF] #" + captureNumber + " mesure en cours (" + GPU_CAPTURE_FRAMES + " images, ne pas rappuyer)...");
 
         for (int frame = 0; frame < GPU_CAPTURE_FRAMES; frame++)
         {
@@ -451,7 +458,14 @@ public class PerfRecorder : MonoBehaviour
 
         string path = Path.Combine(Application.persistentDataPath, "gpu_" + date + ".txt");
         File.WriteAllText(path, sb.ToString());
-        Debug.Log("[PerfRecorder] Temps GPU par etape : " + path);
+        // Une ligne a coller telle quelle : total puis les 6 etapes les plus lourdes
+        StringBuilder line = new StringBuilder();
+        line.Append("[PERF] #" + captureNumber + " " + DateTime.Now.ToString("HH:mm:ss"));
+        line.Append(" | " + SceneManager.GetActiveScene().name + " | cycle " + cycleState + " | off " + OffLabel());
+        line.Append(" | TOTAL " + (gpuTotalSamples > 0 ? (gpuTotal / gpuTotalSamples).ToString("F1", inv) + " ms" : "indisponible"));
+        foreach (KeyValuePair<string, double> kv in rows.Where(k => k.Key != "FrameTime.GPU").OrderByDescending(k => k.Value).Take(6))
+            line.Append(" | " + kv.Key + " " + kv.Value.ToString("F2", inv));
+        Debug.Log(line.ToString());
         gpuCaptureRunning = false;
     }
 
