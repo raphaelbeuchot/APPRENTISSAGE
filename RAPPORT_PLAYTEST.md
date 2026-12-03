@@ -212,7 +212,7 @@
 - [x] Le muret ne disparaît pas à la victoire (2026-12-03, utilisateur)
 
 ### Death Row I (`Level_WesternFlow`)
-- [ ] Retirer l'écume autour du pilier, dans le bassin
+- [x] Retirer l'écume autour du pilier, dans le bassin (2026-12-03, utilisateur)
 
 ### Flower Power I (`Level_Flower03`)
 - [ ] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra
