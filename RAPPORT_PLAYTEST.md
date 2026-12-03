@@ -247,4 +247,4 @@
 - [x] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné. **Réglé le 2026-12-03** (tous les niveaux multi) : `GameUIManager` duplique le texte, un par joueur, en bas au centre de son cadre (ScreenArea_J1 / J2), visible seulement si ce joueur est tenu ; solo inchangé
 
 ### Multi : Coin Race Flower (`Level_CoinRace_Flower`)
-- [ ] Vérifier toutes les musiques du feu vert en multi
+- [x] Vérifier toutes les musiques du feu vert en multi : Slippery Floor et Coin Race Flower gardaient `RedLightLoop_01` du prefab ; mis à `JingleNew_001` (courses) et `JingleNew_003` (Coin Race) le 2026-12-03
