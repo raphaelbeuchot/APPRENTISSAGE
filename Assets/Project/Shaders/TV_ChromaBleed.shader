@@ -44,7 +44,9 @@ Shader "Custom/TV_ChromaBleed"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
-            #define BLEED_TAPS 16
+            // Lectures par ligne pour la bave (etait 16 jusqu'au 2026-12-03 : ~4 ms GPU en 2880x1800 sur Iris Xe).
+            // Si des copies de la couleur se voient au tir (bave elargie par _ShotBoost) : monter a 10 ou 12.
+            #define BLEED_TAPS 8
 
             // Intensite poussee vers 1 par _TVStrongBlend (globale de TVBleedPulse, tir de sentinelle) ou _PreviewStrong (a la main)
             float _TVStrongBlend;
@@ -88,20 +90,30 @@ Shader "Custom/TV_ChromaBleed"
                 return RgbToYiq(SampleRgb(uv)).x;
             }
 
-            // Chrominance d'une ligne : moyenne ponderee des pixels a gauche (la couleur traine vers la droite)
-            float2 BledChroma(float2 uv, float boost)
+            // Chrominance de la ligne et de celle du dessus : moyenne ponderee des pixels a gauche
+            // (la couleur traine vers la droite). Une seule boucle pour les deux lignes : poids calcules une fois.
+            // YIQ est lineaire : on moyenne le RGB puis on convertit une seule fois.
+            // Ligne du dessus decalee d'un demi-pas : les deux lignes melangees couvrent 2 x BLEED_TAPS positions.
+            float2 BledChroma(float2 uv, float boost, out float2 iqUp)
             {
-                float2 iq = 0;
+                float3 sum = 0;
+                float3 sumUp = 0;
                 float total = 0;
+                float stepT = 1.0 / (BLEED_TAPS - 1);
+                float halfStep = 0.5 * stepT * _BleedWidth * boost;
+                float yUp = uv.y + _LineHeight;
+                [unroll]
                 for (int k = 0; k < BLEED_TAPS; k++)
                 {
-                    float t = k / (float)(BLEED_TAPS - 1);
+                    float t = k * stepT;
                     float w = exp(-t * _BleedFalloff);
-                    float2 suv = float2(uv.x - (_ChromaShift + t * _BleedWidth) * boost, uv.y);
-                    iq += RgbToYiq(SampleRgb(suv)).yz * w;
+                    float x = uv.x - (_ChromaShift + t * _BleedWidth) * boost;
+                    sum += SampleRgb(float2(x, uv.y)) * w;
+                    sumUp += SampleRgb(float2(x - halfStep, yUp)) * w;
                     total += w;
                 }
-                return iq / total;
+                iqUp = RgbToYiq(sumUp / total).yz;
+                return RgbToYiq(sum / total).yz;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -124,8 +136,8 @@ Shader "Custom/TV_ChromaBleed"
                 y -= _Echo * boost * (yEcho - y);
 
                 // Chrominance : bave horizontale, puis melange avec la ligne du dessus (SECAM)
-                float2 iq = BledChroma(uv, boost);
-                float2 iqUp = BledChroma(uv + float2(0, _LineHeight), boost);
+                float2 iqUp;
+                float2 iq = BledChroma(uv, boost, iqUp);
                 iq = lerp(iq, 0.5 * (iq + iqUp), _VerticalBleed);
                 iq *= _Saturation;
 
