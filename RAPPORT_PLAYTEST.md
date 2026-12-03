@@ -203,13 +203,13 @@
 ## Session du 2026-12-03 (partie complète de la démo)
 
 ### Caution: Slippery Floor (`Level_Ice`)
-- [ ] Faire disparaître le sol à la victoire
+- [x] Faire disparaître le sol à la victoire (2026-12-03, utilisateur)
 
 ### Strange Attractor (`Level_StrangeAttractor`)
-- [ ] Faire disparaître le sol du bas à la victoire
+- [x] Faire disparaître le sol du bas à la victoire (2026-12-03, utilisateur)
 
 ### Go with the flow (`Level_GoWithTheFlow01`)
-- [ ] Le muret ne disparaît pas à la victoire
+- [x] Le muret ne disparaît pas à la victoire (2026-12-03, utilisateur)
 
 ### Death Row I (`Level_WesternFlow`)
 - [ ] Retirer l'écume autour du pilier, dans le bassin
