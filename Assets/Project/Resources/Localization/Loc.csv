@@ -1,7 +1,7 @@
 bloc,clé,EN,FR,contexte,source,note
 Niveaux,level.showtime,It's Show Time !,C'est l'heure du show !,Nom (sélection de niveau) + titre de lancement,LevelCatalog : It's Show Time (levelName + launchText),
-Niveaux,level.ice.name,Caution floor slippery,"Attention, sol glissant",Nom dans la sélection de niveau,LevelCatalog : Ice (levelName),EN à reformuler ? (« Caution: Slippery Floor »)
-Niveaux,level.ice.launch,Caution Wet Floor,"Attention, sol glissant",Titre de lancement,LevelCatalog : Ice (launchText),
+Niveaux,level.ice.name,Caution: Slippery Floor,"Attention, sol glissant",Nom dans la sélection de niveau,LevelCatalog : Ice (levelName),EN à reformuler ? (« Caution: Slippery Floor »)
+Niveaux,level.ice.launch,Caution: Slippery Floor,"Attention, sol glissant",Titre de lancement,LevelCatalog : Ice (launchText),
 Niveaux,level.spin,Go for a Spin !,C'est parti pour un tour,Nom + titre de lancement,LevelCatalog : Go For a Spin (levelName + launchText),léger jeu de mots (spin = tourner)
 Niveaux,level.hurdles,Handle Hurdles,Défaire le mur,Nom + titre de lancement,LevelCatalog : HandleHurdles (levelName + launchText),
 Niveaux,level.attractor,Strange Attractor,Attracteur étrange,Nom + titre de lancement,LevelCatalog : StrangeAttractor (levelName + launchText),
@@ -16,7 +16,7 @@ Niveaux,level.flower1.name,Flower Power I,Flower Power I,Nom dans la sélection 
 Niveaux,level.flower2.name,Flower Power II,Flower Power II,Nom dans la sélection de niveau,"LevelCatalog : Flower01 (levelName), 2e Flower du jeu",
 Niveaux,level.flower3.name,Flower Power III,Flower Power III,Nom dans la sélection de niveau,"LevelCatalog : Flower02 (levelName), 3e Flower du jeu",
 Niveaux,level.flower.launch,Flower Power !,Flower Power,Titre de lancement,"LevelCatalog : Flower01, Flower02, Flower03 (launchText)",Flower03 écrit sans « ! » : harmonisé ici
-Niveaux,level.tomato,TomaThrow,,Nom + titre de lancement,LevelCatalog : TomatoFest_01 (levelName + launchText),jeu de mots : à trouver
+Niveaux,level.tomato,TomaThrow,Tomatattaque !,Nom + titre de lancement,LevelCatalog : TomatoFest_01 (levelName + launchText),jeu de mots : à trouver
 Niveaux,level.lava1.name,Lava Train I,Magma Mia I,Nom dans la sélection de niveau,LevelCatalog : LavaTrain01 (levelName),
 Niveaux,level.lava2.name,Lava Train II,Magma Mia II,Nom dans la sélection de niveau,LevelCatalog : LavaTrain02 (levelName),
 Niveaux,level.lava3.name,Lava Train III,Magma Mia III,Nom dans la sélection de niveau,LevelCatalog : LavaTrain03 (levelName),
@@ -106,9 +106,9 @@ Multi,multi.mode.coinrace,Coin Race,Course aux pièces,Menu multi : mode de jeu,
 Multi,multi.mode.reachdoor,Reach the Door,Atteindre la porte,Menu multi : mode de jeu,MultiStart (Reach the Door Versus),
 Multi,multi.level.lavalevel,Lava Pools,Bassins de lave,Menu multi : niveau (Coin Race),"MultiStart (Lvl001, menu Coin Race) → Level_CoinRace_Lava",
 Multi,multi.level.lavafloor,Lava Floor,Sol de lave,Menu multi : niveau,MultiStart (Lvl001),
-Multi,multi.level.slippery,Slippery Tricky,,Menu multi : niveau,MultiStart (Lvl002),jeu de mots : à trouver
+Multi,multi.level.slippery,Slippery Floor,Sol glissant,Menu multi : niveau,MultiStart (Lvl002),jeu de mots : à trouver
 Multi,multi.level.flowerlevel,Rotating Flowers,Fleurs tournantes,Menu multi : niveau (Coin Race),"MultiStart (Lvl002, menu Coin Race) → Level_CoinRace_Flower",
-Touches,input.leftShift,Left Shift,,Nom de touche clavier dans les textes [Action],InputPrompts.cs,remplace le nom donné par Unity ; FR à écrire (ex. Maj gauche ?)
+Touches,input.leftShift,Left Shift,Maj gauche,Nom de touche clavier dans les textes [Action],InputPrompts.cs,remplace le nom donné par Unity ; FR à écrire (ex. Maj gauche ?)
 Touches,input.scroll/y,Scroll Wheel,la molette,Nom de touche souris dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick/x,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,regarder (Look)
