@@ -54,10 +54,13 @@ public class PlayerDetectionFeedback : MonoBehaviour
     // Flash rouge du coup recu, suivi a part pour pouvoir le couper (mort, desactivation) sans rester en rouge
     private Coroutine hitFlashCoroutine;
     private PlayerHealth playerHealth;
+    // Multi : moitie d'ecran du joueur, pour que la tele ne bave que de son cote (null en solo)
+    private PlayerScreenSide screenSide;
 
     void Awake()
     {
         playerHealth = GetComponent<PlayerHealth>();
+        screenSide = GetComponent<PlayerScreenSide>();
     }
 
     void OnEnable()
@@ -81,7 +84,7 @@ public class PlayerDetectionFeedback : MonoBehaviour
     void HandleDying(DeathCause _)
     {
         // Coup fatal : tele attenuee pour laisser voir le ragdoll (le tir appelle le feedback juste avant les degats)
-        TVBleedPulse.SetStrength(fatalTvStrength);
+        TVBleedPulse.SetStrength(fatalTvStrength, screenSide);
         TVShotGhost.SetStrength(fatalTvStrength);
 
         if (hitFlashCoroutine == null) return;
@@ -158,9 +161,9 @@ public class PlayerDetectionFeedback : MonoBehaviour
     {
         if (tvEffect)
         {
-            TVBleedPulse.Play(tvBleedHold, tvBleedFade);
+            TVBleedPulse.Play(tvBleedHold, tvBleedFade, screenSide);
             if (shotGhostEnabled)
-                TVShotGhost.Play(shotGhostAlpha, shotGhostFade, shotGhostEndScale, shotGhostEndRotation);
+                TVShotGhost.Play(shotGhostAlpha, shotGhostFade, shotGhostEndScale, shotGhostEndRotation, screenSide);
         }
         SetAllRenderers(redMaterial);
         yield return new WaitForSeconds(shotFlashDuration);
