@@ -180,7 +180,7 @@
 
 *Les petites corrections relevées en playtest vont dans `RAPPORT_PLAYTEST.md` ; ici, les idées de fond propres à un niveau.*
 
-- [ ] ⚪ ...
+- [ ] ⚪ **Western Canyon — échelles praticables** (relevé le 2026-12-01, **reporté après la démo** le 2026-12-03) : rendre les échelles du décor utilisables par le joueur.
 
 ---
 

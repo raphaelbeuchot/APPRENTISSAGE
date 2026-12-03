@@ -162,7 +162,7 @@
 
 ### Western Canyon (`Level_WesternCanyon`)
 - [x] Porte à décaler : elle mange le décor (2026-12-01)
-- [ ] Échelles praticables
+- [x] Échelles praticables → **reporté après la démo** (2026-12-03), suivi dans `CE_QUI_RESTE_A_FAIRE.md` (section Niveaux)
 
 ### Trou normand (`Level_TrouNormand`)
 - [x] **Pupitre qui fait apparaître des dummies** (fait le 2026-12-01, version simplifiée par l'utilisateur : un dummy suspendu à une grue tombe au press, sans code) : un appui = un dummy apparaît au bout d'une pince accrochée au plafond (dans l'esprit du modèle de la poutre de Death Row I) ; appui suivant = la pince lâche le dummy, remonte, et redescend avec un nouveau dummy. Système le plus simple possible.
