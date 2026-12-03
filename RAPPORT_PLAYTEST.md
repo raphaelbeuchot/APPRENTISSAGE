@@ -238,7 +238,7 @@
 
 ### Multi : Slippery Floor (`Level_Race_Slippery`)
 - [x] Enfoncer les marquees (2026-12-03, utilisateur)
-- [ ] Vérifier que les ennemis sont bien branchés
+- [x] Vérifier que les ennemis sont bien branchés : RAS (2026-12-03), barres et vie comme dans les autres niveaux multi ; la différence venait du mode Easy
 
 ### Multi : Race Void (`Level_Race_Void`)
 - [ ] L'écran de pause s'affiche sous « Préparez-vous »
