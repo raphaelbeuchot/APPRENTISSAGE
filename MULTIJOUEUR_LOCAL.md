@@ -672,3 +672,5 @@ En multi : le jeu bave dans chaque moitié, mais l'UI de UI_Multi (Overlay) ne b
 Pourquoi ce n'est pas trivial : un Canvas en mode Camera n'est dessiné que dans le viewport de sa caméra (une moitié d'écran). Un menu ou un titre plein écran ne peut pas passer par la caméra J1 ou J2.
 
 Piste (suggestion, non tranchée) : J1 et J2 rendent dans une même Render Texture (chacun sa moitié), une 3e caméra plein écran affiche cette image + toute l'UI en mode Camera, et c'est elle seule qui applique la bave. Touche la mise en place caméras des scènes multi et UI_Multi ; à revérifier : split-screen, ScreenArea J1/J2, barres au-dessus des ennemis (WorldToScreenPoint), coût d'une recopie plein écran. Tableau du déroulé avant tout code.
+
+Note de l'utilisateur (2026-12-03) : en multi, l'effet du tir de sentinelle doit être fait autrement qu'en solo. Si c'est compliqué de séparer par caméra, son intuition est de « magnétiser » les effets vers un bord de l'écran : les décaler vers la gauche ou la droite, ou les rendre plus forts du côté du joueur touché. Non tranché.
