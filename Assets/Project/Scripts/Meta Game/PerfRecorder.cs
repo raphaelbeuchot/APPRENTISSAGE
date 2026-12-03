@@ -249,12 +249,26 @@ public class PerfRecorder : MonoBehaviour
         if (lightsOff)
         {
             savedLights.Clear();
+            // Liste des lumieres allumees au moment de F7 : nom, type, portee, ombres, intensite
+            StringBuilder list = new StringBuilder();
+            int lit = 0;
+            CultureInfo inv = CultureInfo.InvariantCulture;
             foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (l.type == LightType.Directional) continue;
+                if (l.enabled && l.gameObject.activeInHierarchy)
+                {
+                    lit++;
+                    list.Append("\n  " + l.name + " | " + l.type + " | portee " + l.range.ToString("F1", inv)
+                        + (l.type == LightType.Spot ? " | angle " + l.spotAngle.ToString("F0", inv) : "")
+                        + " | ombres " + l.shadows + " | intensite " + l.intensity.ToString("F1", inv)
+                        + " | parent " + (l.transform.parent != null ? l.transform.parent.name : "-"));
+                }
                 savedLights[l] = l.enabled;
                 l.enabled = false;
             }
+            Debug.Log("[PERF] F7 lumieres coupees. Allumees avant (hors directionnelles) : " + lit + list.ToString());
+            return;
         }
         else
         {
