@@ -33,7 +33,7 @@
 
 | # | Piste | Gain probable | Coût | État |
 |---|---|---|---|---|
-| 1 | **STP** (Upscaling Filter de `PC_RPAsset`) + Render Scale ~0,75-0,8 : remplace la TAA (même stabilité des tranches fines) et calcule moins de pixels | gros (pixels + ~2,75 ms de TAA) | un réglage ; vérifier le rendu et la compatibilité Iris Xe | à essayer |
+| 1 | **STP** (Upscaling Filter de `PC_RPAsset`) + Render Scale ~0,75-0,8 : remplace la TAA (même stabilité des tranches fines) et calcule moins de pixels | gros (pixels + ~2,75 ms de TAA) | un réglage ; vérifier le rendu et la compatibilité Iris Xe | en cours (2026-12-03) : STP posé dans `PC_RPAsset`, non commité. À Render Scale 1, même coût que la TAA. À 0,75 (F12), environ 1 ms de moins sur Level_Ice (19,6 → 18,6 ms, portable chaud, captures à la suite). À refaire à froid et sur secteur : 1 / 0,75 / 0,5 |
 | 2 | **Plafond automatique** de la résolution de rendu sur les grands écrans (ex. hauteur de rendu max 1440 px) ; rien ne change en 1080p | gros sur écran HD | petit script au lancement ou `OptionsManager` | *suggestion* |
 | 3 | **Objets opaques en caméra basse** (5-7 ms) : distance de vue (far clip) de la caméra basse, occlusion culling, nombre de lumières par pixel (Forward+), objets hors champ | moyen, à mesurer | enquête scène par scène | à creuser |
 | 4 | **Bloom** en résolution réduite (Downscale du Volume) | ~0,3 ms | un réglage | à essayer |
