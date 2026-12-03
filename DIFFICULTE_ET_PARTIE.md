@@ -73,7 +73,7 @@ Spectre + Trompe la mort = Ghost Survivor, identifiable d'un coup d'œil.
 
 Côté code : il faudra deux compteurs cumulés sur la partie (aujourd'hui le bilan ne garde que des oui / non).
 
-## Écran de complétion : étoiles et secrets (note de l'utilisateur, 2026-12-01)
+## Écran de complétion : étoiles et secrets (note de l'utilisateur, 2026-12-01) — **après la démo** (décidé le 2026-12-03)
 
 Écran de complétion **après l'écran noir de fin** (fin du boss), avec :
 
