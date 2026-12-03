@@ -18,6 +18,8 @@ public class OptionsPanelUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI languageText;
     [Tooltip("Ligne du choix de resolution (vide = ligne absente du menu)")]
     [SerializeField] private TextMeshProUGUI resolutionText;
+    [Tooltip("Duree de chaque moitie du fondu au noir autour d'un changement de resolution (aller, puis retour)")]
+    [SerializeField] private float resolutionFadeDuration = 0.15f;
 
     [Header("Visual Settings")]
     [SerializeField] private Color normalColor = Color.white;
@@ -27,6 +29,9 @@ public class OptionsPanelUI : MonoBehaviour
 
     private List<TextMeshProUGUI> optionTexts = new List<TextMeshProUGUI>();
     private int currentSelection = 0;
+    // Resolution affichee dans la ligne ; appliquee pendant un fondu au noir (ApplyPendingResolution),
+    // -1 = rien en attente
+    private int pendingResolutionIndex = -1;
     private bool isOpen = false;
 
     private float navCooldown = 0f;
@@ -51,6 +56,9 @@ public class OptionsPanelUI : MonoBehaviour
 
     void Update()
     {
+        // Avant le test isOpen : un choix fait juste avant de fermer est quand meme applique
+        ApplyPendingResolution();
+
         if (!isOpen) return;
 
         if (navCooldown > 0f)
@@ -130,8 +138,10 @@ public class OptionsPanelUI : MonoBehaviour
         }
         else if (line == resolutionText)
         {
-            // Bute aux deux bouts (pas de saut de la plus petite a la plus grande)
-            OptionsManager.Instance.SetResolutionIndex(OptionsManager.Instance.resolutionIndex + (goLeft ? -1 : 1));
+            // Le texte change tout de suite, la resolution au prochain fondu. Bute aux deux bouts.
+            int count = OptionsManager.Instance.resolutions.Count;
+            if (count > 0)
+                pendingResolutionIndex = Mathf.Clamp(DisplayedResolutionIndex() + (goLeft ? -1 : 1), 0, count - 1);
         }
     }
 
@@ -149,9 +159,41 @@ public class OptionsPanelUI : MonoBehaviour
 
         if (resolutionText != null)
         {
-            Vector2Int res = OptionsManager.Instance.resolution;
+            int index = DisplayedResolutionIndex();
+            Vector2Int res = index >= 0 ? OptionsManager.Instance.resolutions[index] : OptionsManager.Instance.resolution;
             resolutionText.text = Loc.Get("options.resolution", res.x + " x " + res.y);
         }
+    }
+
+    int DisplayedResolutionIndex()
+    {
+        return pendingResolutionIndex >= 0 ? pendingResolutionIndex : OptionsManager.Instance.resolutionIndex;
+    }
+
+    // Toute l'image saute au changement de resolution (cadre TV compris) : on le fait dans un noir total.
+    // Plusieurs appuis pendant un fondu : la derniere valeur est lue au moment du noir, un seul fondu.
+    void ApplyPendingResolution()
+    {
+        if (pendingResolutionIndex < 0 || OptionsManager.Instance == null) return;
+        if (pendingResolutionIndex == OptionsManager.Instance.resolutionIndex)
+        {
+            pendingResolutionIndex = -1;
+            return;
+        }
+
+        if (SceneFader.Instance == null)
+        {
+            OptionsManager.Instance.SetResolutionIndex(pendingResolutionIndex);
+            pendingResolutionIndex = -1;
+            return;
+        }
+
+        if (SceneFader.Instance.IsFading) return;
+        SceneFader.Instance.FadeAroundFullBlack(() =>
+        {
+            if (pendingResolutionIndex >= 0 && OptionsManager.Instance != null)
+                OptionsManager.Instance.SetResolutionIndex(pendingResolutionIndex);
+        }, resolutionFadeDuration);
     }
 
     void UpdateVisuals()

@@ -85,6 +85,39 @@ public class SceneFader : MonoBehaviour
         }
     }
 
+    // Noir total (devant tout, cadre TV compris), action pendant le noir, retour a l'image.
+    // Pour un changement qui fait sauter toute l'image (resolution). Tourne ici, objet toujours actif :
+    // fermer le menu qui l'a lance ne peut pas laisser l'ecran noir.
+    public void FadeAroundFullBlack(Action atBlack, float halfDuration)
+    {
+        if (isFading) return;
+        StartCoroutine(FadeAroundFullBlackCoroutine(atBlack, halfDuration));
+    }
+
+    private IEnumerator FadeAroundFullBlackCoroutine(Action atBlack, float halfDuration)
+    {
+        isFading = true;
+        yield return StartCoroutine(FadeOwnImage(0f, 1f, halfDuration));
+        atBlack?.Invoke();
+        // Screen.SetResolution s'applique en fin d'image : laisser passer le saut dans le noir
+        yield return null;
+        yield return null;
+        yield return StartCoroutine(FadeOwnImage(1f, 0f, halfDuration));
+        isFading = false;
+    }
+
+    private IEnumerator FadeOwnImage(float from, float to, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, MaxFadeStep);
+            fadeImage.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, elapsed / duration));
+            yield return null;
+        }
+        fadeImage.color = new Color(0f, 0f, 0f, to);
+    }
+
     public void FadeToScene(int sceneIndex)
     {
         if (isFading) return;
