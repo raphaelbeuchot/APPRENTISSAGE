@@ -234,10 +234,10 @@
 - [x] `PostVictoryBounds` trop avancée vers −Z : la reculer de 2 ou 3 m (2026-12-03, utilisateur)
 
 ### Multi : Race Lava (`Level_Race_Lava`)
-- [ ] Enfoncer les marquees
+- [x] Enfoncer les marquees (2026-12-03, utilisateur)
 
 ### Multi : Slippery Floor (`Level_Race_Slippery`)
-- [ ] Enfoncer les marquees
+- [x] Enfoncer les marquees (2026-12-03, utilisateur)
 - [ ] Vérifier que les ennemis sont bien branchés
 
 ### Multi : Race Void (`Level_Race_Void`)
