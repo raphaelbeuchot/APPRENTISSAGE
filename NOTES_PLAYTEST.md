@@ -202,11 +202,11 @@
   reaction du public trop presente ici? variation d'override ?
 - [x] **Level_Acid_01** — 2026-12-03 15:08 — pos (5.8, 4.1, 12.2)
   le decal ombre decalque sur etage du bas alors qu'on declaque deja sur le sol (sur l'etage du dessous quoi)
-- [ ] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
+- [x] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
   bizarre le commentmamanger a changé de palce ? il est plus haut qu'avant on dirait ?
-- [ ] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
+- [x] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
   et ce squr tous le sniveaux solo ??
-- [ ] **Level_Pit'em All** — 2026-12-03 15:12 — pos (1.4, 0.0, 14.2)
+- [x] **Level_Pit'em All** — 2026-12-03 15:12 — pos (1.4, 0.0, 14.2)
   enfonce rle smarquee du couloir a droite ds le mur
 - [x] **Level_WesternCanyon** — 2026-12-03 15:16 — pos (8.6, 2.1, 20.7)
   un peu de friction sur pont du fond a droite pou rpasser dessus depui splatform du fond
