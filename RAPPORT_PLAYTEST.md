@@ -244,7 +244,7 @@
 - [x] L'écran de pause s'affiche sous « Préparez-vous ». **Réglé le 2026-12-03** (tous les niveaux multi) : `MultiLevelStart` masque le Canvas de « Préparez-vous » pendant la pause
 
 ### Multi : Coin Race Lava (`Level_CoinRace_Lava`)
-- [ ] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné
+- [x] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné. **Réglé le 2026-12-03** (tous les niveaux multi) : `GameUIManager` duplique le texte, un par joueur, en bas au centre de son cadre (ScreenArea_J1 / J2), visible seulement si ce joueur est tenu ; solo inchangé
 
 ### Multi : Coin Race Flower (`Level_CoinRace_Flower`)
 - [ ] Vérifier toutes les musiques du feu vert en multi

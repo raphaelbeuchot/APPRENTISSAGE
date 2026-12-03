@@ -14,6 +14,12 @@ public class GameUIManager : MonoBehaviour
     [Header("Grab UI")]
     [SerializeField] private TextMeshProUGUI mashText;
     [SerializeField] private float mashBlinkSpeed = 2f;
+    [Tooltip("Multi seulement : distance entre le bas du cadre du joueur (ScreenArea_J1 / J2) et le texte d'invite")]
+    [SerializeField] private float multiMashBottomMargin = 40f;
+
+    // Multi : un texte d'invite par joueur, cale en bas au centre de son cadre (vide en solo)
+    private PlayerPhysicsMovement[] mashPlayers;
+    private TextMeshProUGUI[] mashTexts;
 
     [Header("Countdown UI")]
     [SerializeField] private TextMeshProUGUI countdownText;
@@ -116,6 +122,7 @@ public class GameUIManager : MonoBehaviour
         {
             mashText.gameObject.SetActive(false);
         }
+        SetupMultiMashTexts();
 
         if (countdownText != null)
         {
@@ -188,8 +195,70 @@ public class GameUIManager : MonoBehaviour
         damageVignette.color = finalColor;
     }
 
+    // Multi (joueurs avec PlayerScreenSide) : le texte d'invite est duplique, un par joueur, et cale en bas au centre
+    // du cadre de ce joueur (ScreenArea_J1 a gauche, ScreenArea_J2 a droite). Solo : rien, mashText reste tel quel.
+    void SetupMultiMashTexts()
+    {
+        if (mashText == null) return;
+        PlayerScreenSide[] sides = FindObjectsOfType<PlayerScreenSide>();
+        if (sides.Length < 2) return;
+
+        mashPlayers = new PlayerPhysicsMovement[sides.Length];
+        mashTexts = new TextMeshProUGUI[sides.Length];
+        for (int i = 0; i < sides.Length; i++)
+        {
+            mashPlayers[i] = sides[i].GetComponent<PlayerPhysicsMovement>();
+            TextMeshProUGUI t = i == 0 ? mashText : Instantiate(mashText, mashText.transform.parent);
+            t.name = "MashText_" + sides[i].side;
+
+            bool right = sides[i].side == PlayerScreenSide.Side.Right;
+            GameObject area = GameObject.Find(right ? "ScreenArea_J2" : "ScreenArea_J1");
+            RectTransform r = t.rectTransform;
+            if (area != null)
+            {
+                r.SetParent(area.transform, false);
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
+            }
+            else
+            {
+                // Sans cadre trouve : bas de la moitie d'ecran du joueur
+                float x = right ? 0.75f : 0.25f;
+                r.anchorMin = r.anchorMax = new Vector2(x, 0f);
+            }
+            r.pivot = new Vector2(0.5f, 0f);
+            r.anchoredPosition = new Vector2(0f, multiMashBottomMargin);
+            t.gameObject.SetActive(false);
+            mashTexts[i] = t;
+        }
+    }
+
+    // Multi : chaque texte s'affiche et clignote seulement si son joueur est tenu par un Grabber
+    void UpdateMultiMashTexts()
+    {
+        float cycleTime = 1f / mashBlinkSpeed;
+        bool blinkOn = (Time.time % cycleTime) < (cycleTime * 0.5f);
+        for (int i = 0; i < mashTexts.Length; i++)
+        {
+            if (mashTexts[i] == null) continue;
+            bool held = false;
+            if (zombies != null && mashPlayers[i] != null)
+                foreach (GrabAttack zombie in zombies)
+                    if (zombie != null && zombie.IsHolding(mashPlayers[i])) { held = true; break; }
+
+            if (mashTexts[i].gameObject.activeSelf != held)
+                mashTexts[i].gameObject.SetActive(held);
+            if (held) mashTexts[i].enabled = blinkOn;
+        }
+    }
+
     void CheckGrabStatus()
     {
+        if (mashTexts != null)
+        {
+            UpdateMultiMashTexts();
+            return;
+        }
+
         if (zombies == null || zombies.Length == 0) return;
 
         bool currentlyGrabbed = false;
