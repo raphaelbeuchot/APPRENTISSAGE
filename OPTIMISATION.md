@@ -1,0 +1,52 @@
+# Optimisation
+
+> Chantier ouvert le 2026-12-03. But : que le jeu tienne 60 images/s (16,6 ms par image) sur des machines modestes, en particulier les portables à puce intégrée avec écran haute définition (de plus en plus courants).
+> Les points marqués *suggestion* ne sont pas tranchés. Historique des mesures du 17/11 : `SORTIE_DEMO.md`, section 2 (Performances).
+
+## Machine de référence et outils de mesure
+
+- Portable de l'utilisateur : Intel Iris Xe (puce intégrée), écran 2880×1800 (5,2 millions de pixels, 2,5 fois un écran 1080p), Direct3D 11, Unity 6000.2.7f2, URP en Forward+.
+- Éditeur en Game view 2880×1800 = mêmes chiffres que le build (vérifié le 17/11 : 45 FPS contre 42).
+- `PerfRecorder` : F3 = CSV de FPS, F4 = temps GPU par étape (`gpu_<date>.txt` dans `%USERPROFILE%\AppData\LocalLow\Le Bon Temps\Panoptivision72 Demo\`), F5-F8 = couper ombres / post-process / lumières / ampoules.
+- Pièges de mesure :
+  - Lire le total « FrameTiming » du fichier F4, pas la ligne `FrameTime.GPU` (les deux ne concordent pas).
+  - F4 ne voit ni l'effet télé (Full Screen Pass) ni la TAA : pour eux, comparer le total avec et sans.
+  - Bruit de ±1,5 ms d'une capture à l'autre au même endroit (portable : chauffe, batterie). Un gain plus petit que ça ne se voit pas : faire plusieurs captures, sur secteur.
+
+## Où on en est (2026-12-03)
+
+- Le coût est **par pixel** (GPU), pas dans le nombre d'objets ni côté processeur (processeur jamais mesuré sur ce portable, voir pistes).
+- Gagné aujourd'hui :
+  - Decals (BlobShadow) en **Screen Space** au lieu de DBuffer : ~2 ms (de30570f).
+  - Effet télé `TV_ChromaBleed` allégé, 36 → 20 lectures par pixel, rendu identique à l'œil (ad5454c9). Coût avant : ~4 ms ; gain non mesurable dans le bruit.
+- Mesures du jour (FrameTiming, 2880×1800) : Level_Ice 14,6 à 17,5 ms ; Go For a Spin en caméra basse 20-22 ms, dont **objets opaques 7 ms** ; It's Show Time en alerte 15,6 ms.
+
+## Comment font les pros
+
+1. **Résolution de rendu séparée de la résolution d'affichage** : la 3D est calculée plus petite puis agrandie, l'interface reste nette.
+2. **Upscaler temporel** (DLSS, FSR, XeSS ; dans URP : **STP**) : reconstruit l'image avec les images précédentes, anticrénelage compris. Réglage par défaut sur grand écran aujourd'hui.
+3. **Préréglages** Basse / Moyenne / Haute, souvent choisis automatiquement au premier lancement selon la carte graphique.
+4. **Résolution dynamique** (l'image rétrécit quand le GPU est en retard) : pas disponible en Direct3D 11 dans Unity.
+5. **Budget par image** fixé tôt sur une machine minimale, chaque ajout mesuré contre ce budget.
+
+## Pistes, par gain probable
+
+| # | Piste | Gain probable | Coût | État |
+|---|---|---|---|---|
+| 1 | **STP** (Upscaling Filter de `PC_RPAsset`) + Render Scale ~0,75-0,8 : remplace la TAA (même stabilité des tranches fines) et calcule moins de pixels | gros (pixels + ~2,75 ms de TAA) | un réglage ; vérifier le rendu et la compatibilité Iris Xe | à essayer |
+| 2 | **Plafond automatique** de la résolution de rendu sur les grands écrans (ex. hauteur de rendu max 1440 px) ; rien ne change en 1080p | gros sur écran HD | petit script au lancement ou `OptionsManager` | *suggestion* |
+| 3 | **Objets opaques en caméra basse** (5-7 ms) : distance de vue (far clip) de la caméra basse, occlusion culling, nombre de lumières par pixel (Forward+), objets hors champ | moyen, à mesurer | enquête scène par scène | à creuser |
+| 4 | **Bloom** en résolution réduite (Downscale du Volume) | ~0,3 ms | un réglage | à essayer |
+| 5 | **Préréglages Qualité** dans le menu (Basse / Haute / Max), voulus par l'utilisateur : contenu à définir (anticrénelage, Render Scale, ombres…) | selon les choix | menu + `OptionsManager` | *suggestion* (voir aussi `SORTIE_DEMO.md`) |
+| 6 | **Côté processeur** : jamais mesuré sur cette machine | inconnu | capture F3 + Profiler en Development Build | à mesurer |
+| 7 | **Objets Static** (voir ci-dessous) | surtout processeur ; GPU seulement via l'occlusion culling | réglage objet par objet | à discuter |
+
+## Objets Static
+
+- La case Static regroupe plusieurs choses :
+  - **Batching Static** : Unity fusionne les meshes pour réduire les appels de dessin. C'est un gain **processeur**. Or notre limite mesurée est le **GPU** (coût par pixel) : peu d'effet attendu tant que le processeur n'est pas mesuré.
+  - **Occluder / Occludee Static** : nécessaires à l'**occlusion culling** (ne pas dessiner ce qui est caché derrière un mur). Là, le gain est GPU, pertinent pour la caméra basse (piste 3).
+  - **Contribute GI** : sert au bake d'éclairage, abandonné (éclairage temps réel, décidé le 2026-10-28).
+- Risques propres au projet :
+  - Les **outils de formes** reconstruisent leur mesh au chargement : un Batching Static fusionne le mesh au build, avant la reconstruction. Comportement à vérifier avant de les cocher.
+  - Tout ce qui bouge (plateformes, salle qui tourne, décors animés, ProximityActivator) ne doit **jamais** être Static.
