@@ -41,6 +41,15 @@ public class MultiLevelStart : MonoBehaviour
 
     public bool HasStarted { get; private set; }
 
+    // Canvas de "Get ready" (ordre 100, devant l'UI multi) : masque pendant la pause, sinon il passe devant le menu
+    private Canvas readyCanvas;
+
+    void Update()
+    {
+        if (readyCanvas != null)
+            readyCanvas.enabled = Time.timeScale > 0f;
+    }
+
     private IEnumerator Start()
     {
         if (countdownManager == null)
@@ -105,6 +114,7 @@ public class MultiLevelStart : MonoBehaviour
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        readyCanvas = canvas;
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);

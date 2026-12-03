@@ -241,7 +241,7 @@
 - [x] Vérifier que les ennemis sont bien branchés : RAS (2026-12-03), barres et vie comme dans les autres niveaux multi ; la différence venait du mode Easy
 
 ### Multi : Race Void (`Level_Race_Void`)
-- [ ] L'écran de pause s'affiche sous « Préparez-vous »
+- [x] L'écran de pause s'affiche sous « Préparez-vous ». **Réglé le 2026-12-03** (tous les niveaux multi) : `MultiLevelStart` masque le Canvas de « Préparez-vous » pendant la pause
 
 ### Multi : Coin Race Lava (`Level_CoinRace_Lava`)
 - [ ] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné
