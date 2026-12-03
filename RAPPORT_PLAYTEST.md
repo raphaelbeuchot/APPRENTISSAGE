@@ -215,7 +215,7 @@
 - [x] Retirer l'écume autour du pilier, dans le bassin (2026-12-03, utilisateur)
 
 ### Flower Power I (`Level_Flower03`)
-- [ ] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra
+- [x] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra (2026-12-03, utilisateur)
 
 ### Heart goes Broom (`Level_Acid_02`)
 - [ ] Couper le son d'apparition des icônes d'ennemis
