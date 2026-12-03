@@ -223,7 +223,7 @@
 
 ### AcidFloor I (`Level_Acid_01`)
 - [ ] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ?
-- [ ] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur
+- [x] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur. **Réglé le 2026-12-03** : la boîte du Decal Projector s'arrête 0,6 m sous la surface trouvée par le raycast (`BlobShadow`, tous les niveaux)
 
 ### Pit'em All (`Level_Pit'em All`)
 - [ ] Le panneau de commentaires (CommentManager) semble plus haut qu'avant ; à vérifier dans tous les niveaux solo
