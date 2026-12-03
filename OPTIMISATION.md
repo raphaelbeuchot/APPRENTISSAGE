@@ -22,6 +22,16 @@
   - Effet télé `TV_ChromaBleed` allégé, 36 → 20 lectures par pixel, rendu identique à l'œil (ad5454c9). Coût avant : ~4 ms ; gain non mesurable dans le bruit.
 - Mesures du jour (FrameTiming, 2880×1800) : Level_Ice 14,6 à 17,5 ms ; Go For a Spin en caméra basse 20-22 ms, dont **objets opaques 7 ms** ; It's Show Time en alerte 15,6 ms.
 
+## Soirée du 2026-12-03 : où on s'est arrêté
+
+- **Outil** : F4 et F7 écrivent une ligne `[PERF]` dans la Console (copier-coller), Maj+F6 coupe l'effet télé. F4 **ne voit pas** toutes les passes (effet télé, STP / TAA, copies plein écran) : le total moins les étapes listées = coût invisible.
+- **Lumières** (Level_Ice) : ~6 ms, voir piste 3.
+- **Menus** : MainMenu et LoadingScreen à 80 % de GPU dans le build, LevelSelect à 39 %. Seule différence : le post-process de la caméra (coché dans les deux premiers, pas dans LevelSelect). LevelSelect : 3,8 ms sans post-process, 12,4 ms avec → **~8 ms de chaîne plein écran**, sur un écran vide, donc aussi en jeu.
+- **Innocentés** pour ces 8 ms : effet télé (Maj+F6 : pas d'écart mesurable), STP (Automatic : +1 ms), anticrénelage de la caméra (aucun écart), profil de volume par défaut (tous les effets à 0).
+- **Suspect** : la somme des passes plein écran en 2880×1800 (textures intermédiaires, copies, post-process, image finale). Non prouvé.
+- **Prochaine étape : RenderDoc** (gratuit, intégré à Unity : clic droit sur l'onglet Game > Load RenderDoc), pour voir **toutes** les passes avec leur temps au lieu de déduire.
+- En attente : `LevelSelect` post-process coché (test, non commité, à décider), STP dans `PC_RPAsset` (non commité).
+
 ## Comment font les pros
 
 1. **Résolution de rendu séparée de la résolution d'affichage** : la 3D est calculée plus petite puis agrandie, l'interface reste nette.
