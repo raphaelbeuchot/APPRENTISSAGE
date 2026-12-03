@@ -675,4 +675,6 @@ Piste (suggestion, non tranchée) : J1 et J2 rendent dans une même Render Textu
 
 Note de l'utilisateur (2026-12-03) : en multi, l'effet du tir de sentinelle doit être fait autrement qu'en solo. Si c'est compliqué de séparer par caméra, son intuition est de « magnétiser » les effets vers un bord de l'écran : les décaler vers la gauche ou la droite, ou les rendre plus forts du côté du joueur touché. Non tranché.
 
+**Spot du joueur en feu rouge, après la démo (2026-12-03)** : `SentinelCycleManager` n'a qu'un champ `Player Spot Light`, donc en multi seul le spot d'un des deux joueurs s'allume au feu rouge. À passer en liste (ou à retrouver les spots des joueurs présents).
+
 **Tir de sentinelle : fait et validé le 2026-12-03.** Plutôt que de magnétiser, on sépare vraiment : le pic de bave (`TVBleedPulse`) est donné caméra par caméra, juste avant le rendu de chacune (`beginCameraRendering`), et seule la moitié du joueur touché (`PlayerScreenSide`) bave. La photo rémanente (`TVShotGhost`) ne reprend que cette moitié et reste coupée au milieu (RectMask2D). En solo, rien ne change : l'écran n'est pas partagé, donc l'effet reste plein écran. Limite : une seule photo à la fois (deux tirs presque simultanés, la seconde remplace la première). Restent l'UI de UI_Multi qui ne bave pas, et les menus.
