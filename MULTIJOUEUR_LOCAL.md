@@ -664,7 +664,7 @@ La liste ci-dessous (état au 2026-09-20) sert toujours à décider sur quoi tra
 - **Idée (2026-10-04)** : remplacer les boutons "Continue"/"New Game" du menu principal par un seul bouton **"Solo"**. En cliquant, un nouveau panneau s'ouvre avec "Continue", "New Game", et **"Options"** (qui serait déplacé ici depuis le menu principal). Objectif implicite : désencombrer le menu racine à mesure qu'il accueille aussi l'entrée Multiplayer (déjà renommée "Multiplayer" dans `MainMenu.unity` pendant ce chantier, ex "Versus Mode").
 - Implémenté : bouton unique "Solo" ouvrant un panneau Continue / New Game / Options (commit `cb2c0aa2`).
 
-## Télé qui bave (TV_ChromaBleed) en multi — **en attente** (2026-11-30)
+## Télé qui bave (TV_ChromaBleed) en multi — **en attente** (2026-11-30) ; UI et menus multi : **après la démo** (décidé le 2026-12-03)
 
 En solo, le jeu bave (Full Screen Pass de PC_Renderer) et les textes aussi, via un Canvas en Screen Space - Camera (menus, victoire, puis titre qui tourne, pause, commentaires).
 En multi : le jeu bave dans chaque moitié, mais l'UI de UI_Multi (Overlay) ne bave pas, et le tir de sentinelle fait baver / photographie les deux écrans ensemble.
