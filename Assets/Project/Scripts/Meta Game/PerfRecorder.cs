@@ -35,6 +35,9 @@ public class PerfRecorder : MonoBehaviour
     // toujours restaures (changement de scene, arret du Play, fermeture). Ne pas faire Ctrl+S pendant le test.
     private bool ssaoOff, taaOff;
     private readonly List<ScriptableRendererFeature> savedSsao = new List<ScriptableRendererFeature>();
+    // Maj+F6 : effet tele (Full Screen Pass TV_ChromaBleed), modifie aussi l asset du renderer, restaure pareil
+    private bool tvOff;
+    private readonly List<ScriptableRendererFeature> savedTv = new List<ScriptableRendererFeature>();
     private readonly Dictionary<UniversalAdditionalCameraData, AntialiasingMode> savedAA = new Dictionary<UniversalAdditionalCameraData, AntialiasingMode>();
     private static readonly float[] RENDER_SCALES = { 1f, 0.75f, 0.5f };
     private int renderScaleIndex;
@@ -109,6 +112,13 @@ public class PerfRecorder : MonoBehaviour
             if (urp != null) urp.renderScale = originalRenderScale;
             originalRenderScale = -1f;
         }
+        if (tvOff)
+        {
+            foreach (ScriptableRendererFeature f in savedTv)
+                if (f != null) f.SetActive(true);
+            savedTv.Clear();
+            tvOff = false;
+        }
         renderScaleIndex = 0;
     }
 
@@ -142,7 +152,12 @@ public class PerfRecorder : MonoBehaviour
                 else StartRecording();
             }
             if (kb.f5Key.wasPressedThisFrame) ToggleShadows();
-            if (kb.f6Key.wasPressedThisFrame) TogglePost();
+            // Maj+F6 : effet tele seul ; F6 : Volumes
+            if (kb.f6Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) ToggleTv();
+                else TogglePost();
+            }
             if (kb.f7Key.wasPressedThisFrame) ToggleLights();
             if (kb.f8Key.wasPressedThisFrame) ToggleReactive();
             if (kb.f9Key.wasPressedThisFrame) WriteSnapshot();
@@ -329,6 +344,35 @@ public class PerfRecorder : MonoBehaviour
         Debug.Log("[PerfRecorder] SSAO " + (ssaoOff ? "coupee" : "retablie (ou introuvable)"));
     }
 
+    // Effet tele : Full Screen Pass dont le nom contient "Chroma" (TVChromaBleed dans PC_Renderer)
+    private void ToggleTv()
+    {
+        if (tvOff)
+        {
+            foreach (ScriptableRendererFeature f in savedTv)
+                if (f != null) f.SetActive(true);
+            savedTv.Clear();
+            tvOff = false;
+        }
+        else
+        {
+            savedTv.Clear();
+            foreach (ScriptableRendererData data in GetRendererDataList())
+            {
+                if (data == null) continue;
+                foreach (ScriptableRendererFeature f in data.rendererFeatures)
+                {
+                    if (f == null || !f.isActive) continue;
+                    if (f.name.IndexOf("Chroma", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    f.SetActive(false);
+                    savedTv.Add(f);
+                }
+            }
+            tvOff = savedTv.Count > 0;
+        }
+        Debug.Log("[PERF] Maj+F6 effet tele " + (tvOff ? "coupe" : "retabli (ou introuvable)"));
+    }
+
     // La liste des renderers de l'asset URP n'est pas publique : lecture du champ serialise
     private static ScriptableRendererData[] GetRendererDataList()
     {
@@ -384,6 +428,7 @@ public class PerfRecorder : MonoBehaviour
         if (reactiveOff) s += "ampoules+";
         if (ssaoOff) s += "ssao+";
         if (taaOff) s += "taa+";
+        if (tvOff) s += "tele+";
         if (renderScaleIndex != 0) s += "scale" + RENDER_SCALES[renderScaleIndex].ToString("F2", CultureInfo.InvariantCulture) + "+";
         return s.Length == 0 ? "-" : s.TrimEnd('+');
     }
