@@ -83,6 +83,7 @@ Rappels :
 - [ ] Format : *à choisir* (formulaire en ligne, message libre, appel, session filmée…).
 - [ ] Questions à poser : *à écrire* (ressenti général, niveaux préférés / détestés, moments de blocage, durée, bugs).
 - [ ] Où on range les retours reçus : `RAPPORT_PLAYTEST.md` pour ce qui touche un niveau, `CE_QUI_RESTE_A_FAIRE.md` pour le reste.
+- [ ] **Idée gardée (2026-12-03)** : F2 dans le build testeurs (`PlaytestNotes` compilé aussi avec `DEMO_BUILD`) + capture d'écran JPG réduite prise à l'appui, version dans l'en-tête. *Suggestions* : bouton « Ouvrir le dossier des notes » dans la pause, geste manette = capture seule. Fonctionne sur toute machine Windows (écriture dans `persistentDataPath`) ; point faible : le testeur doit renvoyer le dossier. Pas de go pour coder.
 
 ## 7. Licences et crédits
 
