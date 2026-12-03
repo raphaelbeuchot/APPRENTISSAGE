@@ -180,5 +180,5 @@
   enlever la croix au niveau de la sentinelle
 - [x] **Level_Acid_02** — 2026-12-01 19:16 — pos (3.7, 0.0, 28.6)
   enelever colliders passerelles
-- [ ] **Level_TrafficJam_04** — 2026-12-01 22:03 — pos (5.6, -0.4, 71.8)
+- [x] **Level_TrafficJam_04** — 2026-12-01 22:03 — pos (5.6, -0.4, 71.8)
   sway premiers rideaux (seconds en relaite) a supprimer
