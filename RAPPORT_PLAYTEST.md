@@ -197,3 +197,54 @@
 - Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
 - Écran de complétion, étoiles, secrets (`DIFFICULTE_ET_PARTIE.md`)
 - Nom du studio et du jeu (`SORTIE_DEMO.md`)
+
+---
+
+## Session du 2026-12-03 (partie complète de la démo)
+
+### Caution: Slippery Floor (`Level_Ice`)
+- [ ] Faire disparaître le sol à la victoire
+
+### Strange Attractor (`Level_StrangeAttractor`)
+- [ ] Faire disparaître le sol du bas à la victoire
+
+### Go with the flow (`Level_GoWithTheFlow01`)
+- [ ] Le muret ne disparaît pas à la victoire
+
+### Death Row I (`Level_WesternFlow`)
+- [ ] Retirer l'écume autour du pilier, dans le bassin
+
+### Flower Power I (`Level_Flower03`)
+- [ ] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra
+
+### Heart goes Broom (`Level_Acid_02`)
+- [ ] Couper le son d'apparition des icônes d'ennemis
+- [ ] Changer la musique du feu vert
+
+### AcidFloor I (`Level_Acid_01`)
+- [ ] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ?
+- [ ] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur
+
+### Pit'em All (`Level_Pit'em All`)
+- [ ] Le panneau de commentaires (CommentManager) semble plus haut qu'avant ; à vérifier dans tous les niveaux solo
+- [ ] Enfoncer dans le mur les marquees du couloir de droite
+
+### Western Canyon (`Level_WesternCanyon`)
+- [ ] Un peu de friction sur le pont du fond à droite, pour y passer depuis la plateforme du fond
+- [ ] `PostVictoryBounds` trop avancée vers −Z : la reculer de 2 ou 3 m
+
+### Multi : Race Lava (`Level_Race_Lava`)
+- [ ] Enfoncer les marquees
+
+### Multi : Slippery Floor (`Level_Race_Slippery`)
+- [ ] Enfoncer les marquees
+- [ ] Vérifier que les ennemis sont bien branchés
+
+### Multi : Race Void (`Level_Race_Void`)
+- [ ] L'écran de pause s'affiche sous « Préparez-vous »
+
+### Multi : Coin Race Lava (`Level_CoinRace_Lava`)
+- [ ] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné
+
+### Multi : Coin Race Flower (`Level_CoinRace_Flower`)
+- [ ] Vérifier toutes les musiques du feu vert en multi

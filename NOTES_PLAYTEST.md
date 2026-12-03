@@ -182,25 +182,25 @@
   enelever colliders passerelles
 - [x] **Level_TrafficJam_04** — 2026-12-01 22:03 — pos (5.6, -0.4, 71.8)
   sway premiers rideaux (seconds en relaite) a supprimer
-- [ ] **Level_Ice** — 2026-12-03 14:44 — pos (4.8, 0.0, 33.0)
+- [x] **Level_Ice** — 2026-12-03 14:44 — pos (4.8, 0.0, 33.0)
   cut le ground a victory
-- [ ] **Level_StrangeAttractor** — 2026-12-03 14:47 — pos (4.3, 1.1, 29.0)
+- [x] **Level_StrangeAttractor** — 2026-12-03 14:47 — pos (4.3, 1.1, 29.0)
   cut ground bas en victory
-- [ ] **Level_GoWithTheFlow01** — 2026-12-03 14:48 — pos (0.2, 0.0, 20.0)
+- [x] **Level_GoWithTheFlow01** — 2026-12-03 14:48 — pos (0.2, 0.0, 20.0)
   muret pas cur en victory
-- [ ] **Level_WesternFlow** — 2026-12-03 14:51 — pos (3.8, 0.6, 40.3)
+- [x] **Level_WesternFlow** — 2026-12-03 14:51 — pos (3.8, 0.6, 40.3)
   cut l'ecume autour du pilier ds bassin
-- [ ] **Level_Flower03** — 2026-12-03 14:51 — pos (7.9, 0.0, -0.9)
+- [x] **Level_Flower03** — 2026-12-03 14:51 — pos (7.9, 0.0, -0.9)
   quad noir pas bien mis a droite, le rapprocher de nous
-- [ ] **Level_Flower03** — 2026-12-03 14:52 — pos (3.9, 0.0, 0.5)
+- [x] **Level_Flower03** — 2026-12-03 14:52 — pos (3.9, 0.0, 0.5)
   et a gauche aussi en fait
-- [ ] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.9, 0.0, 22.9)
+- [x] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.9, 0.0, 22.9)
   couper le son d'apparition des icones enemy
-- [ ] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.6, 0.0, 24.3)
+- [x] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.6, 0.0, 24.3)
   changer la musique greenlight
-- [ ] **Level_Acid_01** — 2026-12-03 15:07 — pos (16.2, 4.1, 32.6)
+- [x] **Level_Acid_01** — 2026-12-03 15:07 — pos (16.2, 4.1, 32.6)
   reaction du public trop presente ici? variation d'override ?
-- [ ] **Level_Acid_01** — 2026-12-03 15:08 — pos (5.8, 4.1, 12.2)
+- [x] **Level_Acid_01** — 2026-12-03 15:08 — pos (5.8, 4.1, 12.2)
   le decal ombre decalque sur etage du bas alors qu'on declaque deja sur le sol (sur l'etage du dessous quoi)
 - [ ] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
   bizarre le commentmamanger a changé de palce ? il est plus haut qu'avant on dirait ?
@@ -208,19 +208,19 @@
   et ce squr tous le sniveaux solo ??
 - [ ] **Level_Pit'em All** — 2026-12-03 15:12 — pos (1.4, 0.0, 14.2)
   enfonce rle smarquee du couloir a droite ds le mur
-- [ ] **Level_WesternCanyon** — 2026-12-03 15:16 — pos (8.6, 2.1, 20.7)
+- [x] **Level_WesternCanyon** — 2026-12-03 15:16 — pos (8.6, 2.1, 20.7)
   un peu de friction sur pont du fond a droite pou rpasser dessus depui splatform du fond
-- [ ] **Level_WesternCanyon** — 2026-12-03 15:18 — pos (3.7, -0.2, 22.9)
+- [x] **Level_WesternCanyon** — 2026-12-03 15:18 — pos (3.7, -0.2, 22.9)
   le postvitorybounds ets trop avancé en -Z, on peut le reculer de 2 ou 3m
-- [ ] **Level_Race_Lava** — 2026-12-03 15:30 — pos (6.1, 0.0, -2.4)
+- [x] **Level_Race_Lava** — 2026-12-03 15:30 — pos (6.1, 0.0, -2.4)
   enfoncer le smarqueelights
-- [ ] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
+- [x] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
   enficer marquee
-- [ ] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
+- [x] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
   verifier les ennemis sils sont bien branchés7
-- [ ] **Level_Race_Void** — 2026-12-03 15:34 — pos (5.3, 0.0, -2.6)
+- [x] **Level_Race_Void** — 2026-12-03 15:34 — pos (5.3, 0.0, -2.6)
   ecran pause s'affiche sous "preparez vous"
-- [ ] **Level_CoinRace_Lava** — 2026-12-03 15:35 — pos (6.2, 0.0, -2.7)
+- [x] **Level_CoinRace_Lava** — 2026-12-03 15:35 — pos (6.2, 0.0, -2.7)
   &ppuyer sur X quand on ets grab s'affiche encore au centre et pas juste du cote du player concerné
-- [ ] **Level_CoinRace_Flower** — 2026-12-03 15:37 — pos (6.1, 0.0, -2.6)
+- [x] **Level_CoinRace_Flower** — 2026-12-03 15:37 — pos (6.1, 0.0, -2.6)
   verifier ttesles musique smulti greenlight
