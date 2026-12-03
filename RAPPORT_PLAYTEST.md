@@ -218,7 +218,7 @@
 - [x] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra (2026-12-03, utilisateur)
 
 ### Heart goes Broom (`Level_Acid_02`)
-- [ ] Couper le son d'apparition des icônes d'ennemis
+- [x] Couper le son d'apparition des icônes d'ennemis (2026-12-03 : Icon Pop Sound à None sur `EnemyIconsContainer`, dans ce niveau seulement) ; musique du feu vert lancée par un TriggerAction (`SentinelCycleManager` : case Green Light Music After Trigger + `EnableGreenLightMusic`)
 - [x] Changer la musique du feu vert (2026-12-03, utilisateur)
 
 ### AcidFloor I (`Level_Acid_01`)

@@ -43,6 +43,8 @@ public class SentinelCycleManager : MonoBehaviour
     [Header("Audio")]
     private AudioSource audioSource;
     [SerializeField] private AudioClip greenLightMusicLoop;
+    [Tooltip("Coche : feux verts silencieux jusqu'a l'appel de EnableGreenLightMusic (ex. TriggerAction). Decoche : musique des le premier feu vert.")]
+    [SerializeField] private bool greenLightMusicAfterTrigger = false;
     [SerializeField] private AudioClip redLightMusicLoop;
     [SerializeField] private AudioClip alertSound;
     [SerializeField] private AudioClip alertIgnitionSound;
@@ -333,15 +335,8 @@ public class SentinelCycleManager : MonoBehaviour
             targetDuration = GetDynamicGreenLightDuration();
             Debug.Log(string.Format("[CYCLE] GreenLight - Duree: {0:F1}s", targetDuration));
 
-            if (musicAudioSource != null && greenLightMusicLoop != null)
-            {
-                float combinedFactor = GetPressureFactor();
-                musicAudioSource.volume = musicVolume;
-                musicAudioSource.pitch = Mathf.Lerp(1f, maxMusicPitch, combinedFactor);
-                musicAudioSource.clip = greenLightMusicLoop;
-                musicAudioSource.Play();
-                Debug.Log($"[MUSIC] GreenLight - pitch: {musicAudioSource.pitch:F2}");
-            }
+            if (!greenLightMusicAfterTrigger)
+                PlayGreenLightMusic();
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.TurnOff();
@@ -641,6 +636,28 @@ public class SentinelCycleManager : MonoBehaviour
         // Reset visuel de tous les CycleReactiveRenderer (stop pulse + material GreenLight)
         OnCycleChanged?.Invoke(GameState.GreenLight);
         Debug.Log("[CYCLE] Visuel reset -> GreenLight (victoire)");
+    }
+
+    private void PlayGreenLightMusic()
+    {
+        if (musicAudioSource == null || greenLightMusicLoop == null) return;
+
+        float combinedFactor = GetPressureFactor();
+        musicAudioSource.volume = musicVolume;
+        musicAudioSource.pitch = Mathf.Lerp(1f, maxMusicPitch, combinedFactor);
+        musicAudioSource.clip = greenLightMusicLoop;
+        musicAudioSource.Play();
+        Debug.Log($"[MUSIC] GreenLight - pitch: {musicAudioSource.pitch:F2}");
+    }
+
+    // Lance la musique du feu vert quand greenLightMusicAfterTrigger est coche (ex. TriggerAction : On Object Enter).
+    // En plein feu vert : tout de suite ; sinon au prochain feu vert. Ensuite, musique a chaque feu vert comme d'habitude.
+    public void EnableGreenLightMusic()
+    {
+        if (!greenLightMusicAfterTrigger) return;
+        greenLightMusicAfterTrigger = false;
+        if (gameStarted && currentState == GameState.GreenLight)
+            PlayGreenLightMusic();
     }
 
     public void PauseMusic()
