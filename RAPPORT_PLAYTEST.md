@@ -219,7 +219,7 @@
 
 ### Heart goes Broom (`Level_Acid_02`)
 - [ ] Couper le son d'apparition des icônes d'ennemis
-- [ ] Changer la musique du feu vert
+- [x] Changer la musique du feu vert (2026-12-03, utilisateur)
 
 ### AcidFloor I (`Level_Acid_01`)
 - [ ] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ?
