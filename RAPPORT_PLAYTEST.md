@@ -266,7 +266,7 @@
 
 ### Rush Hour IV (boss)
 - [x] Le `MetalShutter` disparaît trop tard, il encombre la vue (réglé par l'utilisateur le 2026-12-04)
-- [ ] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres
+- [x] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres. Laissé tombé le 2026-12-04 : les 5 du grand cercle ont des réglages identiques (échelle, vitesse, poussée) ; à noter : (4) démarre à 0,375 du tour (les autres 0 / 0,25 / 0,5 / 0,75), (3) porte un script manquant (ancien `RoamingObstacleTrail`)
 
 ### Multi : Race Lava (`Level_Race_Lava`)
 - [x] Les persos ont le spray (au moins dans ce niveau). **Réglé le 2026-12-04** : case Has Spray du `PlayerLoadout` cochée sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery déjà sans) ; décochée partout, aucun spray en multi
