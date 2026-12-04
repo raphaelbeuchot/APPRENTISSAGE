@@ -230,3 +230,5 @@
   baisser son gearroom de 20%
 - [x] **Level_GoWithTheFlow01** — 2026-12-04 12:30 — pos (1.4, 0.0, 1.7)
   plus de blob shadow ?
+- [ ] **Level_Acid_02** — 2026-12-04 15:39 — pos (13.5, 0.0, -2.0)
+  pour ts les niveaux : bloquer le mouvement du perso jusqu'a que la porte du debut se leve (pas les commandes, le mouvement)
