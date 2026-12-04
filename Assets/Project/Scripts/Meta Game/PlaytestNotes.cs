@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || DEMO_BUILD
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,9 +7,9 @@ using System.IO;
 using System.Text;
 
 // Notes de playtest : F2 met le jeu en pause et ouvre un champ de texte ; Entree enregistre, Echap annule.
-// Chaque note est ajoutee a NOTES_PLAYTEST.md (racine du repo en editeur, persistentDataPath en build de dev)
+// Chaque note est ajoutee a NOTES_PLAYTEST.md (racine du repo en editeur, persistentDataPath en build de dev ou demo)
 // avec la scene jouee, la date et la position du joueur au moment de l'appui sur F2.
-// S'installe tout seul au lancement (rien a poser dans les scenes), editeur et builds de dev seulement.
+// S'installe tout seul au lancement (rien a poser dans les scenes) : editeur, builds de dev et build demo (DEMO_BUILD, pour les testeurs).
 public class PlaytestNotes : MonoBehaviour
 {
     private const string FILE_NAME = "NOTES_PLAYTEST.md";
@@ -111,7 +111,7 @@ public class PlaytestNotes : MonoBehaviour
         confirmUntil = Time.realtimeSinceStartup + CONFIRM_DURATION;
     }
 
-    // Editeur : racine du repo (parent du dossier Assets). Build de dev : dossier de sauvegarde du jeu.
+    // Editeur : racine du repo (parent du dossier Assets). Build de dev ou demo : dossier de sauvegarde du jeu.
     private static string GetFilePath()
     {
 #if UNITY_EDITOR

@@ -44,7 +44,7 @@ Rappels :
 - [x] **Liste des shaders à jour** (faite le 2026-12-03, 2783aa18 : 73 shaders, 249 entrées) juste avant le build : Project Settings > Graphics > onglet Built-In > Shader Loading → **Clear**, jouer chaque niveau de la démo (alerte, tir, mort, victoire, multi, boss), puis **Save to asset** sur `Assets/Settings/ShaderVariants_Demo` (déjà branché dans Preload Shaders, préparé au lancement du jeu). Save to asset remplace le fichier, on ne peut pas le compléter : tout rejouer d'un coup. Précision du 2026-12-03 : se faire détecter au moins une fois par niveau (le spot du joueur change l'éclairage des matériaux du niveau) ; une mort par type suffit (lave, acide, chute, sentinelle) ; en profiter pour regarder la disparition du décor à la victoire.
   - ⚠️ 2026-12-03 : au lancement du build (17:08), Unity a vidé Preloaded Shaders (`{fileID: 0}`), cause inconnue ; le build parti ce jour-là n'avait donc probablement pas le préchargement. Remis à la main. **Vérifier la case juste après chaque lancement de build.**
 - [x] Sons (2026-11-17, 0870d6c1) : bruitages en Preload Audio Data (chargés avec la scène), musiques d'ambiance en Streaming. Un nouveau son importé doit avoir Preload Audio Data coché.
-- [ ] Development Build : **décoché** pour les testeurs (DevPanel et notes F2 disparaissent alors du build).
+- [ ] Development Build : **décoché** pour les testeurs (le DevPanel disparaît alors du build ; les notes F2 restent, voir plus bas).
 - [ ] Partie complète jouée **sur une autre machine** que celle du build, du menu au boss, puis une course multi.
 - [ ] Test avec les manettes que les testeurs auront probablement (Xbox, PlayStation), et au clavier si c'est prévu.
 - [x] **Écran titre** (fait le 2026-11-24, 0ef6920c) : panneau `TitleScreen` dans MainMenu, « Grand Panoptique » + « Demo v0.1.0 », une fois par lancement, un appui ouvre le menu (pas de fondu, pas de texte « appuyez »).
@@ -84,6 +84,7 @@ Rappels :
 - [ ] Questions à poser : *à écrire* (ressenti général, niveaux préférés / détestés, moments de blocage, durée, bugs).
 - [ ] Où on range les retours reçus : `RAPPORT_PLAYTEST.md` pour ce qui touche un niveau, `CE_QUI_RESTE_A_FAIRE.md` pour le reste.
 - [ ] **Idée gardée (2026-12-03)** : F2 dans le build testeurs (`PlaytestNotes` compilé aussi avec `DEMO_BUILD`) + capture d'écran JPG réduite prise à l'appui, version dans l'en-tête. *Suggestions* : bouton « Ouvrir le dossier des notes » dans la pause, geste manette = capture seule. Fonctionne sur toute machine Windows (écriture dans `persistentDataPath`) ; point faible : le testeur doit renvoyer le dossier. Pas de go pour coder.
+  - [x] **Étape 1 faite le 2026-12-04** : `PlaytestNotes` compilé aussi avec `DEMO_BUILD`, F2 marche dans la démo sans Development Build ; testé en build (note écrite dans `%USERPROFILE%\AppData\LocalLow\Le Bon Temps\Panoptivision72 Demo\NOTES_PLAYTEST.md`). Reste à décider : retour des notes (fichier local + bouton « Ouvrir le dossier » recommandé, ou envoi en ligne), capture d'écran, ligne dans la pause.
 
 ## 7. Licences et crédits
 
