@@ -259,7 +259,7 @@
 ### Lava Train II (`Level_LavaTrain02`)
 - [ ] Ancien cadre TV affiché ? Override de l'instance d'UI à corriger ?
 
-### Gear room (niveau à préciser)
+### Trou normand (`Level_TrouNormand`)
 - [ ] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce
 
 ### Rush Hour IV (boss)
