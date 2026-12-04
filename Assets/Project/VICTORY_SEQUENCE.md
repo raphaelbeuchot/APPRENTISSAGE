@@ -8,6 +8,14 @@ Quand le joueur atteint la GoalDoor, une séquence en plusieurs étapes se décl
 GoalDoor → VictoryScale → VictoryUI → Wipe → PostVictorySequencer
 ```
 
+> **Mise à jour du 2026-12-04 (prime sur le détail plus bas) :**
+> - **VictoryScale** : plus jamais sautable (`PlayerVictoryScale.allowSkip` décoché par défaut).
+> - **Caméras** : CM_Victory supprimée du prefab TRANSITIONROOM, CM_TransitionRoom décochée. CM_NormalMode reste en direct jusqu'au chargement (le TargetGroupProxy, figé en début de séquence, garde son bonus d'approche de porte).
+> - **Recadrage** (`PostVictorySequencer.ShiftNormalCameraFraming`, dès 5a) : selon le Z du joueur entre la GoalDoor et la porte de TransitionRoom (`framingEndBeforeDoor` = −1 : fin 1 m après), Group Framing Center Offset Y → 0, Hard Look At Offset Y → 0.5, Follow Offset Y → 0, FOV → 40. Valeurs par défaut dans le code : pour un réglage commun, changer le code, pas d'Apply du VictoryManager (il vide les objets de scène).
+> - **Approche de la porte** (`TargetGroupProxy`) : bonus de Y jusqu'à +10 ajouté au Y de MainSentinel sur les 10 derniers mètres avant GoalDoorNew.
+> - **Portes** : déplacement bloqué (`isFrozen`, autres commandes libres) jusqu'à la levée de la porte d'entrée, et dès la fermeture de la porte de TransitionRoom.
+> - Essais abandonnés : geler la caméra 1 m avant la porte (cibles retirées = écran noir, Brain coupé = saccade).
+
 ---
 
 ## Scripts impliqués
