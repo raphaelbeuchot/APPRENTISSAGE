@@ -228,3 +228,5 @@
   baisser sons escalator de 30%
 - [x] **Level_TrouNormand** — 2026-12-04 11:23 — pos (11.3, 10.5, 34.4)
   baisser son gearroom de 20%
+- [x] **Level_GoWithTheFlow01** — 2026-12-04 12:30 — pos (1.4, 0.0, 1.7)
+  plus de blob shadow ?
