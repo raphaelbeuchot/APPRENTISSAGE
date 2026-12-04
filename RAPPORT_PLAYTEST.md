@@ -269,7 +269,7 @@
 - [ ] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres
 
 ### Multi : Race Lava (`Level_Race_Lava`)
-- [ ] Les persos ont le spray (au moins dans ce niveau)
+- [x] Les persos ont le spray (au moins dans ce niveau). **RÃ©glÃ© le 2026-12-04** : case Has Spray du `PlayerLoadout` cochÃ©e sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery dÃ©jÃ  sans) ; dÃ©cochÃ©e partout, aucun spray en multi
 
 ### Renvoyé dans `CE_QUI_RESTE_A_FAIRE.md`
 - Écran de victoire (félicitations, titres, enchaînement) : GAME DESIGN, « Victory — textes adaptatifs »
