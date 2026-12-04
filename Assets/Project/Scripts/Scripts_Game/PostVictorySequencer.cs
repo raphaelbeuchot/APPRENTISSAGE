@@ -85,9 +85,9 @@ public class PostVictorySequencer : MonoBehaviour
     [Tooltip("Nom de la vcam recadree (Group Framing + Hard Look At)")]
     [SerializeField] private string normalCameraName = "CM_NormalMode";
     [Tooltip("Center Offset Y du Group Framing a la porte de la TransitionRoom")]
-    [SerializeField] private float framingCenterOffsetY = 0.3f;
+    [SerializeField] private float framingCenterOffsetY = 0.2f;
     [Tooltip("Look At Offset Y du Hard Look At a la porte de la TransitionRoom")]
-    [SerializeField] private float lookAtOffsetY = 2.5f;
+    [SerializeField] private float lookAtOffsetY = 1.5f;
     [Tooltip("Le recadrage finit a cette distance (m) avant la porte de la TransitionRoom")]
     [SerializeField] private float framingEndBeforeDoor = 1f;
     private float _goalDoorWorldZ;
