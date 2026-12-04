@@ -242,3 +242,6 @@
   enemeber volume noir qiu cache la fin du niveau
 - [ ] **Level_LavaTrain03** — 2026-12-04 22:18 — pos (-2.8, 0.1, -3.0) — (build demo)
   ds transitionroom : remettre sol couloir plus lumineux ca ron le voit pas sinon
+- [ ] **Level_Go For a Spin** — 2026-12-04 23:05 — pos (4.4, 0.0, 7.5)
+  mettre un collider ds couloir de sortie transitionroom, car je peux reactver la prte depuis son arriere ca devrait pas etre le cas
+  ![](Captures/capture_2026-12-04_23-05-06.jpg)
