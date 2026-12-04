@@ -254,7 +254,7 @@
 ## Session du 2026-12-04 (partie sur un autre PC, 1920×1200 : tourne très bien)
 
 ### Go with the flow (`Level_GoWithTheFlow01`)
-- [x] Vérifier le ralentissement sur un tapis : sur ConveyorBeltDG, le perso ralentissait à mi-chemin, seulement en marchant. **Réglé le 2026-12-04 par l'utilisateur** : le sol sous la première moitié du tapis (`Cube (30)`) était en layer Default, passé en Ground. Cause exacte non vérifiée (piste : la montée de marche `HandleStepClimb`, qui ne lit que Ground + Obstacle) ; règle : tout sol sous le perso en Ground
+- [x] Vérifier le ralentissement sur un tapis : sur ConveyorBeltDG, le perso ralentissait à mi-chemin, seulement en marchant. **Réglé le 2026-12-04 par l'utilisateur** : le sol sous la première moitié du tapis (`Cube (30)`) était en layer Default, passé en Ground. **Vraie cause trouvée le 2026-12-04** : `Cube (25)`, muret invisible (collider sans rendu, layer Obstacle) qui empiétait de 20 cm sur le tapis à partir de x = 3,7 ; en marchant, le perso s’y appuyait et le frottement mangeait la vitesse du tapis. Supprimé avec `Cube (21)` et `Cube (15)` (autres colliders invisibles), `Cube (18)` passé en Ground (utilisateur).
 - [ ] Plus de blob shadow ? (note F2, 2026-12-04 12:30, pos 1.4, 0, 1.7)
 
 ### Lava Train II (`Level_LavaTrain02`)
