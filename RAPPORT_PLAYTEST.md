@@ -257,7 +257,7 @@
 - [ ] Vérifier le ralentissement sur un tapis
 
 ### Lava Train II (`Level_LavaTrain02`)
-- [x] Ancien cadre TV affichÃ© ? **RÃ©glÃ© le 2026-12-04** : surcharge de lâimage du `CadreTV` (Vignette_002) sur lâinstance dâUI, seule scÃ¨ne concernÃ©e ; Revert (utilisateur)
+- [x] Ancien cadre TV affiché ? **Réglé le 2026-12-04** : surcharge de l’image du `CadreTV` (Vignette_002) sur l’instance d’UI, seule scène concernée ; Revert (utilisateur)
 
 ### Trou normand (`Level_TrouNormand`)
 - [x] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce ; et volume à baisser de 20 % (note F2). Réglé par l'utilisateur le 2026-12-04
@@ -269,7 +269,7 @@
 - [ ] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres
 
 ### Multi : Race Lava (`Level_Race_Lava`)
-- [x] Les persos ont le spray (au moins dans ce niveau). **RÃ©glÃ© le 2026-12-04** : case Has Spray du `PlayerLoadout` cochÃ©e sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery dÃ©jÃ  sans) ; dÃ©cochÃ©e partout, aucun spray en multi
+- [x] Les persos ont le spray (au moins dans ce niveau). **Réglé le 2026-12-04** : case Has Spray du `PlayerLoadout` cochée sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery déjà sans) ; décochée partout, aucun spray en multi
 
 ### Renvoyé dans `CE_QUI_RESTE_A_FAIRE.md`
 - Écran de victoire (félicitations, titres, enchaînement) : GAME DESIGN, « Victory — textes adaptatifs »
