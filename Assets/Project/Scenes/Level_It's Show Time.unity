@@ -9569,8 +9569,8 @@ Transform:
   m_GameObject: {fileID: 657941066}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.084799975, y: 0, z: -0.5502403}
-  m_LocalScale: {x: 0.05, y: 1.6, z: 1}
+  m_LocalPosition: {x: 0.014799967, y: 0, z: -0.5502403}
+  m_LocalScale: {x: 0.025, y: 1.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1614552973}
@@ -19425,7 +19425,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 3f9b8e57ea7bb8246b04f46e4b15e9a3, type: 2}
+  - {fileID: 2100000, guid: 5aa02f726efab8647b74322af74f6385, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25101,6 +25101,7 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &1871075828
 MonoBehaviour:
@@ -28472,6 +28473,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1371746067884942949
 GameObject:
   m_ObjectHideFlags: 0
