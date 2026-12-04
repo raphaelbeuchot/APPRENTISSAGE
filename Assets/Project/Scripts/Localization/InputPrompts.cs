@@ -71,8 +71,11 @@ public static class InputPrompts
     {
         if (change != InputActionChange.ActionPerformed) return;
         InputAction action = obj as InputAction;
-        InputDevice device = action?.activeControl?.device;
+        InputControl control = action?.activeControl;
+        InputDevice device = control?.device;
         if (device == null) return;
+        // Un frolement de souris (visee) ne bascule pas en clavier : seuls un clic, la molette ou une touche le font
+        if (device is Mouse mouse && (control == mouse.delta || control.parent == mouse.delta)) return;
 
         Device next;
         if (device is Gamepad) next = Device.Gamepad;
