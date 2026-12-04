@@ -261,12 +261,12 @@
 
 ### Trou normand (`Level_TrouNormand`)
 - [x] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce ; et volume à baisser de 20 % (note F2). Réglé par l'utilisateur le 2026-12-04
-- [ ] Baisser les sons de l'escalator de 30 % (note F2, 2026-12-04)
+- [x] Baisser les sons de l'escalator de 30 % (note F2, 2026-12-04) (réglé par l'utilisateur le 2026-12-04)
 - [x] Son « ding » de l'ascenseur (`Ding Elevator.wav`) retravaillé par l'utilisateur le 2026-12-04
 
 ### Rush Hour IV (boss)
-- [ ] Le `MetalShutter` disparaît trop tard, il encombre la vue
-- [ ] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres
+- [x] Le `MetalShutter` disparaît trop tard, il encombre la vue (réglé par l'utilisateur le 2026-12-04)
+- [x] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres (réglé par l'utilisateur le 2026-12-04)
 
 ### Multi : Race Lava (`Level_Race_Lava`)
 - [x] Les persos ont le spray (au moins dans ce niveau). **Réglé le 2026-12-04** : case Has Spray du `PlayerLoadout` cochée sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery déjà sans) ; décochée partout, aucun spray en multi
