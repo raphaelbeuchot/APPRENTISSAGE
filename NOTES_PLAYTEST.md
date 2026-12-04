@@ -224,3 +224,7 @@
   &ppuyer sur X quand on ets grab s'affiche encore au centre et pas juste du cote du player concerné
 - [x] **Level_CoinRace_Flower** — 2026-12-03 15:37 — pos (6.1, 0.0, -2.6)
   verifier ttesles musique smulti greenlight
+- [x] **Level_TrouNormand** — 2026-12-04 11:22 — pos (23.1, 1.0, 28.1)
+  baisser sons escalator de 30%
+- [x] **Level_TrouNormand** — 2026-12-04 11:23 — pos (11.3, 10.5, 34.4)
+  baisser son gearroom de 20%

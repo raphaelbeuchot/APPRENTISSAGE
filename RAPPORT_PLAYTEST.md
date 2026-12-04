@@ -260,7 +260,9 @@
 - [ ] Ancien cadre TV affiché ? Override de l'instance d'UI à corriger ?
 
 ### Trou normand (`Level_TrouNormand`)
-- [ ] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce
+- [x] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce ; et volume à baisser de 20 % (note F2). Réglé par l'utilisateur le 2026-12-04
+- [ ] Baisser les sons de l'escalator de 30 % (note F2, 2026-12-04)
+- [x] Son « ding » de l'ascenseur (`Ding Elevator.wav`) retravaillé par l'utilisateur le 2026-12-04
 
 ### Rush Hour IV (boss)
 - [ ] Le `MetalShutter` disparaît trop tard, il encombre la vue
