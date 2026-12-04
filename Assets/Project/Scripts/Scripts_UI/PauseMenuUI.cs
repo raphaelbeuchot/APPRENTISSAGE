@@ -92,6 +92,9 @@ public class PauseMenuUI : MonoBehaviour
                 Resume();
             else
                 Pause();
+            // Pas de navigation la frame de l'ouverture : "Cancel" (ancien Input Manager) vaut aussi Echap
+            // et refermait la pause dans la meme frame (on n'entendait que le son B).
+            return;
         }
 
         // Si pause active, gerer navigation
