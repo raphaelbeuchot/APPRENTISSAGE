@@ -59,6 +59,8 @@ GoalDoor → VictoryScale → VictoryUI → Wipe → PostVictorySequencer
 6. `timeScale = 0` — pause
 7. Attend un input (n'importe quelle touche)
 
+**Skip Texts** (case du `VictoryUI`, 2026-12-04) : après l'étape 3a, ni textes ni attente : le wipe (4) part tout de suite. Le VictoryScale et le ménage sous le fond restent. (La case `skipVictoryUI` du LevelManager saute tout l'écran, ménage compris : ne pas l'utiliser.)
+
 ### 4. Wipe (`VictoryUI.WipeCoroutine`)
 - `timeScale = 1`
 - `CM_Victory.Priority = cm_victoryPriority` — Cinemachine blend vers la caméra victoire
