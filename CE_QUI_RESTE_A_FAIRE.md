@@ -182,7 +182,7 @@
   - **Sons** : atterrissage du lunge selon la surface ; boucle de glisse (glace, flaque) ; pas accroupi plus feutrés ; pas des ennemis ; impacts (tomate écrasée, chute de ragdoll, bouteille) selon la surface touchée.
   - **Visuel** : petites bouffées aux pas (poussière sur le béton, peluches sur la moquette, éclaboussures dans l'eau) ; empreintes pendant quelques mètres après une flaque, de l'acide ou du sang (le nettoyeur salit en nettoyant).
   - Principe suggéré, non tranché : `SurfaceType` = habillage seulement (son, effets, traces), le gameplay reste aux systèmes existants (`SlipperyZone`, `PitContentType`, tapis).
-- [ ] 🟡 **Son spatialisé selon le perso au lieu de la caméra** (playtest du 2026-12-04, au casque) : le son suit l'orientation du joueur, très bizarre et désagréable au casque ; il doit suivre la caméra (piste : où est l'`AudioListener`).
+- [x] 🟡 **Son spatialisé selon le perso au lieu de la caméra** (playtest du 2026-12-04, au casque) : le son suit l'orientation du joueur, très bizarre et désagréable au casque ; il doit suivre la caméra (piste : où est l'`AudioListener`). **Réglé le 2026-12-04** (1e3adb57) : seul le Trou normand écoutait depuis le joueur ; Audio Listener de la MainCamera coché, celui du Player décoché.
 - [x] ⚪ **Désactiver le balai bas (LT / balai maintenu)** (playtest du 2026-12-04 ; **fait et validé le jour même** : bloc commenté, le coup normal part au relâcher quelle que soit la durée) : commenter dans le code, pas supprimer, il servira sans doute en fin de jeu (`PlayerInputManager`, `BroomLowActive`).
 
 ---
