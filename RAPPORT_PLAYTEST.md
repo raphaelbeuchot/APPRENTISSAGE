@@ -257,7 +257,7 @@
 - [ ] Vérifier le ralentissement sur un tapis
 
 ### Lava Train II (`Level_LavaTrain02`)
-- [ ] Ancien cadre TV affiché ? Override de l'instance d'UI à corriger ?
+- [x] Ancien cadre TV affichÃ© ? **RÃ©glÃ© le 2026-12-04** : surcharge de lâimage du `CadreTV` (Vignette_002) sur lâinstance dâUI, seule scÃ¨ne concernÃ©e ; Revert (utilisateur)
 
 ### Trou normand (`Level_TrouNormand`)
 - [x] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce ; et volume à baisser de 20 % (note F2). Réglé par l'utilisateur le 2026-12-04
