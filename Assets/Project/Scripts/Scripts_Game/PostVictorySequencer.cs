@@ -85,11 +85,15 @@ public class PostVictorySequencer : MonoBehaviour
     [Tooltip("Nom de la vcam recadree (Group Framing + Hard Look At)")]
     [SerializeField] private string normalCameraName = "CM_NormalMode";
     [Tooltip("Center Offset Y du Group Framing a la porte de la TransitionRoom")]
-    [SerializeField] private float framingCenterOffsetY = 0.2f;
+    [SerializeField] private float framingCenterOffsetY = 0.45f;
     [Tooltip("Look At Offset Y du Hard Look At a la porte de la TransitionRoom")]
-    [SerializeField] private float lookAtOffsetY = 1.5f;
-    [Tooltip("Le recadrage finit a cette distance (m) avant la porte de la TransitionRoom")]
-    [SerializeField] private float framingEndBeforeDoor = 1f;
+    [SerializeField] private float lookAtOffsetY = 0f;
+    [Tooltip("Follow Offset Y du Cinemachine Follow a la porte de la TransitionRoom")]
+    [SerializeField] private float followOffsetY = 0f;
+    [Tooltip("Field Of View du Lens a la porte de la TransitionRoom")]
+    [SerializeField] private float lensFieldOfView = 40f;
+    [Tooltip("Le recadrage finit a cette distance (m) avant la porte de la TransitionRoom (negatif : apres)")]
+    [SerializeField] private float framingEndBeforeDoor = -1f;
     private float _goalDoorWorldZ;
 
     [Header("6a — Porte TransitionRoom")]
@@ -562,9 +566,10 @@ public class PostVictorySequencer : MonoBehaviour
         GameObject camGO = GameObject.Find(normalCameraName);
         CinemachineGroupFraming framing = camGO != null ? camGO.GetComponent<CinemachineGroupFraming>() : null;
         CinemachineHardLookAt lookAt = camGO != null ? camGO.GetComponent<CinemachineHardLookAt>() : null;
-        if (framing == null && lookAt == null)
+        CinemachineFollow follow = camGO != null ? camGO.GetComponent<CinemachineFollow>() : null;
+        if (framing == null && lookAt == null && follow == null)
         {
-            Debug.LogWarning($"[PostVictory] Recadrage : pas de '{normalCameraName}' actif avec Group Framing ou Hard Look At — etape skippee.");
+            Debug.LogWarning($"[PostVictory] Recadrage : pas de '{normalCameraName}' actif avec Group Framing, Hard Look At ou Follow — etape skippee.");
             yield break;
         }
         if (player == null || transitionRoomDoor == null)
@@ -578,9 +583,12 @@ public class PostVictorySequencer : MonoBehaviour
         float span = endZ - startZ;
         Vector2 framingStart = framing != null ? framing.CenterOffset : Vector2.zero;
         Vector3 lookAtStart = lookAt != null ? lookAt.LookAtOffset : Vector3.zero;
-        Debug.Log($"[PostVictory] Recadrage : Z {startZ:F1} -> {endZ:F1}, Center Offset Y {framingStart.y} -> {framingCenterOffsetY}, Look At Offset Y {lookAtStart.y} -> {lookAtOffsetY}.");
+        Vector3 followStart = follow != null ? follow.FollowOffset : Vector3.zero;
+        CinemachineCamera cm = camGO.GetComponent<CinemachineCamera>();
+        float fovStart = cm != null ? cm.Lens.FieldOfView : lensFieldOfView;
+        Debug.Log($"[PostVictory] Recadrage : Z {startZ:F1} -> {endZ:F1}, Center Offset Y {framingStart.y} -> {framingCenterOffsetY}, Look At Offset Y {lookAtStart.y} -> {lookAtOffsetY}, Follow Offset Y {followStart.y} -> {followOffsetY}, FOV {fovStart} -> {lensFieldOfView}.");
 
-        while (player != null && (framing != null || lookAt != null))
+        while (player != null && (framing != null || lookAt != null || follow != null))
         {
             float playerZ = player.transform.position.z;
 
@@ -592,6 +600,18 @@ public class PostVictorySequencer : MonoBehaviour
                 Vector3 o = lookAtStart;
                 o.y = Mathf.Lerp(lookAtStart.y, lookAtOffsetY, t);
                 lookAt.LookAtOffset = o;
+            }
+            if (follow != null)
+            {
+                Vector3 f = followStart;
+                f.y = Mathf.Lerp(followStart.y, followOffsetY, t);
+                follow.FollowOffset = f;
+            }
+            if (cm != null)
+            {
+                LensSettings lens = cm.Lens;
+                lens.FieldOfView = Mathf.Lerp(fovStart, lensFieldOfView, t);
+                cm.Lens = lens;
             }
             yield return null;
         }
