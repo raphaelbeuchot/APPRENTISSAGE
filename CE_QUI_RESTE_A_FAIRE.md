@@ -181,7 +181,7 @@
   - **Visuel** : petites bouffées aux pas (poussière sur le béton, peluches sur la moquette, éclaboussures dans l'eau) ; empreintes pendant quelques mètres après une flaque, de l'acide ou du sang (le nettoyeur salit en nettoyant).
   - Principe suggéré, non tranché : `SurfaceType` = habillage seulement (son, effets, traces), le gameplay reste aux systèmes existants (`SlipperyZone`, `PitContentType`, tapis).
 - [ ] 🟡 **Son spatialisé selon le perso au lieu de la caméra** (playtest du 2026-12-04, au casque) : le son suit l'orientation du joueur, très bizarre et désagréable au casque ; il doit suivre la caméra (piste : où est l'`AudioListener`).
-- [ ] ⚪ **Désactiver le balai bas (LT / balai maintenu)** (playtest du 2026-12-04) : commenter dans le code, pas supprimer, il servira sans doute en fin de jeu (`PlayerInputManager`, `BroomLowActive`).
+- [x] ⚪ **Désactiver le balai bas (LT / balai maintenu)** (playtest du 2026-12-04 ; **fait et validé le jour même** : bloc commenté, le coup normal part au relâcher quelle que soit la durée) : commenter dans le code, pas supprimer, il servira sans doute en fin de jeu (`PlayerInputManager`, `BroomLowActive`).
 
 ---
 

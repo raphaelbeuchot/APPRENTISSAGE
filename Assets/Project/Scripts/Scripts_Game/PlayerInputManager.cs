@@ -67,11 +67,13 @@ public class PlayerInputManager : MonoBehaviour
     {
         if (!HasBroom) return;
 
-        if (broomIsHeld && !BroomLowActive && Time.time - broomPressStartTime >= broomHoldThreshold)
-        {
-            BroomLowActive = true;
-            Debug.Log("BROOM LOW ACTIF");
-        }
+        // Balai bas (gachette maintenue) desactive le 2026-12-04, garde pour le late game.
+        // Pour le remettre : decommenter ce bloc et le test de duree dans BroomAttack.canceled.
+        // if (broomIsHeld && !BroomLowActive && Time.time - broomPressStartTime >= broomHoldThreshold)
+        // {
+        //     BroomLowActive = true;
+        //     Debug.Log("BROOM LOW ACTIF");
+        // }
 
         if (BroomLowActive && !inputActions.Player.BroomAttack.IsPressed())
         {
@@ -115,9 +117,10 @@ public class PlayerInputManager : MonoBehaviour
             }
             else
             {
-                float duration = Time.time - broomPressStartTime;
-                if (duration < broomHoldThreshold)
-                    BroomAttackPressed = true;
+                // Balai bas desactive : le coup part au relacher, quelle que soit la duree.
+                // float duration = Time.time - broomPressStartTime;
+                // if (duration < broomHoldThreshold)
+                BroomAttackPressed = true;
             }
         };
 
