@@ -41,12 +41,21 @@
   - **Rappel du 2026-11-13** : un « Cleaned Up ! » n'a pas marché dans un ou deux niveaux (lesquels : oublié) → commencer par cette liste (Flower Power II en fait partie), puis les fosses grille (aucun Cleaned Up, voir TECH). Suivi dans `RAPPORT_PLAYTEST.md`, session du 2026-11-13.
   - **Relevé du 2026-11-24** : depuis, les icônes se nettoient sans ce champ (`CleaningBonusManager` cherche toutes les barres) ; il ne sert plus qu'au bonus final « Spic and Span ! ». Champ vide seulement dans des scènes **hors démo** (Epervier01/02, Rush Hour II/III, Bowling, TrafficJam_04_OLD) : laissé tel quel. It's Show Time : champ orphelin depuis `UI_ShowTime_V`, sans importance car ses zombies de test seront retirés (si on y remet des ennemis : glisser `EnemyIconsContainer`).
 - [x] 🟡 **Effets de mort des ennemis appelés deux fois** (corrigé le 2026-11-22 : seconde boucle commentée, gardée au cas où ; Sentinel Force Multiplier et Broom Corpse Force réglés à nouveau) (noté le 2026-11-18, à faire à tête reposée) : dans `EnemyHealth.Die()`, la boucle `foreach (IDeathEffect effect in deathEffects) effect.OnDeath(...)` est copiée deux fois d'affilée → chaque effet de mort (projection du ragdoll, sons, particules…) part deux fois. Introduit le 2025-12-09 (fd4c5836 « fix sortie de pit et ragdoll FX mort »). **Attention** : tous les réglages de ragdoll faits depuis l'ont été avec cette double poussée (« mes ragdolls me paraissaient forts ») → après suppression du doublon, remonter `ragdollForce` / `ragdollTorque` / multiplicateurs dans les SO ennemis, en jeu.
+- [ ] 🟡 **L'écran de pause passe sous l'écran de victoire** (playtest du 2026-12-04, autre PC) : pas normal. Cousin du « pause sous Préparez-vous » réglé en multi le 2026-12-03 (`MultiLevelStart`).
+- [ ] 🟡 **Échap ne fait pas sortir du plein écran** (playtest du 2026-12-04, autre PC, 1920×1200) : constat, comportement voulu à décider (voir `OPTIMISATION.md`, résolution et plein écran).
+- [ ] 🟡 **« Press X » du début trop bas** (playtest du 2026-12-04, autre PC, 1920×1200) : sans doute lié à la résolution ; question de l'utilisateur : la liste n'a pas de 1920×1080 ?
 ---
 
 ## 🎮 GAME DESIGN
 
 - [ ] 🟡 **Victory — textes adaptatifs** : remplacer "Well Done" et le texte du nombre d'essais par des textes variables selon le contexte (nb d'essais, performance, niveau…) — définir les règles de sélection des textes
   - **Ton visé (2026-10-25)** : plutôt une voix d'émission télé, du genre « He did it! See you next week! », avec un **sponsor** façon pub (marque de céréales ou autre, à trouver)
+  - **Notes du playtest du 2026-12-04** (en vrac, rien de tranché) :
+    - Ajouter « Fusée ! Réussi en un cycle ! » (niveau fini en un seul cycle de sentinelle).
+    - N'afficher l'écran de félicitations que si le joueur réussit du premier coup, ou bat son chrono / fait un nouveau record.
+    - Faire tourner les titres : « Bien joué ! », « Bravissimo ! », « Prestissimo ! ».
+    - Regarder ce qui se passe sous l'écran de victoire ; piste à tester : passer directement de `PlayerVictoryScale` au retour de la caméra sur le joueur, en vérifiant que ça reste fluide.
+    - Tests : conditions d'apparition, rotation des titres, enchaînement des animations.
 - [ ] ⚪ **Boîtes de céréales cachées** (2026-12-01, **après la démo** le 2026-12-03) : collectibles secrets dans les niveaux. Un système « collectible » existe déjà : vérifier qu'il marche toujours et qu'il n'interfère pas avec `KeyCollectible`. Compteur « Secrets trouvés : 3/10 » sur l'écran de complétion (voir `DIFFICULTE_ET_PARTIE.md`).
 - [x] 🟡 **Victory sequence — ennemis survivants** — que faire des ennemis visibles mais non tués au moment de la victoire ? (les freezer ? les faire fuir ? les ignorer ? les faire disparaître ?) — **Décidé le 2026-10-12 : figés au contact de la GoalDoor, puis désactivés quand le fond de victoire couvre la scène** (ils continuaient à poursuivre le joueur). **Fait et validé le 2026-10-12** : `PostVictorySequencer.FreezeEnemies()` (appelé par `LevelManager.OnPlayerReachedGoal`, pas en course multi) — trouve zombies, essaims et `SwarmSpawner`, BrightEyes, `BombSpawner` et bombes par leurs composants ; coupe leurs scripts **et leurs coroutines** (désactiver un script ne les arrête pas : ex. détection du `BombSpawner`), met les animations en pause, rend les rigidbodies cinématiques ; retire l'attraction BrightEyes du joueur ; **désinscrit les pips de vie** des ennemis figés (éléments d'UI sous le Canvas, pas enfants des ennemis : `EnemyHealthBarManager.UnregisterEnemy`). Désactivation dans `OnVictoryScreenCovered`.
 - [ ] 🟡 **Ramassage du balai (narratif)** — InteractBubble sur le balai en StartRoom → appel `EquipBroom()` à ajouter dans `PlayerLoadout` (faisable à la volée : `SetLoadout` est déjà publique, il suffit d'activer le GO + notifier `PlayerInputManager`)
@@ -171,6 +180,8 @@
   - **Sons** : atterrissage du lunge selon la surface ; boucle de glisse (glace, flaque) ; pas accroupi plus feutrés ; pas des ennemis ; impacts (tomate écrasée, chute de ragdoll, bouteille) selon la surface touchée.
   - **Visuel** : petites bouffées aux pas (poussière sur le béton, peluches sur la moquette, éclaboussures dans l'eau) ; empreintes pendant quelques mètres après une flaque, de l'acide ou du sang (le nettoyeur salit en nettoyant).
   - Principe suggéré, non tranché : `SurfaceType` = habillage seulement (son, effets, traces), le gameplay reste aux systèmes existants (`SlipperyZone`, `PitContentType`, tapis).
+- [ ] 🟡 **Son spatialisé selon le perso au lieu de la caméra** (playtest du 2026-12-04, au casque) : le son suit l'orientation du joueur, très bizarre et désagréable au casque ; il doit suivre la caméra (piste : où est l'`AudioListener`).
+- [ ] ⚪ **Désactiver le balai bas (LT / balai maintenu)** (playtest du 2026-12-04) : commenter dans le code, pas supprimer, il servira sans doute en fin de jeu (`PlayerInputManager`, `BroomLowActive`).
 
 ---
 
