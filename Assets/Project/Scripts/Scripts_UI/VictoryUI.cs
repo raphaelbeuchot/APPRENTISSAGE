@@ -45,7 +45,7 @@ public class VictoryUI : MonoBehaviour
     private AudioSource audioSource;
 
     [Header("Options")]
-    [Tooltip("Cocher pour afficher uniquement le fond colore sans les textes (titre + essais)")]
+    [Tooltip("Cocher pour sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
     [SerializeField] private bool skipTexts = false;
 
     [Header("Wipe")]
@@ -178,17 +178,12 @@ public class VictoryUI : MonoBehaviour
         if (PostVictorySequencer.Instance != null)
             PostVictorySequencer.Instance.OnVictoryScreenCovered();
 
-        // 3b. Si skipTexts : pas de slide, on active l'input directement
+        // 3b. Si skipTexts : pas de textes ni d'attente d'un appui, le wipe part tout seul
         if (skipTexts)
         {
-            if (victoryCanvasGroup != null)
-            {
-                victoryCanvasGroup.interactable = true;
-                victoryCanvasGroup.blocksRaycasts = true;
-            }
-            Time.timeScale = 0f;
-            isActive = true;
-            Debug.Log("[VictoryUI] Textes skipped — pret immediatement.");
+            isTransitioning = true;
+            Debug.Log("[VictoryUI] Textes skipped — wipe direct.");
+            yield return WipeCoroutine();
             yield break;
         }
 
