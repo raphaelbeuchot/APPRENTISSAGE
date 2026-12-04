@@ -109,6 +109,14 @@ public class TransitionRoomDoor : MonoBehaviour
         if (door != null)
             yield return new WaitUntil(() => !door.IsOpen && !door.IsAnimating);
 
+        // Porte refermee : deplacement bloque (pas les autres commandes) jusqu'au chargement.
+        // ForceStop evite la glissade et la course sur place.
+        foreach (PlayerPhysicsMovement player in FindObjectsOfType<PlayerPhysicsMovement>())
+        {
+            player.ForceStop();
+            player.isFrozen = true;
+        }
+
         // Delai avant fade
         yield return new WaitForSeconds(delayAfterClose);
 
