@@ -112,10 +112,7 @@ public class SentinelCycleManager : MonoBehaviour
             aerialLightOriginalIntensity = aerialLight.intensity;
         }
 
-        if (playerSpotLight != null)
-        {
-            playerSpotLight.enabled = false;
-        }
+        SetPlayerSpots(false);
 
         bool isRestart = PlayerPrefs.GetInt("AutoStartCountdown", 0) == 1;
         bool hasSeenTutorial = TutorialRedLightTrigger.hasSeenRedLightTutorial;
@@ -345,8 +342,7 @@ public class SentinelCycleManager : MonoBehaviour
             if (sentinelCentralLight != null)
                 sentinelCentralLight.TurnOff();
 
-            if (playerSpotLight != null)
-                playerSpotLight.enabled = false;
+            SetPlayerSpots(false);
         }
         else if (newState == GameState.Alert)
         {
@@ -419,11 +415,7 @@ public class SentinelCycleManager : MonoBehaviour
 
             Debug.Log(string.Format("[CYCLE] RedLight - Duree: {0:F1}s", targetDuration));
 
-            if (playerSpotLight != null)
-            {
-                playerSpotLight.enabled = true;
-                Debug.Log($"[SPOT] ALLUME en RedLight - intensity: {playerSpotLight.intensity}, enabled: {playerSpotLight.enabled}");
-            }
+            SetPlayerSpots(true);
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.StartRedLightPattern();
@@ -461,8 +453,7 @@ public class SentinelCycleManager : MonoBehaviour
 
             Debug.Log(string.Format("[CYCLE] Release - Duree: {0:F1}s", targetDuration));
 
-            if (playerSpotLight != null)
-                playerSpotLight.enabled = false;
+            SetPlayerSpots(false);
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.TurnOff();
@@ -565,6 +556,23 @@ public class SentinelCycleManager : MonoBehaviour
         Debug.Log("[CYCLE] Demarrage du jeu !");
     }
 
+    // Spot du joueur allume en RedLight, eteint sinon. Multi : le champ ne porte que le spot du J1 ;
+    // les autres joueurs ont le meme spot (meme prefab) : lumieres du meme nom placees dans un joueur.
+    // Recherche a chaque appel (rare : changements d'etat) pour attraper un joueur apparu en cours de partie.
+    protected void SetPlayerSpots(bool on)
+    {
+        if (playerSpotLight == null) return;
+        playerSpotLight.enabled = on;
+
+        string spotName = playerSpotLight.gameObject.name;
+        foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            if (l == playerSpotLight || l.gameObject.name != spotName) continue;
+            if (l.GetComponentInParent<PlayerPhysicsMovement>() == null) continue;
+            l.enabled = on;
+        }
+    }
+
     public bool IsInRedLight()
     {
         return currentState == GameState.RedLight;
@@ -597,8 +605,7 @@ public class SentinelCycleManager : MonoBehaviour
         gameStarted = false;
 
         // Porte atteinte pendant un feu rouge : sans ca le spot reste allume sur le joueur pendant la victoire
-        if (playerSpotLight != null)
-            playerSpotLight.enabled = false;
+        SetPlayerSpots(false);
 
         if (alertCoroutine != null)
         {

@@ -67,8 +67,7 @@ public class BossCycleManager : SentinelCycleManager
 
         if (sentinelCentralLight != null)
             sentinelCentralLight.TurnOff();
-        if (playerSpotLight != null)
-            playerSpotLight.enabled = false;
+        SetPlayerSpots(false);
         if (lightsToDisableInRedLight != null)
             foreach (Light l in lightsToDisableInRedLight)
                 if (l != null) l.enabled = true;
