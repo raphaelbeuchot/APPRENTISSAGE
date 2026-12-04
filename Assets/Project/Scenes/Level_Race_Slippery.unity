@@ -357,6 +357,7 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!4 &12905868 stripped
 Transform:
@@ -5727,8 +5728,8 @@ Transform:
   m_GameObject: {fileID: 279519657}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.025002, y: -0.1, z: 10.449997}
-  m_LocalScale: {x: 8, y: 0.2, z: 20}
+  m_LocalPosition: {x: 4.025002, y: -0.099999994, z: 10.949997}
+  m_LocalScale: {x: 8, y: 0.2, z: 21}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -6394,15 +6395,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3158725463532017442, guid: 3593507a52b8e874281beb77e27a2133, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4
+      value: 3.874998
       objectReference: {fileID: 0}
     - target: {fileID: 3158725463532017442, guid: 3593507a52b8e874281beb77e27a2133, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.08
+      value: -0.1
       objectReference: {fileID: 0}
     - target: {fileID: 3158725463532017442, guid: 3593507a52b8e874281beb77e27a2133, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.1000001
+      value: -2.050003
       objectReference: {fileID: 0}
     - target: {fileID: 3158725463532017442, guid: 3593507a52b8e874281beb77e27a2133, type: 3}
       propertyPath: m_LocalRotation.w
@@ -30336,6 +30337,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1189350415
 GameObject:
   m_ObjectHideFlags: 0
@@ -35343,7 +35347,7 @@ PrefabInstance:
       objectReference: {fileID: 9100000, guid: 9d9ca0e0cc0377c488a38a800512e521, type: 2}
     - target: {fileID: 7332359733098145596, guid: a4788a05aceb80447a83f4522c7656e7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.443268
+      value: 6.68
       objectReference: {fileID: 0}
     - target: {fileID: 7332359733098145596, guid: a4788a05aceb80447a83f4522c7656e7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -35351,7 +35355,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7332359733098145596, guid: a4788a05aceb80447a83f4522c7656e7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.347115
+      value: 19.04
       objectReference: {fileID: 0}
     - target: {fileID: 7332359733098145596, guid: a4788a05aceb80447a83f4522c7656e7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -41055,6 +41059,7 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &1871075846
 MonoBehaviour:
@@ -49621,6 +49626,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: UI_Multi
       objectReference: {fileID: 0}
+    - target: {fileID: 3533924498794628341, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4114922496395626486, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4114922496395626486, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4114922496395626486, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4114922496395626486, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4119508462176034727, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
       propertyPath: m_SizeDelta.x
       value: 0
@@ -49967,6 +49992,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1371746067884942949
 GameObject:
   m_ObjectHideFlags: 0
@@ -50747,10 +50775,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
-      propertyPath: greenLightMusicLoop
-      value: 
-      objectReference: {fileID: 8300000, guid: bc2ab74d77033af4dae03c34aed49a2c, type: 3}
     - target: {fileID: 828745556533612378, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: m_Name
       value: SentinelCycleManager
@@ -50823,6 +50847,10 @@ PrefabInstance:
       propertyPath: startZoneTransform
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
+      propertyPath: greenLightMusicLoop
+      value: 
+      objectReference: {fileID: 8300000, guid: bc2ab74d77033af4dae03c34aed49a2c, type: 3}
     - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: redLightDirectional
       value: 
