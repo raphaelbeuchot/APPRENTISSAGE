@@ -44,9 +44,17 @@ public class VictoryUI : MonoBehaviour
     [SerializeField] private AudioClip essaisSlideSound;
     private AudioSource audioSource;
 
+    [Header("Quand afficher l'ecran")]
+    [Tooltip("Au-dela de ce nombre d'essais : ecran \"Pas trop tot !\" (6 essais et plus avec 5)")]
+    [SerializeField] private int lateAttemptsThreshold = 5;
+
     [Header("Options")]
-    [Tooltip("Cocher pour sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
+    [Tooltip("Cocher pour toujours sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
     [SerializeField] private bool skipTexts = false;
+
+    // Ecran choisi a la victoire (priorite : Fusee > Premier coup > Pas trop tot)
+    private enum VictoryCase { None, Rocket, FirstTry, Late }
+    private bool showTexts;
 
     [Header("Wipe")]
     [SerializeField] private float wipeDuration = 0.6f;
@@ -125,29 +133,59 @@ public class VictoryUI : MonoBehaviour
             victoryCanvasGroup.blocksRaycasts = false;
         }
 
-        // Peupler textes
-        if (levelCompleteText != null)
-            levelCompleteText.text = Loc.Text(levelCompleteMessage);
+        // Choisir l'ecran : sinon, pas de textes et le wipe part tout seul
+        int attempts = LevelStatsTracker.Instance != null
+            ? LevelStatsTracker.Instance.AttemptCount : 1;
+        VictoryCase victoryCase = PickCase(attempts);
+        showTexts = !skipTexts && victoryCase != VictoryCase.None;
+        Debug.Log($"[VictoryUI] Essais {attempts}, cycles {CycleCount()} -> ecran {victoryCase}" + (skipTexts ? " (Skip Texts coche)" : ""));
 
-        if (attemptsText != null)
+        if (firstTryBlink != null) StopCoroutine(firstTryBlink);
+        if (attemptsText != null) attemptsText.color = attemptsBaseColor;
+
+        if (showTexts)
         {
-            int attempts = LevelStatsTracker.Instance != null
-                ? LevelStatsTracker.Instance.AttemptCount : 1;
-            if (firstTryBlink != null) StopCoroutine(firstTryBlink);
-            attemptsText.color = attemptsBaseColor;
-
-            if (attempts <= 1)
+            string title, sub;
+            switch (victoryCase)
             {
-                attemptsText.text = Loc.Text(firstTryMessage);
-                firstTryBlink = StartCoroutine(FirstTryBlinkCoroutine());
+                case VictoryCase.Rocket:
+                    title = Loc.Get("victory.rocket");
+                    sub   = Loc.Get("victory.rocket.sub");
+                    break;
+                case VictoryCase.Late:
+                    title = Loc.Get("victory.late");
+                    sub   = Loc.Get("victory.late.sub", attempts - 1);
+                    break;
+                default: // FirstTry
+                    title = Loc.Text(levelCompleteMessage);
+                    sub   = Loc.Text(firstTryMessage);
+                    break;
             }
-            else
+
+            if (levelCompleteText != null) levelCompleteText.text = title;
+            if (attemptsText != null)
             {
-                attemptsText.text = Loc.Has("victory.attempts") ? Loc.Get("victory.attempts", attempts) : attemptsPrefix + attempts;
+                attemptsText.text = sub;
+                firstTryBlink = StartCoroutine(FirstTryBlinkCoroutine());
             }
         }
 
         StartCoroutine(ShowCoroutine());
+    }
+
+    private VictoryCase PickCase(int attempts)
+    {
+        if (CycleCount() == 1) return VictoryCase.Rocket;
+        if (attempts <= 1) return VictoryCase.FirstTry;
+        if (attempts > lateAttemptsThreshold) return VictoryCase.Late;
+        return VictoryCase.None;
+    }
+
+    // Cycles de l'essai en cours (un Release commence le suivant) (0 si pas de sentinelle dans la scene)
+    private int CycleCount()
+    {
+        SentinelCycleManager cycle = FindObjectOfType<SentinelCycleManager>();
+        return cycle != null ? cycle.CycleCount : 0;
     }
 
     private IEnumerator ShowCoroutine()
@@ -178,8 +216,8 @@ public class VictoryUI : MonoBehaviour
         if (PostVictorySequencer.Instance != null)
             PostVictorySequencer.Instance.OnVictoryScreenCovered();
 
-        // 3b. Si skipTexts : pas de textes ni d'attente d'un appui, le wipe part tout seul
-        if (skipTexts)
+        // 3b. Pas d'ecran a montrer (ou Skip Texts) : pas de textes ni d'attente d'un appui, le wipe part tout seul
+        if (!showTexts)
         {
             isTransitioning = true;
             Debug.Log("[VictoryUI] Textes skipped — wipe direct.");

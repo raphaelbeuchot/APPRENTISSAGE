@@ -61,6 +61,8 @@ public class SentinelCycleManager : MonoBehaviour
 
     [Header("State")]
     public GameState currentState = GameState.GreenLight;
+    /// <summary>Cycles commences depuis le chargement de la scene (= l'essai en cours) : 1 au premier feu vert, +1 au debut de chaque Release. 1 = niveau fini en un cycle.</summary>
+    public int CycleCount { get; private set; }
     private float cycleTimer;
     private float targetDuration;
     private bool gameStarted = false;
@@ -317,6 +319,8 @@ public class SentinelCycleManager : MonoBehaviour
     public void StartNewCycle(GameState newState)
     {
         currentState = newState;
+        if (newState == GameState.Release || (newState == GameState.GreenLight && CycleCount == 0))
+            CycleCount++;
         cycleTimer = 0f;
         OnCycleChanged?.Invoke(newState);
 

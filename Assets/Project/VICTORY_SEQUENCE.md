@@ -61,6 +61,16 @@ GoalDoor → VictoryScale → VictoryUI → Wipe → PostVictorySequencer
 
 **Skip Texts** (case du `VictoryUI`, 2026-12-04) : après l'étape 3a, ni textes ni attente : le wipe (4) part tout de suite. Le VictoryScale et le ménage sous le fond restent. (La case `skipVictoryUI` du LevelManager saute tout l'écran, ménage compris : ne pas l'utiliser.)
 
+**Quand l'écran s'affiche** (2026-12-04, `VictoryUI.PickCase`) : sinon il est sauté comme avec Skip Texts.
+
+| Priorité | Condition | Titre (clé) | Sous-texte (clé, clignote) |
+|---|---|---|---|
+| 1 | `SentinelCycleManager.CycleCount == 1` (fini avant le premier Release) | `victory.rocket` | `victory.rocket.sub` |
+| 2 | premier essai | `victory.complete` (levelCompleteMessage) | `victory.firsttry` (firstTryMessage) |
+| 3 | essais > `lateAttemptsThreshold` (5) | `victory.late` | `victory.late.sub` ({0} = essais ratés) |
+
+Console : `[VictoryUI] Essais X, cycles Y -> ecran Z`.
+
 ### 4. Wipe (`VictoryUI.WipeCoroutine`)
 - `timeScale = 1`
 - `CM_Victory.Priority = cm_victoryPriority` — Cinemachine blend vers la caméra victoire
