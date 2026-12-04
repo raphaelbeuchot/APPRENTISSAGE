@@ -55,6 +55,7 @@ public class PlaytestNotes : MonoBehaviour
     {
         // Ne jamais laisser le clavier coupe (arret du Play pendant la saisie)
         if (open) SetGameKeyboard(true);
+        PlaytestNotesState.IsOpen = false;
         DiscardCapture();
     }
 
@@ -62,6 +63,7 @@ public class PlaytestNotes : MonoBehaviour
     private System.Collections.IEnumerator CaptureThenOpen()
     {
         opening = true;
+        PlaytestNotesState.IsOpen = true; // des l appui : la capture se prend en fin d image
         DateTime now = DateTime.Now;
         yield return new WaitForEndOfFrame();
 
@@ -107,6 +109,8 @@ public class PlaytestNotes : MonoBehaviour
     private void Close()
     {
         open = false;
+        PlaytestNotesState.IsOpen = false;
+        PlaytestNotesState.ClosedFrame = Time.frameCount;
         Time.timeScale = timeScaleBeforeOpen;
         SetGameKeyboard(true);
         DiscardCapture(); // deja ecrite si la note a ete enregistree

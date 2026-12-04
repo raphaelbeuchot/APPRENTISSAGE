@@ -82,6 +82,9 @@ public class PauseMenuUI : MonoBehaviour
         // Toggle pause avec Echap ou Start (manette)
         bool pausePressed = Input.GetKeyDown(KeyCode.Escape) || PlayerInputManager.Instance.PausePressed;
 
+        // F2 et note de playtest : Echap annule la note, il n'ouvre pas la pause
+        if (PlaytestNotesState.BlocksInput) pausePressed = false;
+
         // Cinematique de victoire / game over : pas d'ouverture de la pause
         if (pausePressed && !isPaused && levelManager != null && levelManager.IsPauseBlocked)
             pausePressed = false;

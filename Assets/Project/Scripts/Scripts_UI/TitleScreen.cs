@@ -57,8 +57,13 @@ public class TitleScreen : MonoBehaviour
         yield return new WaitForSecondsRealtime(delaiAvantAppui);
 
         // Clavier, souris ou manette : le premier bouton appuye
-        listener = InputSystem.onAnyButtonPress.CallOnce(_ => pressed = true);
+        // Sauf F2 (note de playtest) et les touches tapees dans la note
+        listener = InputSystem.onAnyButtonPress.Call(c =>
+        {
+            if (!PlaytestNotesState.IsF2(c) && !PlaytestNotesState.BlocksInput) pressed = true;
+        });
         while (!pressed) yield return null;
+        listener.Dispose();
         listener = null;
 
         // Masque tout de suite ; le menu reprend l'input une image plus tard,

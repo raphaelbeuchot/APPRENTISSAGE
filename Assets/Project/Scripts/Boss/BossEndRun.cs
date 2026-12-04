@@ -163,7 +163,7 @@ public class BossEndRun : MonoBehaviour
         // 3. Ecran noir : rien pendant blackScreenLock, puis n'importe quel appui -> ecran bilan
         Debug.Log("[BOSS END RUN] Ecran noir");
         yield return new WaitForSecondsRealtime(blackScreenLock);
-        yield return new WaitUntil(() => Input.anyKeyDown);
+        yield return new WaitUntil(() => Input.anyKeyDown && !PlaytestNotesState.BlocksInput);
 
         // 4. Bilan de la partie par-dessus le noir ; Quitter (Submit / Entree) -> menu principal
         Canvas fadeCanvas = fadeImage != null ? fadeImage.canvas : null;

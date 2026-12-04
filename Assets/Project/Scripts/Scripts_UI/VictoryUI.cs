@@ -100,6 +100,7 @@ public class VictoryUI : MonoBehaviour
     void Update()
     {
         if (!isActive || isTransitioning) return;
+        if (PlaytestNotesState.BlocksInput) return; // F2 et note de playtest : l ecran reste
 
         if (Input.anyKeyDown || Input.GetButtonDown("Submit") || Input.GetButtonDown("Jump") ||
             Input.GetButtonDown("Fire1") || Input.GetButtonDown("Fire2") || Input.GetButtonDown("Fire3"))
