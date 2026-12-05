@@ -35,6 +35,7 @@ public class CommentPanel : MonoBehaviour
     private Coroutine currentCoroutine;
     private CanvasGroup canvasGroup;
     private CommentStyle currentStyle = CommentStyle.Pop;
+    private string currentMessage;
 
     private void Awake()
     {
@@ -42,6 +43,10 @@ public class CommentPanel : MonoBehaviour
             Instance = this;
         else
             Destroy(gameObject);
+
+        // Touches entre crochets ([Interact]...) : le texte affiche suit la manette / le clavier
+        if (Instance == this)
+            InputPrompts.DeviceChanged += RefreshText;
 
         // Ajoute par le code : rien a changer dans les prefabs UI / UI_Multi
         canvasGroup = GetComponent<CanvasGroup>();
@@ -81,9 +86,22 @@ public class CommentPanel : MonoBehaviour
             StopCoroutine(currentCoroutine);
 
         currentStyle = style;
+        currentMessage = message;
         commentText.text = Loc.Text(message);
         gameObject.SetActive(true);
         currentCoroutine = StartCoroutine(ShowCoroutine(style, persistent));
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            InputPrompts.DeviceChanged -= RefreshText;
+    }
+
+    private void RefreshText()
+    {
+        if (gameObject.activeSelf && currentMessage != null)
+            commentText.text = Loc.Text(currentMessage);
     }
 
     private void HideMessage()

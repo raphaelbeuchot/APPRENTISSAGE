@@ -236,8 +236,8 @@
   probleme : si pas d'ecran de victoire specifique,faut pas pouvoir skip les victpryscale. a discuter ensemble -> regle le 2026-12-04 : VictoryScale plus jamais sautable (Allow Skip decoche)
 - [ ] **MainMenu** — 2026-12-04 19:38 — joueur introuvable
   cool ecran titre !
-- [ ] **Level_It's Show Time** — 2026-12-04 20:25 — pos (-2.9, 0.0, -3.5) — (build demo)
-  appuyer sur e alors que partie lancée a la manette ?
+- [x] **Level_It's Show Time** — 2026-12-04 20:25 — pos (-2.9, 0.0, -3.5) — (build demo)
+  appuyer sur e alors que partie lancée a la manette ? -> regle le 2026-12-05 : la position de la souris (pointeur des menus) basculait en clavier ; souris = clic ou molette seulement, toute pression de bouton compte (A des menus), CommentPanel suit l appareil
 - [ ] **Level_TrouNormand** — 2026-12-04 20:36 — pos (19.1, 10.3, 25.8) — (build demo)
   enemeber volume noir qiu cache la fin du niveau
 - [ ] **Level_LavaTrain03** — 2026-12-04 22:18 — pos (-2.8, 0.1, -3.0) — (build demo)

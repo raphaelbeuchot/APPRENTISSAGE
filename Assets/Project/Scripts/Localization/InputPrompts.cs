@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 
 // Touches affichees dans les textes, selon le dernier appareil utilise (manette ou clavier/souris).
 // Dans la Sheet, le bouton s'ecrit avec le nom de l'action de PlayerInputActions entre crochets :
@@ -21,6 +22,7 @@ public static class InputPrompts
     private static Device current;
     private static bool ready;
     private static PlayerInputActions actions;
+    private static IDisposable anyButtonListener;
     private static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
     private static readonly Regex token = new Regex(@"\[([A-Za-z]+)\]");
 
@@ -42,6 +44,15 @@ public static class InputPrompts
         DeviceChanged = null;
         cache.Clear();
         InputSystem.onActionChange -= OnActionChange;
+        anyButtonListener?.Dispose();
+        anyButtonListener = null;
+    }
+
+    // Ecoute des le lancement : une pression faite avant le premier texte a touche compte aussi
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void StartListening()
+    {
+        EnsureReady();
     }
 
     public static Device Current
@@ -64,7 +75,11 @@ public static class InputPrompts
         // Tant que rien n'a ete touche : manette si une manette est branchee
         current = Gamepad.current != null ? Device.Gamepad : Device.Keyboard;
         if (Application.isPlaying)
+        {
             InputSystem.onActionChange += OnActionChange;
+            // Toute pression de bouton, meme lue hors des actions (menus en Input.GetButtonDown("Submit"))
+            anyButtonListener = InputSystem.onAnyButtonPress.Call(OnControlUsed);
+        }
     }
 
     private static void OnActionChange(object obj, InputActionChange change)
@@ -72,10 +87,17 @@ public static class InputPrompts
         if (change != InputActionChange.ActionPerformed) return;
         InputAction action = obj as InputAction;
         InputControl control = action?.activeControl;
+        OnControlUsed(control);
+    }
+
+    private static void OnControlUsed(InputControl control)
+    {
         InputDevice device = control?.device;
         if (device == null) return;
-        // Un frolement de souris (visee) ne bascule pas en clavier : seuls un clic, la molette ou une touche le font
-        if (device is Mouse mouse && (control == mouse.delta || control.parent == mouse.delta)) return;
+        // Souris : seuls un clic ou la molette basculent en clavier. Position et deplacement ignores
+        // (bruit d'une souris posee, pointeur des menus : action Point de l'UI sur /Mouse/position)
+        if (device is Mouse mouse && !(control is UnityEngine.InputSystem.Controls.ButtonControl)
+            && control != mouse.scroll && control.parent != mouse.scroll) return;
 
         Device next;
         if (device is Gamepad) next = Device.Gamepad;
