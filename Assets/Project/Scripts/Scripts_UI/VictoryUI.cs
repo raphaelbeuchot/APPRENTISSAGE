@@ -52,8 +52,8 @@ public class VictoryUI : MonoBehaviour
     [Tooltip("Cocher pour toujours sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
     [SerializeField] private bool skipTexts = false;
 
-    // Ecran choisi a la victoire (priorite : Fusee > Premier coup > Pas trop tot)
-    private enum VictoryCase { None, Rocket, FirstTry, Late }
+    // Ecran choisi a la victoire (priorite : Fusee > Nettoye > Tous morts > Premier coup > Pas trop tot)
+    private enum VictoryCase { None, Rocket, Clean, AllDead, FirstTry, Late }
     private bool showTexts;
 
     [Header("Wipe")]
@@ -153,6 +153,14 @@ public class VictoryUI : MonoBehaviour
                     title = Loc.Get("victory.rocket");
                     sub   = Loc.Get("victory.rocket.sub");
                     break;
+                case VictoryCase.Clean:
+                    title = Loc.Get("victory.clean");
+                    sub   = Loc.Get("victory.clean.sub");
+                    break;
+                case VictoryCase.AllDead:
+                    title = Loc.Get("victory.alldead");
+                    sub   = Loc.Get("victory.alldead.sub");
+                    break;
                 case VictoryCase.Late:
                     title = Loc.Get("victory.late");
                     sub   = Loc.Get("victory.late.sub", attempts - 1);
@@ -174,20 +182,18 @@ public class VictoryUI : MonoBehaviour
         StartCoroutine(ShowCoroutine());
     }
 
+    // Fusee et Nettoye / Tous morts ne se croisent pas en pratique (nettoyer prend plus d'un cycle)
     private VictoryCase PickCase(int attempts)
     {
-        if (CycleCount() == 1) return VictoryCase.Rocket;
+        if (LevelFeats.SingleCycle) return VictoryCase.Rocket;
+        if (LevelFeats.AllCleaned) return VictoryCase.Clean;
+        if (LevelFeats.AllDead) return VictoryCase.AllDead;
         if (attempts <= 1) return VictoryCase.FirstTry;
         if (attempts > lateAttemptsThreshold) return VictoryCase.Late;
         return VictoryCase.None;
     }
 
-    // Cycles de l'essai en cours (un Release commence le suivant) (0 si pas de sentinelle dans la scene)
-    private int CycleCount()
-    {
-        SentinelCycleManager cycle = FindObjectOfType<SentinelCycleManager>();
-        return cycle != null ? cycle.CycleCount : 0;
-    }
+    private int CycleCount() => LevelFeats.CycleCount();
 
     private IEnumerator ShowCoroutine()
     {

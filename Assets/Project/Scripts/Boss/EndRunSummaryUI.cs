@@ -6,8 +6,8 @@ using UnityEngine.UI;
 /// Ecran bilan de fin de partie (apres l'ecran noir du boss), facon vieux generique :
 ///   Libelle ............................ valeur
 /// Construit entierement par le code (aucun objet a poser dans la scene) : appele par BossEndRun.
-/// Lignes : niveaux reussis du premier coup, detections de la sentinelle (essai reussi de chaque niveau),
-/// morts (vraies morts de toute la partie). Puis "Maintenir A pour quitter" (appui long, jauge de gauche a droite).
+/// Lignes : niveaux reussis du premier coup, en un cycle, propres comme un sou neuf (niveaux avec ennemis),
+/// Sentinel Escape (% de tirs esquives), morts (vraies morts de toute la partie). Puis "Maintenir A pour quitter" (appui long, jauge de gauche a droite).
 /// Chiffres : LevelProgressionManager (bilan de la partie en cours, 0 si le boss est lance hors MainMenu).
 /// Textes : Sheet VF (cles endrun.*, input.enter). Style : police et couleurs du menu pause.
 /// Place dans le CanvasBave du prefab UI (tele qui bave, cadre TV par-dessus) avec son propre fond noir ;
@@ -102,11 +102,19 @@ public class EndRunSummaryUI : MonoBehaviour
         LevelProgressionManager run = LevelProgressionManager.Existing;
         int levelsDone = run != null ? run.RunLevelsDone : 0;
         int firstTry = run != null ? run.RunFirstTry : 0;
-        int detections = run != null ? run.RunDetections : 0;
+        // Sentinel Escape : tirs esquives / (esquives + tirs recus), tous les essais ; aucun tir -> "-"
+        int escapes = run != null ? run.RunEscapes : 0;
+        int shots = escapes + (run != null ? run.RunSentinelHits : 0);
+        string escapeRate = shots > 0 ? Mathf.RoundToInt(100f * escapes / shots) + " %" : "-";
+        int singleCycle = run != null ? run.RunSingleCycle : 0;
+        int enemyLevels = run != null ? run.RunEnemyLevels : 0;
+        int cleanLevels = run != null ? run.RunCleanLevels : 0;
         int deaths = run != null ? run.RunDeaths : 0;
 
         AddLine(column, Loc.Get("endrun.firsttry"), firstTry + "/" + levelsDone);
-        AddLine(column, Loc.Get("endrun.detections"), detections.ToString());
+        AddLine(column, Loc.Get("endrun.singlecycle"), singleCycle + "/" + levelsDone);
+        AddLine(column, Loc.Get("endrun.clean"), cleanLevels + "/" + enemyLevels);
+        AddLine(column, Loc.Get("endrun.escapes"), escapeRate);
         AddLine(column, Loc.Get("endrun.deaths"), deaths.ToString());
 
         // Espace puis "Maintenir A pour quitter" : texte de base, qui se remplit de la couleur de remplissage
@@ -127,7 +135,8 @@ public class EndRunSummaryUI : MonoBehaviour
         Stretch(fill.rectTransform);
         SetHoldProgress(0f);
 
-        Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | detections " + detections + " | morts " + deaths);
+        Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | un cycle " + singleCycle + " | nettoyes " + cleanLevels + "/" + enemyLevels
+            + " | escape " + escapeRate + " | morts " + deaths);
     }
 
     /// <summary>Jauge de "Maintenir A pour quitter" : 0 = tout en couleur de base, 1 = tout rempli.

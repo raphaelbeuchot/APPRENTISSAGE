@@ -86,6 +86,7 @@ public class PlayerHealth : MonoBehaviour
     public void TakeSentinelShot(Vector3 sentinelPosition)
     {
         LevelStatsTracker.Instance?.RegisterSentinelShot();
+        LevelProgressionManager.Existing?.RegisterRunSentinelHit(); // bilan : pourcentage Sentinel Escape
 
         TestClimbDetection climbDetection = GetComponent<TestClimbDetection>();
         if (climbDetection != null)

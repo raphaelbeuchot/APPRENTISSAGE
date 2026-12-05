@@ -270,6 +270,19 @@ public class EnemyIconsUI : MonoBehaviour
             }
         }
     }
+    // Ecran de victoire et bilan (LevelFeats). Icone detruite = ennemi nettoye (fin de l'anim du balai).
+    public bool HasEnemies => enemyIcons.Count > 0;
+    public bool AllDead => AllIcons(icon => icon.IsDead);
+    public bool AllCleaned => AllIcons(icon => icon.IsCleaned);
+
+    private bool AllIcons(System.Func<EnemyIconDisplay, bool> test)
+    {
+        if (enemyIcons.Count == 0) return false;
+        foreach (EnemyIconDisplay icon in enemyIcons)
+            if (icon != null && !test(icon)) return false;
+        return true;
+    }
+
     public bool IsLastIcon()
     {
         return cleanedCount + 1 >= enemyIcons.Count;
