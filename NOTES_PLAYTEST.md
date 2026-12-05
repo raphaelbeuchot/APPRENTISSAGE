@@ -248,8 +248,8 @@
 - [ ] **Level_StrangeAttractor** — 2026-12-05 19:57 — pos (4.6, 1.1, 28.3)
   quand on attaque (touche) la goaldoor par le cote, ou le perso touné je sais pas, les victoryscale sont vides d'un côté
   ![](Captures/capture_2026-12-05_19-57-57.jpg)
-- [ ] **Level_TrafficJam_01** — 2026-12-05 19:59 — pos (-3.0, 0.0, -2.7)
-  dans le prefa starroom : mettre les petites lumieres rouges au sol
+- [x] **Level_TrafficJam_01** — 2026-12-05 19:59 — pos (-3.0, 0.0, -2.7)
+  dans le prefa starroom : mettre les petites lumieres rouges au sol -> fait le 2026-12-05 (utilisateur)
   ![](Captures/capture_2026-12-05_19-59-30.jpg)
 - [ ] **Level_LavaTrain02** — 2026-12-05 20:05 — pos (4.0, 0.4, 29.6)
   la capture a reussi ? moitie victoryscale
