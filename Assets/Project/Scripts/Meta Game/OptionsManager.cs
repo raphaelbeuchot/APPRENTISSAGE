@@ -108,7 +108,10 @@ public class OptionsManager : MonoBehaviour
 
     void Load()
     {
-        gaugeVisible = PlayerPrefs.GetInt(KEY_GAUGE, 1) == 1;
+        // Ligne du chrono retiree des Options (2026-12-05, options communes solo / multi) : toujours visible,
+        // sinon un "Off" enregistre resterait pour toujours. A remettre avec la ligne :
+        // gaugeVisible = PlayerPrefs.GetInt(KEY_GAUGE, 1) == 1;
+        gaugeVisible = true;
         savedDifficulty = (Difficulty)PlayerPrefs.GetInt(KEY_DIFFICULTY, (int)Difficulty.Superbanco);
         volumeStep = Mathf.Clamp(PlayerPrefs.GetInt(KEY_VOLUME, VolumeSteps), 0, VolumeSteps);
         AudioListener.volume = volumeStep / (float)VolumeSteps;

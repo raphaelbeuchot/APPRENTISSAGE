@@ -7,9 +7,13 @@ public class MainMenuUI : MonoBehaviour
 {
     [Header("Menu Options")]
     [SerializeField] private SoloPanelUI soloPanelUI;
+    [Tooltip("Panneau Options, commun solo / multi (2026-12-05 : sorti du panneau Solo)")]
+    [SerializeField] private OptionsPanelUI optionsPanelUI;
 
     [SerializeField] private TextMeshProUGUI soloText;
     [SerializeField] private TextMeshProUGUI multiText;
+    [Tooltip("Ligne Options, entre Versus et Quitter (vide = ligne absente)")]
+    [SerializeField] private TextMeshProUGUI optionsText;
     [SerializeField] private TextMeshProUGUI quitText;
 
     [Header("Audio")]
@@ -42,6 +46,7 @@ public class MainMenuUI : MonoBehaviour
 
         menuTexts.Add(soloText);
         menuTexts.Add(multiText);
+        if (optionsText != null) menuTexts.Add(optionsText);
         menuTexts.Add(quitText);
 
         UpdateVisuals();
@@ -56,13 +61,11 @@ public class MainMenuUI : MonoBehaviour
     void HandleNavigation()
     {
         if (soloPanelUI != null && soloPanelUI.IsOpen()) return;
+        if (OptionsOpen) return;
         if (TitleScreen.IsShowing) return;
 
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Screen.fullScreen = false;
-            return;
-        }
+        // Echap ne sort plus du plein ecran (2026-12-05, comme dans les autres jeux PC) : Alt+Entree bascule,
+        // rappel affiche dans les Options (cle menu.altenter).
 
         if (navigationCooldown > 0f)
         {
@@ -94,13 +97,20 @@ public class MainMenuUI : MonoBehaviour
 
     void SelectCurrentOption()
     {
-        switch (currentSelection)
-        {
-            case 0: OpenSolo(); break;
-            case 1: OpenMulti(); break;
-            case 2: Quit(); break;
-        }
+        TextMeshProUGUI line = menuTexts[currentSelection];
+        if (line == soloText) OpenSolo();
+        else if (line == multiText) OpenMulti();
+        else if (line == optionsText) OpenOptions();
+        else if (line == quitText) Quit();
     }
+
+    void OpenOptions()
+    {
+        if (optionsPanelUI != null)
+            optionsPanelUI.Open();
+    }
+
+    bool OptionsOpen => optionsPanelUI != null && optionsPanelUI.IsOpen();
 
     void OpenSolo()
     {
@@ -124,10 +134,10 @@ public class MainMenuUI : MonoBehaviour
 
     void UpdateVisuals()
     {
-        // Panneau Solo ouvert (et les Options, ouvertes depuis lui) : menu racine masque. Les panneaux
+        // Panneau Solo ou Options ouvert : menu racine masque. Les panneaux
         // n'ont pas de fond opaque (fond = couleur de la camera), rien d'autre ne le cacherait.
         // Ecran titre a l'ecran : idem
-        bool hidden = (soloPanelUI != null && soloPanelUI.IsOpen()) || TitleScreen.IsShowing;
+        bool hidden = (soloPanelUI != null && soloPanelUI.IsOpen()) || OptionsOpen || TitleScreen.IsShowing;
 
         for (int i = 0; i < menuTexts.Count; i++)
         {

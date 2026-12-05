@@ -44,7 +44,10 @@ public class OptionsPanelUI : MonoBehaviour
         // Difficulte = choix de partie (SoloPanelUI, Nouvelle partie), figee dans la sauvegarde :
         // plus de ligne dans les Options, ni menu ni pause. Masquee : le Vertical Layout Group
         // du conteneur Lignes fait remonter les suivantes.
-        optionTexts.Add(gaugeText);
+        // Chrono de la sentinelle : ligne retiree le 2026-12-05 (options communes solo / multi), toujours visible
+        // (OptionsManager.Load). Pour la remettre : decommenter l Add, retirer le SetActive(false), decommenter UpdateTexts.
+        // optionTexts.Add(gaugeText);
+        if (gaugeText != null) gaugeText.gameObject.SetActive(false);
         optionTexts.Add(audioText);
         if (languageText != null) optionTexts.Add(languageText);
         if (resolutionText != null) optionTexts.Add(resolutionText);
@@ -149,8 +152,8 @@ public class OptionsPanelUI : MonoBehaviour
     {
         if (OptionsManager.Instance == null) return;
 
-        bool gaugeOn = OptionsManager.Instance.gaugeVisible;
-        gaugeText.text = Loc.Get("options.timer", Loc.Get(gaugeOn ? "options.on" : "options.off"));
+        // bool gaugeOn = OptionsManager.Instance.gaugeVisible;
+        // gaugeText.text = Loc.Get("options.timer", Loc.Get(gaugeOn ? "options.on" : "options.off"));
 
         audioText.text = Loc.Get("options.volume", OptionsManager.Instance.volumeStep * 100 / OptionsManager.VolumeSteps);
 
