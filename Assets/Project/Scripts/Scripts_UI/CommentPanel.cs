@@ -88,6 +88,8 @@ public class CommentPanel : MonoBehaviour
         currentStyle = style;
         currentMessage = message;
         commentText.text = Loc.Text(message);
+        // TEMPORAIRE (diagnostic du E en build, 2026-12-05)
+        if (commentText.text != message) Debug.Log("[InputPrompts] CommentPanel affiche : " + commentText.text + " (appareil : " + InputPrompts.Current + ")");
         gameObject.SetActive(true);
         currentCoroutine = StartCoroutine(ShowCoroutine(style, persistent));
     }

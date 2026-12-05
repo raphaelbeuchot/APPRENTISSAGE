@@ -23,6 +23,7 @@ public static class InputPrompts
     private static bool ready;
     private static PlayerInputActions actions;
     private static IDisposable anyButtonListener;
+    private static readonly HashSet<string> loggedIgnored = new HashSet<string>(); // TEMPORAIRE (diagnostic)
     private static readonly Dictionary<string, string> cache = new Dictionary<string, string>();
     private static readonly Regex token = new Regex(@"\[([A-Za-z]+)\]");
 
@@ -74,6 +75,8 @@ public static class InputPrompts
         ready = true;
         // Tant que rien n'a ete touche : manette si une manette est branchee
         current = Gamepad.current != null ? Device.Gamepad : Device.Keyboard;
+        // TEMPORAIRE (diagnostic du E en build, 2026-12-05)
+        Debug.Log("[InputPrompts] depart : " + current + " (manette : " + (Gamepad.current != null ? Gamepad.current.name + " / " + Gamepad.current.GetType().Name : "aucune") + ")");
         if (Application.isPlaying)
         {
             InputSystem.onActionChange += OnActionChange;
@@ -102,9 +105,17 @@ public static class InputPrompts
         Device next;
         if (device is Gamepad) next = Device.Gamepad;
         else if (device is Keyboard || device is Mouse) next = Device.Keyboard;
-        else return;
+        else
+        {
+            // TEMPORAIRE (diagnostic du E en build, 2026-12-05) : appareil ni manette ni clavier / souris
+            if (loggedIgnored.Add(device.name))
+                Debug.Log("[InputPrompts] appareil ignore : " + device.name + " / " + device.GetType().Name + " par " + control.path);
+            return;
+        }
 
         if (next == current) return;
+        // TEMPORAIRE (diagnostic du E en build, 2026-12-05)
+        Debug.Log("[InputPrompts] " + current + " -> " + next + " par " + control.path + " (" + device.GetType().Name + ", frame " + Time.frameCount + ")");
         current = next;
         cache.Clear();
         DeviceChanged?.Invoke();
