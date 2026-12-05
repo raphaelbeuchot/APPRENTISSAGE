@@ -142,13 +142,19 @@ public class OptionsManager : MonoBehaviour
             for (int i = 0; i < resolutions.Count; i++)
                 if (resolutions[i].x <= DefaultMaxWidth) resolutionIndex = i;
         }
-        ApplyResolution();
+        ApplyResolution(true);
     }
 
     // Garde le mode d'affichage en cours (plein ecran ou fenetre). Sans effet dans l'editeur (Game view).
-    void ApplyResolution()
+    void ApplyResolution(bool atStartup = false)
     {
         if (Application.isEditor) return;
+        // Deja dans cette resolution (Unity relance dans celle de la derniere partie) : rien a faire.
+        // Sinon Windows recree la fenetre et l'ecran clignote juste apres le splash.
+        if (Screen.width == resolution.x && Screen.height == resolution.y) return;
+        // Au lancement en fenetre (Echap au menu, fenetre agrandie) : la taille de la fenetre est celle du joueur, on n'y touche pas.
+        // Le choix des Options s'applique quand meme quand on le change.
+        if (atStartup && (Screen.fullScreenMode == FullScreenMode.Windowed || Screen.fullScreenMode == FullScreenMode.MaximizedWindow)) return;
         Screen.SetResolution(resolution.x, resolution.y, Screen.fullScreenMode);
     }
 }

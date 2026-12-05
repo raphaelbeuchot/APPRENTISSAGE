@@ -49,7 +49,7 @@ Rappels :
 - [ ] Test avec les manettes que les testeurs auront probablement (Xbox, PlayStation), et au clavier si c'est prévu.
 - [x] **Écran titre** (fait le 2026-11-24, 0ef6920c) : panneau `TitleScreen` dans MainMenu, « Grand Panoptique » + « Demo v0.1.0 », une fois par lancement, un appui ouvre le menu (pas de fondu, pas de texte « appuyez »).
 - [x] ~~**Écran des commandes**~~ (noté le 2026-11-24) : remplacé le jour même par des textes de tuto qui affichent la touche du dernier appareil utilisé (manette Xbox / clavier) : `InputPrompts`, balises `[Action]` dans la Sheet VF (515ffe30, 887bc974). Restent : repositionner les textes dans les scènes (surtout TomatoFest), tester le Trou normand (GoWithTheFlow01 ok), FR de `input.leftShift`.
-- [ ] **Splash screen** (Player Settings du profil > Splash Image) : à regarder, garder ou couper le logo Unity, ajouter le sien.
+- [x] **Splash screen** (Player Settings du profil > Splash Image) : **gardé tel quel le 2026-12-05** (pas important). Possible plus tard : le couper (Unity 6 Personal le permet) ou mettre le logo Le Bon Temps.
 
 ## 3. Version
 
