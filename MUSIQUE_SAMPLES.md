@@ -12,7 +12,7 @@ Mémo des pistes à écouter pour en tirer des samples (loops, sons, ambiances).
 - [ ] *House of the Rising Sun*
 - [ ] *L'Espion qui m'aimait* (James Bond)
 - [ ] *Moonraker* (James Bond)
-- [ ] *Outland* (à confirmer : la note du 2026-12-05 s'arrête sur « outlan »)
+- [ ] *Outland* (film, 1981)
 
 ## Bruitages (SFX) et ambiances
 
