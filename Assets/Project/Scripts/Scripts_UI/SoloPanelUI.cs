@@ -235,6 +235,9 @@ public class SoloPanelUI : MonoBehaviour
         if (OptionsManager.Instance != null)
             OptionsManager.Instance.SetDifficulty(difficulty);
 
+        // L'appareil qui valide la difficulte decide des touches affichees au debut du jeu
+        InputPrompts.SetFromConfirm();
+
         if (uiAudio != null) uiAudio.PlayNewGameAndSurvive();
         MenuMusic.FadeOut();
 

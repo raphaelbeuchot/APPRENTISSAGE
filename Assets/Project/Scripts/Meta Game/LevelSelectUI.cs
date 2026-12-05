@@ -108,6 +108,9 @@ public class LevelSelectUI : MonoBehaviour
 
         if (uiAudio != null) uiAudio.PlayLevelSelectedAndSurvive();
 
+        // L'appareil qui lance le niveau decide des touches affichees au debut du jeu
+        InputPrompts.SetFromConfirm();
+
         LoadingScreenManager.TargetSceneIndex = data.sceneIndex;
         SceneManager.LoadScene(1);
     }

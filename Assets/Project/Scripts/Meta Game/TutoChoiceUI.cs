@@ -63,12 +63,14 @@ public class TutoChoiceUI : MonoBehaviour
 
     void StartWithTuto()
     {
+        InputPrompts.SetFromConfirm(); // l'appareil qui valide decide des touches affichees au debut du jeu
         LoadingScreenManager.TargetSceneIndex = 1;
         SceneManager.LoadScene(16);
     }
 
     void SkipTuto()
     {
+        InputPrompts.SetFromConfirm(); // l'appareil qui valide decide des touches affichees au debut du jeu
         LoadingScreenManager.TargetSceneIndex = 3;
         SceneManager.LoadScene(16);
     }

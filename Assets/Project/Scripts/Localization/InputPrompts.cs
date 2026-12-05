@@ -85,6 +85,33 @@ public static class InputPrompts
         }
     }
 
+    // Solo seulement : au bouton qui lance la partie (difficulte, Continuer, niveau, tuto), l'appareil qui l'a presse
+    // a cette frame devient l'appareil courant. Dernier geste volontaire = le plus fiable pour la premiere invite du jeu.
+    // Rien de presse vu a cette frame : rien ne change.
+    public static void SetFromConfirm()
+    {
+        EnsureReady();
+        Device? found = null;
+        foreach (Gamepad pad in Gamepad.all)
+        {
+            foreach (InputControl c in pad.allControls)
+                if (c is UnityEngine.InputSystem.Controls.ButtonControl b && b.wasPressedThisFrame) { found = Device.Gamepad; break; }
+            if (found != null) break;
+        }
+        if (found == null)
+        {
+            bool key = Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
+            bool click = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+            if (key || click) found = Device.Keyboard;
+        }
+        // TEMPORAIRE (diagnostic du E en build, 2026-12-05)
+        Debug.Log("[InputPrompts] lancement de partie : " + (found != null ? found.ToString() : "rien vu") + " (avant : " + current + ")");
+        if (found == null || found.Value == current) return;
+        current = found.Value;
+        cache.Clear();
+        DeviceChanged?.Invoke();
+    }
+
     private static void OnActionChange(object obj, InputActionChange change)
     {
         if (change != InputActionChange.ActionPerformed) return;
