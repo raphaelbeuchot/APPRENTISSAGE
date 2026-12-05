@@ -254,11 +254,11 @@
 - [ ] **Level_LavaTrain02** — 2026-12-05 20:05 — pos (4.0, 0.4, 29.6)
   la capture a reussi ? moitie victoryscale
   ![](Captures/capture_2026-12-05_20-05-55.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-05 21:08 — pos (3.3, 0.0, -9.9) — (build demo)
-  le pupitre de fin : le faire rouge, ou avec une tete de mort, qqchose pour signifier que c'et sspecial) et faire un ecran de victoires psecial en cas de "propre comme un sou neuf -texte a discuter ensemble)
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:08 — pos (3.3, 0.0, -9.9) — (build demo)
+  le pupitre de fin : le faire rouge, ou avec une tete de mort, qqchose pour signifier que c'et sspecial) et faire un ecran de victoires psecial en cas de "propre comme un sou neuf -texte a discuter ensemble) -> pupitre habille par l utilisateur le 2026-12-05 (ecran de victoire special : a voir avec le bilan)
   ![](Captures/capture_2026-12-05_21-08-34.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-05 21:09 — pos (3.8, 0.0, 0.2) — (build demo)
-  un pupitre tout pres, comme ça le joueuer ets forcé de l'activer tres tot. un second en vue, et un troisieme plus caché dzerriere (comme ça le player fait un tour complet). je parle de la premiere pahse ici
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:09 — pos (3.8, 0.0, 0.2) — (build demo)
+  un pupitre tout pres, comme ça le joueuer ets forcé de l'activer tres tot. un second en vue, et un troisieme plus caché dzerriere (comme ça le player fait un tour complet). je parle de la premiere pahse ici -> fait par l utilisateur le 2026-12-05
   ![](Captures/capture_2026-12-05_21-09-42.jpg)
 - [ ] **Level_TrafficJam_04** — 2026-12-05 21:19 — pos (84.7, -0.4, 76.7) — (build demo)
   nombre de detction sentinelle on s'en fout, par contre le nombre de fois ou y a survecu est plus interessant. une sorte de pourcnetage de survie aux detections. on peut rajouter dans cette page le nombre de niveaux reussis en un cycle, ainsi que ceux ou on a eu propre comme un sou neuf.
