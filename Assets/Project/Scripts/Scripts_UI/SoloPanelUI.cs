@@ -239,6 +239,7 @@ public class SoloPanelUI : MonoBehaviour
             OptionsManager.Instance.SetDifficulty(difficulty);
 
         if (uiAudio != null) uiAudio.PlayNewGameAndSurvive();
+        MenuMusic.FadeOut();
 
         if (LevelProgressionManager.Instance != null)
             LevelProgressionManager.Instance.ResetProgression();
@@ -251,6 +252,7 @@ public class SoloPanelUI : MonoBehaviour
     // ecran de chargement puis LevelSelect (index 2). Avant le 2026-11-23 : lancait le dernier niveau debloque.
     void Continue()
     {
+        MenuMusic.FadeOut();
         LoadingScreenManager.TargetSceneIndex = 2;
         SceneManager.LoadScene(1);
     }
