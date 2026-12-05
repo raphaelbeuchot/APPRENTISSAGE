@@ -260,6 +260,6 @@
 - [x] **Level_TrafficJam_04** — 2026-12-05 21:09 — pos (3.8, 0.0, 0.2) — (build demo)
   un pupitre tout pres, comme ça le joueuer ets forcé de l'activer tres tot. un second en vue, et un troisieme plus caché dzerriere (comme ça le player fait un tour complet). je parle de la premiere pahse ici -> fait par l utilisateur le 2026-12-05
   ![](Captures/capture_2026-12-05_21-09-42.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-05 21:19 — pos (84.7, -0.4, 76.7) — (build demo)
-  nombre de detction sentinelle on s'en fout, par contre le nombre de fois ou y a survecu est plus interessant. une sorte de pourcnetage de survie aux detections. on peut rajouter dans cette page le nombre de niveaux reussis en un cycle, ainsi que ceux ou on a eu propre comme un sou neuf.
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:19 — pos (84.7, -0.4, 76.7) — (build demo)
+  nombre de detction sentinelle on s'en fout, par contre le nombre de fois ou y a survecu est plus interessant. une sorte de pourcnetage de survie aux detections. on peut rajouter dans cette page le nombre de niveaux reussis en un cycle, ainsi que ceux ou on a eu propre comme un sou neuf. -> fait le 2026-12-05 (bcaa34ac) : bilan = premier coup, un cycle, propre comme un sou neuf (niveaux avec ennemis), Sentinel Escape en %, morts ; ecrans de victoire Nettoyeur Supreme et Balai mortel
   ![](Captures/capture_2026-12-05_21-19-04.jpg)
