@@ -14,6 +14,18 @@ public static class LevelFeats
 
     public static bool SingleCycle => CycleCount() == 1;
 
+    // Case "un cycle possible" du LevelCatalog pour la scene en cours. Scene hors campagne : vrai (pas d'ecran Pionnier).
+    public static bool SingleCyclePlanned
+    {
+        get
+        {
+            LevelCatalog catalog = LevelCatalog.Get();
+            LevelCatalogEntry entry = catalog != null
+                ? catalog.FindByScenePath(UnityEngine.SceneManagement.SceneManager.GetActiveScene().path) : null;
+            return entry == null || entry.singleCyclePossible;
+        }
+    }
+
     // Barre cachee a la victoire : chercher aussi les objets inactifs
     private static EnemyIconsUI Bar()
     {
@@ -24,4 +36,6 @@ public static class LevelFeats
     public static bool HasEnemies { get { EnemyIconsUI bar = Bar(); return bar != null && bar.HasEnemies; } }
     public static bool AllDead { get { EnemyIconsUI bar = Bar(); return bar != null && bar.AllDead; } }
     public static bool AllCleaned { get { EnemyIconsUI bar = Bar(); return bar != null && bar.AllCleaned; } }
+    public static int EnemyCount { get { EnemyIconsUI bar = Bar(); return bar != null ? bar.EnemyCount : 0; } }
+    public static int CleanedEnemyCount { get { EnemyIconsUI bar = Bar(); return bar != null ? bar.CleanedEnemyCount : 0; } }
 }

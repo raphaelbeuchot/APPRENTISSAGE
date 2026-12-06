@@ -274,6 +274,18 @@ public class EnemyIconsUI : MonoBehaviour
     public bool HasEnemies => enemyIcons.Count > 0;
     public bool AllDead => AllIcons(icon => icon.IsDead);
     public bool AllCleaned => AllIcons(icon => icon.IsCleaned);
+    // Taux de nettoyage du bilan : ennemis de la barre, dont nettoyes
+    public int EnemyCount => enemyIcons.Count;
+    public int CleanedEnemyCount
+    {
+        get
+        {
+            int n = 0;
+            foreach (EnemyIconDisplay icon in enemyIcons)
+                if (icon == null || icon.IsCleaned) n++;
+            return n;
+        }
+    }
 
     private bool AllIcons(System.Func<EnemyIconDisplay, bool> test)
     {

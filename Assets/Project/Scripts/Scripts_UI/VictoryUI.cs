@@ -52,8 +52,8 @@ public class VictoryUI : MonoBehaviour
     [Tooltip("Cocher pour toujours sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
     [SerializeField] private bool skipTexts = false;
 
-    // Ecran choisi a la victoire (priorite : Fusee > Nettoye > Tous morts > Premier coup > Pas trop tot)
-    private enum VictoryCase { None, Rocket, Clean, AllDead, FirstTry, Late }
+    // Ecran choisi a la victoire (priorite : Fusee ou Pionnier > Nettoye > Tous morts > Premier coup > Pas trop tot)
+    private enum VictoryCase { None, Rocket, Pioneer, Clean, AllDead, FirstTry, Late }
     private bool showTexts;
 
     [Header("Wipe")]
@@ -153,6 +153,10 @@ public class VictoryUI : MonoBehaviour
                     title = Loc.Get("victory.rocket");
                     sub   = Loc.Get("victory.rocket.sub");
                     break;
+                case VictoryCase.Pioneer:
+                    title = Loc.Get("victory.pioneer");
+                    sub   = Loc.Get("victory.pioneer.sub");
+                    break;
                 case VictoryCase.Clean:
                     title = Loc.Get("victory.clean");
                     sub   = Loc.Get("victory.clean.sub");
@@ -185,7 +189,8 @@ public class VictoryUI : MonoBehaviour
     // Fusee et Nettoye / Tous morts ne se croisent pas en pratique (nettoyer prend plus d'un cycle)
     private VictoryCase PickCase(int attempts)
     {
-        if (LevelFeats.SingleCycle) return VictoryCase.Rocket;
+        // Un cycle la ou le catalogue ne le prevoit pas : Pionnier
+        if (LevelFeats.SingleCycle) return LevelFeats.SingleCyclePlanned ? VictoryCase.Rocket : VictoryCase.Pioneer;
         if (LevelFeats.AllCleaned) return VictoryCase.Clean;
         if (LevelFeats.AllDead) return VictoryCase.AllDead;
         if (attempts <= 1) return VictoryCase.FirstTry;

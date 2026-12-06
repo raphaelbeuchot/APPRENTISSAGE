@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// Ecran bilan de fin de partie (apres l'ecran noir du boss), facon vieux generique :
 ///   Libelle ............................ valeur
 /// Construit entierement par le code (aucun objet a poser dans la scene) : appele par BossEndRun.
-/// Lignes : niveaux reussis du premier coup, en un cycle, propres comme un sou neuf (niveaux avec ennemis),
+/// Lignes : niveaux reussis du premier coup, en un cycle, taux de nettoyage (ennemis nettoyes / tous),
 /// Sentinel Escape (% de tirs esquives), morts (vraies morts de toute la partie). Puis "Maintenir A pour quitter" (appui long, jauge de gauche a droite).
 /// Chiffres : LevelProgressionManager (bilan de la partie en cours, 0 si le boss est lance hors MainMenu).
 /// Textes : Sheet VF (cles endrun.*, input.enter). Style : police et couleurs du menu pause.
@@ -107,13 +107,17 @@ public class EndRunSummaryUI : MonoBehaviour
         int shots = escapes + (run != null ? run.RunSentinelHits : 0);
         string escapeRate = shots > 0 ? Mathf.RoundToInt(100f * escapes / shots) + " %" : "-";
         int singleCycle = run != null ? run.RunSingleCycle : 0;
-        int enemyLevels = run != null ? run.RunEnemyLevels : 0;
-        int cleanLevels = run != null ? run.RunCleanLevels : 0;
+        // Sur les niveaux coches "un cycle possible" dans le catalogue (plus ceux finis en un cycle quand meme)
+        int singleCyclePossible = run != null ? run.RunSingleCyclePossible : 0;
+        int enemies = run != null ? run.RunEnemies : 0;
+        int cleaned = run != null ? run.RunEnemiesCleaned : 0;
         int deaths = run != null ? run.RunDeaths : 0;
 
         AddLine(column, Loc.Get("endrun.firsttry"), firstTry + "/" + levelsDone);
-        AddLine(column, Loc.Get("endrun.singlecycle"), singleCycle + "/" + levelsDone);
-        AddLine(column, Loc.Get("endrun.clean"), cleanLevels + "/" + enemyLevels);
+        AddLine(column, Loc.Get("endrun.singlecycle"), singleCycle + "/" + singleCyclePossible);
+        // Taux de nettoyage : ennemis nettoyes / tous les ennemis (nettoyes + tues + vivants) ; aucun ennemi -> "-"
+        string cleanRate = enemies > 0 ? Mathf.RoundToInt(100f * cleaned / enemies) + " %" : "-";
+        AddLine(column, Loc.Get("endrun.clean"), cleanRate);
         AddLine(column, Loc.Get("endrun.escapes"), escapeRate);
         AddLine(column, Loc.Get("endrun.deaths"), deaths.ToString());
 
@@ -135,7 +139,7 @@ public class EndRunSummaryUI : MonoBehaviour
         Stretch(fill.rectTransform);
         SetHoldProgress(0f);
 
-        Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | un cycle " + singleCycle + " | nettoyes " + cleanLevels + "/" + enemyLevels
+        Debug.Log("[EndRunSummary] Bilan : premier coup " + firstTry + "/" + levelsDone + " | un cycle " + singleCycle + "/" + singleCyclePossible + " | nettoyes " + cleaned + "/" + enemies
             + " | escape " + escapeRate + " | morts " + deaths);
     }
 
