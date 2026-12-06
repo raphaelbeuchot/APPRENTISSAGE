@@ -35,6 +35,7 @@ Toujours séparer **coût tech** et **coût design / LD** : le second est côté
 | Coop en caméra partagée | **Gros** | **Gros** (+ niveaux contraints par le cadrage) | **Mise de côté** (§2) |
 | Versus 3-4 joueurs local | Moyen à gros | Petit | Direction préférée, non commencé (§3) |
 | Versus en ligne via Steam Remote Play Together | Quasi nul | Aucun | Direction préférée, à tester une fois sur Steam (§4) |
+| En ligne asynchrone (fantômes, classements) | Petit à moyen | Petit | Idée du 2026-12-06 (§4) |
 | En ligne, vrai netcode | Très gros | Moyen | Écarté sauf demande forte (§4) |
 
 ---
@@ -88,8 +89,33 @@ Ma première estimation (« petit à moyen, recycle la campagne ») ne chiffrait
 
 ## 4. Multi en ligne
 
-- **Steam Remote Play Together** : un jeu en multi local devient jouable en ligne sans code, une seule copie nécessaire. Limites : connexion de l'hôte, Steam seulement, pas de matchmaking. **Suggestion : c'est la voie par défaut.**
-- **Vrai netcode** : très gros. Synchroniser mouvement physique, détection sentinelle par vélocité, ragdolls, ennemis (le plus cher en netcode). Environ 70 scripts avec `FindObjectOfType` et 18 singletons `Instance` (grep 2026-12-06) à revoir. Split-screen remplacé par un joueur par écran. Risque de fragiliser le solo. Seule base acquise : l'input passe par un composant par joueur (`PlayerLocalInput`). **À n'envisager que si la démo publique montre une vraie demande.**
+### Les trois voies
+| Voie | Refacto | Principe |
+|---|---|---|
+| **Steam Remote Play Together** | Aucun | L'hôte fait tourner le jeu et diffuse son écran, les autres envoient leurs manettes. C'est le multi local. Plusieurs invités possibles (jusqu'à 4 en pratique) : un versus à 4 local donne un versus en ligne à 4. Limites : connexion de l'hôte, Steam seulement, pas de matchmaking. |
+| **Asynchrone** (fantômes, classements) | Petit à moyen | Pas en même temps : course contre le fantôme enregistré d'un autre, classements Steam. Rien à synchroniser en temps réel. Colle à l'esprit course + émission télé. |
+| **Vrai netcode temps réel** | Très gros | Chaque joueur sur sa machine, état synchronisé en permanence. |
+
+### Pourquoi le vrai netcode est dur pour ce jeu (audit grep du 2026-12-06, 366 scripts)
+1. **Cœur du jeu sensible à la latence** : la sentinelle détecte au mouvement pendant le Red Light. Avec 50-150 ms de décalage, le joueur s'arrête à temps sur son écran mais l'autorité l'a vu bouger → tir ressenti comme injuste. **Question de design**, pas seulement de tech : la règle centrale doit tolérer la latence.
+2. **Mouvement physique** : 32 scripts écrivent `linearVelocity`. Prédire la physique côté client = sujet le plus dur du netcode. Sans prédiction, perso mou. Autorité client sur son propre corps = plus simple, mais bousculades / knockbacks entre joueurs deviennent des conflits.
+3. **Interactions qui lient deux corps** : grab du Grabber (joueur collé à l'ennemi), bousculade (désactive le mouvement de la cible). Les plus délicates à synchroniser.
+4. **Temps global** : 20 scripts touchent `Time.timeScale` (pause, HitStop, ralentis). Impossible en ligne pour un seul joueur, pas de pause : à refaire.
+5. **Hasard** : 34 scripts tirent du `Random` → chaque machine obtient autre chose. Une seule machine décide et transmet.
+- Peu problématique : ragdolls (21 scripts), en général purement visuels et calculés sur chaque machine.
+
+### Refacto nécessaire
+- **Notion de « joueur local »** : 16 singletons (`PlayerInputManager`, `LevelStatsTracker`, `CollectibleManager`, `StunTimerManager`, `CleaningBonusManager`…) et ~70 scripts avec `FindObjectOfType` supposent « le » joueur. Base acquise : multi local + input par composant (`PlayerLocalInput`).
+- **Une seule machine décide** : ennemis, portes, clés, cycle sentinelle, morts, score, victoire passent par l'hôte puis sont répliqués. Mises en scène (124 scripts à coroutines, UnityEvents, Timelines) déclenchées par l'hôte et rejouées ailleurs. Touche presque tout le gameplay.
+- **Solo menacé** : pratique standard = solo en « hôte sans invités » → le solo passe par le netcode, régressions partout. Alternative (deux chemins de code) = double maintenance.
+- **Infrastructure** : librairie réseau (Netcode for GameObjects, Mirror, FishNet) + Steamworks (lobbies, invitations, relais), déconnexions, versions différentes. Rien d'installé aujourd'hui.
+- **Tests** : deux machines ou deux comptes Steam à chaque test, alors que l'utilisateur travaille sur une seule machine. Casse le rythme « tester puis commiter ».
+
+### Suggestion (non tranchée)
+Pour un dev seul qui débute en netcode, le temps réel = plusieurs mois, risque que le projet devienne un chantier réseau (piège indé connu).
+1. Remote Play Together d'abord (gratuit).
+2. Asynchrone (fantômes, classements) pour un vrai « en ligne » maison.
+3. Netcode temps réel seulement si le jeu marche et que la demande est là, et alors sur un périmètre réduit (niveaux de course versus sans ennemis, par exemple).
 
 ---
 
