@@ -186,6 +186,8 @@ public class PostVictorySequencer : MonoBehaviour
     {
         Debug.Log("[PostVictory] Sequence demarre.");
         StartCoroutine(SequenceCoroutine());
+        // "Maintenir [Interact] pour passer" (niveaux coches Passer dans le catalogue) : fondu au noir direct
+        PostVictorySkipUI.TryShow(transitionRoomDoor);
     }
 
     /// <summary>Appele par VictoryUI quand le fond couvre la scene (fin du VictoryScale).</summary>
@@ -354,6 +356,8 @@ public class PostVictorySequencer : MonoBehaviour
             cm_transitionRoom.Priority = cm_transitionRoomPriority;
 
         // --- 5d+ : Volume off + objets du niveau caches ---
+        // Bouton Passer retire au depart de ce fondu : il ne reste plus qu'a marcher jusqu'a la TransitionRoom
+        PostVictorySkipUI.HideAll(0.4f);
         DisableLevelLights();
 
         // --- 6a : TransitionRoomDoor activee ---

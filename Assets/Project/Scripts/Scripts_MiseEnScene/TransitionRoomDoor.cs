@@ -67,6 +67,7 @@ public class TransitionRoomDoor : MonoBehaviour
     {
         if (hasTriggeredLoad) return;
         hasTriggeredLoad = true;
+        PostVictorySkipUI.HideAll(); // porte franchie : plus rien a passer
         StartCoroutine(LoadSequence());
     }
 
@@ -120,6 +121,26 @@ public class TransitionRoomDoor : MonoBehaviour
         // Delai avant fade
         yield return new WaitForSeconds(delayAfterClose);
 
+        FadeToNextLevel();
+    }
+
+    /// <summary>Bouton "Passer" apres la victoire (PostVictorySkipUI) : joueur fige, fondu au noir et niveau suivant
+    /// tout de suite, comme a la sortie de la TransitionRoom. Sans effet si le chargement est deja parti.</summary>
+    public void SkipToNextLevel()
+    {
+        if (hasTriggeredLoad) return;
+        hasTriggeredLoad = true;
+        Debug.Log("[TransitionRoomDoor] Passer : fondu au noir direct.");
+        foreach (PlayerPhysicsMovement player in FindObjectsOfType<PlayerPhysicsMovement>())
+        {
+            player.ForceStop();
+            player.isFrozen = true;
+        }
+        FadeToNextLevel();
+    }
+
+    private void FadeToNextLevel()
+    {
         // Niveau sans victoire (interlude type Trou normand) : le valider ici pour debloquer le suivant.
         // Niveaux normaux : deja valides a la victoire, rien ne change. Scene hors catalogue : IsUnlocked faux, rien ne se passe.
         CompleteCurrentLevelIfNeeded();

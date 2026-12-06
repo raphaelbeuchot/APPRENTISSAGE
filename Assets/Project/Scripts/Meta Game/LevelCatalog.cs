@@ -46,6 +46,10 @@ public class LevelCatalogEntry
              "Un niveau non coche fini en un cycle compte quand meme.")]
     public bool singleCyclePossible;
 
+    [Tooltip("Apres l'ecran de victoire : \"Maintenir [Interact] pour passer\" en bas a droite, saute la sequence " +
+             "(lumieres, decor, TransitionRoom) jusqu'au fondu au noir du niveau suivant")]
+    public bool allowSkip;
+
 #if UNITY_EDITOR
     // Observe dans la scene par "Analyser les scenes" (Game Catalog / LD Catalog) : affichage seulement, jamais lu en jeu
     [HideInInspector] public List<ObservedCheck> observed = new List<ObservedCheck>();
