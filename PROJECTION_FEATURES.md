@@ -21,7 +21,8 @@ Toujours séparer **coût tech** et **coût design / LD** : le second est côté
 2. [Coop](#2-coop)
 3. [3-4 joueurs en split-screen](#3-3-4-joueurs-en-split-screen)
 4. [Multi en ligne](#4-multi-en-ligne)
-5. [À chiffrer plus tard](#5-à-chiffrer-plus-tard)
+5. [Sortie Switch](#5-sortie-switch)
+6. [À chiffrer plus tard](#6-à-chiffrer-plus-tard)
 
 ---
 
@@ -119,7 +120,30 @@ Pour un dev seul qui débute en netcode, le temps réel = plusieurs mois, risque
 
 ---
 
-## 5. À chiffrer plus tard
+## 5. Sortie Switch
+
+Question du 2026-12-06 : un multi « chacun sur son écran » sur Switch, est-ce possible ? Réponse : pas impossible, mais c'est le chantier netcode du §4.
+
+### Les cas de multi
+| Cas | Netcode ? | Commentaire |
+|---|---|---|
+| Une seule Switch, split-screen | Non | Le versus actuel. Joueurs Switch habitués (deux Joy-Con). Le plus naturel. |
+| Switch 2 GameShare | Non (a priori) | Une console diffuse le jeu vers d'autres à proximité, une seule copie : l'équivalent de Remote Play Together. **À vérifier** : activation à faire côté jeu ? exigences Nintendo ? |
+| Local sans fil (chacun sa console, même pièce) | Oui | Tout le refacto du §4. Mais latence de quelques ms : le problème de la sentinelle « injuste » disparaît presque. Forme de netcode la plus clémente pour ce jeu. |
+| En ligne (chacun chez soi) | Oui | Pire cas, comme sur PC, avec les services réseau Nintendo à la place de Steam. |
+
+### Le portage lui-même (indépendant du multi)
+- Être accepté développeur Nintendo, kit de dev, module Switch de Unity (accessible seulement après accord).
+- **Performances** : Switch 1 très faible face à l'éclairage temps réel sans bake (`project-eclairage-temps-reel`), au split-screen et aux effets télé → grosse passe d'optimisation (`OPTIMISATION.md`). Switch 2 nettement plus confortable.
+- **Certification** Nintendo (longue liste de règles) avant acceptation.
+- Souvent confié à un **studio de portage**, après la sortie PC et si le jeu marche.
+
+### Suggestion (non tranchée)
+Switch avec versus en split-screen (+ GameShare Switch 2 si confirmé) = réaliste sans netcode. « Chacun sa console » = même gros chantier que sur PC, seulement si le jeu a trouvé son public.
+
+---
+
+## 6. À chiffrer plus tard
 
 Pistes mentionnées le 2026-12-06, pas encore détaillées :
 - Reste du jeu : histoire, mécaniques, ennemis (liste à venir de l'utilisateur).
