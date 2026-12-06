@@ -10,7 +10,7 @@ Lu à chaque démarrage. L'architecture du jeu est dans `Assets/Project/CLAUDE.m
 - `NOTES_PLAYTEST.md` : boîte de réception brute (F2 en jeu, notes dictées).
 - `RAPPORT_PLAYTEST.md` : actions propres à un niveau, une session par section.
 - `CE_QUI_RESTE_A_FAIRE.md` : bugs, design, tech, polish qui dépassent un niveau.
-- Un doc par gros chantier : `BOSS_RUSH_HOUR_IV.md`, `VF_DEMO.md`, `REFONTE_UI.md`, `DIFFICULTE_ET_PARTIE.md`, `MULTIJOUEUR_LOCAL.md`, `PASSAGE_EN_PRODUCTION.md`, `OUTILS_FORMES.md`, `EFFETS_PROFONDEUR.md` (depth fade : possibles, blob shadow), `SUIVI_MARQUEE_LIGHTS.md` (marquees à enfoncer, niveau par niveau), `SORTIE_DEMO.md` (le monde réel : build, version, envoi, testeurs, licences), `OPTIMISATION.md` (perfs : mesures, pistes, Static), `MUSIQUE_SAMPLES.md` (sources de samples musique et SFX)…
+- Un doc par gros chantier : `BOSS_RUSH_HOUR_IV.md`, `VF_DEMO.md`, `REFONTE_UI.md`, `DIFFICULTE_ET_PARTIE.md`, `MULTIJOUEUR_LOCAL.md`, `PASSAGE_EN_PRODUCTION.md`, `OUTILS_FORMES.md`, `EFFETS_PROFONDEUR.md` (depth fade : possibles, blob shadow), `SUIVI_MARQUEE_LIGHTS.md` (marquees à enfoncer, niveau par niveau), `SORTIE_DEMO.md` (le monde réel : build, version, envoi, testeurs, licences), `OPTIMISATION.md` (perfs : mesures, pistes, Static), `MUSIQUE_SAMPLES.md` (sources de samples musique et SFX), `PROJECTION_FEATURES.md` (chiffrage tech / design des features envisagées : coop, 4 joueurs, en ligne…)…
 - Une prise de note de l'utilisateur hors de ces docs : la ranger dedans (par niveau → RAPPORT, sinon → CE_QUI_RESTE ou le doc du chantier).
 
 ## Git
