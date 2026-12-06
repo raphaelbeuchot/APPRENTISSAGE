@@ -16,6 +16,11 @@ public class DoorReturnTrigger : MonoBehaviour
     [Tooltip("Laisser vide pour utiliser Camera.main")]
     [SerializeField] private Camera targetCamera;
 
+    [Header("Piece de depart")]
+    [Tooltip("Zone trigger qui couvre la petite piece : tant que le joueur est dedans, la porte ne se ferme pas. " +
+             "Vide : ancien test (cote de la porte ou se trouve le joueur).")]
+    [SerializeField] private PlayerPresenceZone roomZone;
+
     private Vector3 initialDoorPosition;
     private bool triggerActivated = false;
     private bool descentStarted = false;
@@ -63,6 +68,7 @@ public class DoorReturnTrigger : MonoBehaviour
     // Cote sortie de la porte = cote du trigger (a plat, en XZ). Dans la piece : de l'autre cote.
     private bool PlayerIsOutside()
     {
+        if (roomZone != null) return !roomZone.PlayerInside;
         if (player == null || door == null) return true;
         Vector3 outward = transform.position - initialDoorPosition;
         Vector3 toPlayer = player.position - initialDoorPosition;
