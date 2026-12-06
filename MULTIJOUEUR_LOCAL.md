@@ -9,7 +9,7 @@
 - **Mode multi séparé du mode histoire solo** — le solo n'est pas modifié, le multi est un chemin à part.
 - **Sélection de niveaux façon "course"** — le joueur choisit un niveau dédié au multi, dans un menu séparé du mode histoire.
 - **Deux sous-modes possibles** :
-  - **Coop** — victoire si les deux joueurs arrivent vivants.
+  - **Coop** — victoire si les deux joueurs arrivent vivants. **Mise de côté le 2026-12-06** (risque de scope creep, mène vers un autre jeu ; direction préférée : versus à 4 ou en ligne). Voir `PROJECTION_FEATURES.md` §2.
   - **Versus** — victoire pour le premier joueur arrivé.
 - **Deux manettes séparées** (pas de partage clavier).
 - **Écran d'assignation manette → joueur** avant de lancer une partie (pas de pairing automatique).

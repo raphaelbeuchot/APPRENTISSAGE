@@ -8,6 +8,12 @@
 Échelle de coût : **quasi nul** < **petit** (une session) < **moyen** (quelques sessions) < **gros** (un chantier) < **très gros** (refonte).
 Toujours séparer **coût tech** et **coût design / LD** : le second est côté utilisateur et souvent le plus lourd.
 
+## Garde-fou anti scope creep (décidé 2026-12-06)
+« On peut la faire » n'est pas un critère. Avant de chiffrer une feature, trois questions :
+1. **Sert-elle le cœur du jeu ?** Sentinelle, tension du « 1, 2, 3 soleil », émission de télé Panoptivision72.
+2. **Retarde-t-elle la campagne solo ?** C'est elle qui fait le jeu.
+3. **Quelqu'un l'a-t-il demandée ?** Testeurs, puis public de la démo. Réclamée > imaginée.
+
 ---
 
 ## Sommaire
@@ -25,15 +31,18 @@ Toujours séparer **coût tech** et **coût design / LD** : le second est côté
 
 | Feature | Tech | Design / LD | Statut |
 |---|---|---|---|
-| Coop en split-screen | Petit à moyen | **Gros** | Réflexion ouverte (§2) |
-| Coop en caméra partagée | **Gros** | **Gros** (+ niveaux contraints par le cadrage) | Réflexion ouverte (§2) |
-| 3-4 joueurs local | Moyen à gros | Petit (versus) | Non commencé (§3) |
-| En ligne via Steam Remote Play Together | Quasi nul | Aucun | À tester une fois sur Steam (§4) |
+| Coop en split-screen | Petit à moyen | **Gros** | **Mise de côté** (§2) |
+| Coop en caméra partagée | **Gros** | **Gros** (+ niveaux contraints par le cadrage) | **Mise de côté** (§2) |
+| Versus 3-4 joueurs local | Moyen à gros | Petit | Direction préférée, non commencé (§3) |
+| Versus en ligne via Steam Remote Play Together | Quasi nul | Aucun | Direction préférée, à tester une fois sur Steam (§4) |
 | En ligne, vrai netcode | Très gros | Moyen | Écarté sauf demande forte (§4) |
 
 ---
 
 ## 2. Coop
+
+### ⏸️ Décision (2026-12-06) : mise de côté
+Coût énorme (mécaniques et niveaux dédiés) pour une feature ajoutée « parce qu'on peut », avec le risque de mener vers un autre jeu. Échoue aux trois questions du garde-fou. Le versus colle mieux à l'esprit du jeu (une émission où des candidats s'affrontent) ; la coop ne découle ni de ce cadre ni du lore (détenu seul face à la machine). **Direction préférée : versus à 4 ou en ligne.** À rouvrir seulement si les testeurs / le public la réclament ; le reste de cette section sert alors de base.
 
 ### Ce que l'utilisateur a corrigé (2026-12-06)
 Ma première estimation (« petit à moyen, recycle la campagne ») ne chiffrait que la tech. **Une coop qui vaut la peine demande des mécaniques spécifiques et une réflexion LD / game design propre** : c'est là le vrai coût. Recycler les niveaux solo donne une « campagne à deux », pas une coop.
