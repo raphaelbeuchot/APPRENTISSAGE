@@ -55,11 +55,11 @@ Rappels :
 ## 3. Version
 
 - [x] **Numéro de version visible** : sur l'écran titre, « Demo v » + version des Player Settings (`VersionLabel`), jamais faux (0ef6920c).
-- [ ] Noter ici, pour chaque build envoyé : version, date, commit. Usage : `majeur.mineur.correctif`, 0.x avant la sortie ; correction de bugs → 0.1.1, vraie passe de retouches → 0.2.0.
+- [x] Noter ici, pour chaque build envoyé : version, date, commit. Usage : `majeur.mineur.correctif`, 0.x avant la sortie ; correction de bugs → 0.1.1, vraie passe de retouches → 0.2.0.
 
 | Version | Date | Commit | Envoyé à | Remarques |
 |---|---|---|---|---|
-| | | | | |
+| 0.1.0 | 2026-12-06 | 3f28b444 (tag v0.1.0) | *a remplir* | Premier build testeurs : Development Build decoche, profil Demo Playtest |
 
 ## 4. Envoi
 
