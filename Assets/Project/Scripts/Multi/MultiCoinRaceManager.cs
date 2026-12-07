@@ -31,10 +31,13 @@ public class MultiCoinRaceManager : MonoBehaviour
     [SerializeField] private float scoreFontSize = 140f;
     [Tooltip("Distance (px de reference 1080p) entre le centre de l'ecran et le centre du score, vers le bas.")]
     [SerializeField] private float scoreOffsetY = 160f;
-    [Tooltip("Duree de l'entree du score, apres celle du titre. 0 = apparition seche.")]
-    [SerializeField] private float scoreIntroDuration = 0.4f;
-    [Tooltip("Demi-hauteur du trou du cadre TV (px de reference 1080p). Le score sort de derriere le bord bas du trou.")]
-    [SerializeField] private float tvHoleHalfHeight = 447f;
+    [SerializeField] private Color scoreColor = Color.white;
+    [Tooltip("Duree du pop d'arrivee du chiffre (0 -> grossit au-dela -> taille normale). 0 = apparition seche.")]
+    [SerializeField] private float scorePopDuration = 0.3f;
+    [Tooltip("Taille max atteinte pendant le pop (1 = pas de depassement).")]
+    [SerializeField] private float scorePopOvershoot = 1.3f;
+    [Tooltip("Delai entre le pop du gagnant et celui du perdant. Egalite : les deux en meme temps.")]
+    [SerializeField] private float loserScoreDelay = 0.5f;
 
     private PlayerCoinWallet leftWallet;
     private PlayerCoinWallet rightWallet;
@@ -158,8 +161,9 @@ public class MultiCoinRaceManager : MonoBehaviour
         if (leftScore == rightScore)
         {
             Debug.Log($"[MultiCoinRace] Ex aequo, {leftScore} pieces chacun");
-            if (leftWallet != null) ShowHalfScreenMessage(leftWallet.gameObject, "multi.tie", EndScreenTextIntro.Mode.Spin, leftScore);
-            if (rightWallet != null) ShowHalfScreenMessage(rightWallet.gameObject, "multi.tie", EndScreenTextIntro.Mode.Spin, rightScore);
+            RectTransform left = leftWallet != null ? ShowHalfScreenMessage(leftWallet.gameObject, "multi.tie", EndScreenTextIntro.Mode.Spin, leftScore) : null;
+            RectTransform right = rightWallet != null ? ShowHalfScreenMessage(rightWallet.gameObject, "multi.tie", EndScreenTextIntro.Mode.Spin, rightScore) : null;
+            StartCoroutine(ScorePopSequenceRoutine(left, right, 0f));
         }
         else
         {
@@ -167,8 +171,9 @@ public class MultiCoinRaceManager : MonoBehaviour
             PlayerCoinWallet loser = leftScore > rightScore ? rightWallet : leftWallet;
             Debug.Log($"[MultiCoinRace] {(leftScore > rightScore ? "Left" : "Right")} gagne, {Mathf.Max(leftScore, rightScore)} contre {Mathf.Min(leftScore, rightScore)}");
 
-            if (winner != null) ShowHalfScreenMessage(winner.gameObject, "multi.victory", EndScreenTextIntro.Mode.SlideDown, winner.Count);
-            if (loser != null) ShowHalfScreenMessage(loser.gameObject, "multi.lose", EndScreenTextIntro.Mode.SlideUp, loser.Count);
+            RectTransform first = winner != null ? ShowHalfScreenMessage(winner.gameObject, "multi.victory", EndScreenTextIntro.Mode.SlideDown, winner.Count) : null;
+            RectTransform second = loser != null ? ShowHalfScreenMessage(loser.gameObject, "multi.lose", EndScreenTextIntro.Mode.SlideUp, loser.Count) : null;
+            StartCoroutine(ScorePopSequenceRoutine(first, second, loserScoreDelay));
         }
 
         StartCoroutine(RestartOnButtonCoroutine());
@@ -189,7 +194,7 @@ public class MultiCoinRaceManager : MonoBehaviour
 
     // Repris de MultiRaceManager.ShowHalfScreenMessage : overlay noir alpha 0.5 + texte,
     // sur la moitie d'ecran du joueur concerne (PlayerScreenSide, defaut Left si absent).
-    private void ShowHalfScreenMessage(GameObject player, string message, EndScreenTextIntro.Mode intro, int score)
+    private RectTransform ShowHalfScreenMessage(GameObject player, string message, EndScreenTextIntro.Mode intro, int score)
     {
         PlayerScreenSide screenSide = player.GetComponent<PlayerScreenSide>();
         bool isRight = screenSide != null && screenSide.side == PlayerScreenSide.Side.Right;
@@ -230,52 +235,54 @@ public class MultiCoinRaceManager : MonoBehaviour
 
         EndScreenTextIntro.Play(textObj, intro, introDuration);
 
-        // Score : masque de la moitie basse du trou TV (du centre au bord bas du trou), le score part
-        // juste sous ce bord, donc cache, et monte a sa place : il sort de derriere le cadre.
-        GameObject maskObj = new GameObject("ScoreMask");
-        maskObj.transform.SetParent(bgObj.transform, false);
-        RectTransform maskRect = maskObj.AddComponent<RectTransform>();
-        maskRect.anchorMin = new Vector2(0f, 0.5f);
-        maskRect.anchorMax = new Vector2(1f, 0.5f);
-        maskRect.offsetMin = new Vector2(0f, -tvHoleHalfHeight);
-        maskRect.offsetMax = Vector2.zero;
-        maskObj.AddComponent<RectMask2D>();
-
+        // Score : sous le titre, invisible (echelle 0) jusqu'a son pop
         GameObject scoreObj = new GameObject("EndScreenScore");
-        scoreObj.transform.SetParent(maskObj.transform, false);
+        scoreObj.transform.SetParent(bgObj.transform, false);
         RectTransform scoreRect = scoreObj.AddComponent<RectTransform>();
-        scoreRect.anchorMin = new Vector2(0.5f, 1f);
-        scoreRect.anchorMax = new Vector2(0.5f, 1f);
+        scoreRect.anchorMin = new Vector2(0.5f, 0.5f);
+        scoreRect.anchorMax = new Vector2(0.5f, 0.5f);
         scoreRect.sizeDelta = new Vector2(800f, scoreFontSize * 1.5f);
+        scoreRect.anchoredPosition = new Vector2(0f, -scoreOffsetY);
+        scoreRect.localScale = Vector3.zero;
 
         TextMeshProUGUI scoreText = scoreObj.AddComponent<TextMeshProUGUI>();
         if (endScreenFont != null) scoreText.font = endScreenFont;
         scoreText.text = score.ToString();
         scoreText.fontSize = scoreFontSize;
         scoreText.alignment = TextAlignmentOptions.Center;
-        scoreText.color = Color.white;
+        scoreText.color = scoreColor;
         scoreText.raycastTarget = false;
 
-        Vector2 restPos = new Vector2(0f, -scoreOffsetY);
-        Vector2 startPos = new Vector2(0f, -tvHoleHalfHeight - scoreRect.sizeDelta.y * 0.5f);
-        scoreRect.anchoredPosition = startPos;
-        StartCoroutine(ScoreIntroRoutine(scoreRect, startPos, restPos));
+        return scoreRect;
     }
 
-    // Temps reel (arret sur image, timeScale 0). Part apres l'entree du titre, lineaire comme elle.
-    private IEnumerator ScoreIntroRoutine(RectTransform scoreRect, Vector2 startPos, Vector2 restPos)
+    // Temps reel (arret sur image, timeScale 0). Apres l'entree du titre : pop du premier,
+    // puis du second "delay" plus tard (0 = ensemble, cas d'egalite).
+    private IEnumerator ScorePopSequenceRoutine(RectTransform first, RectTransform second, float delay)
     {
         yield return new WaitForSecondsRealtime(introDuration);
 
+        if (first != null) StartCoroutine(ScorePopRoutine(first));
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (second != null) StartCoroutine(ScorePopRoutine(second));
+    }
+
+    // 0 -> overshoot (premiere moitie) -> 1 (seconde moitie)
+    private IEnumerator ScorePopRoutine(RectTransform scoreRect)
+    {
         float elapsed = 0f;
-        while (elapsed < scoreIntroDuration)
+        while (elapsed < scorePopDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            scoreRect.anchoredPosition = Vector2.Lerp(startPos, restPos, Mathf.Clamp01(elapsed / scoreIntroDuration));
+            float t = Mathf.Clamp01(elapsed / scorePopDuration);
+            float scale = t < 0.5f
+                ? Mathf.Lerp(0f, scorePopOvershoot, t * 2f)
+                : Mathf.Lerp(scorePopOvershoot, 1f, (t - 0.5f) * 2f);
+            scoreRect.localScale = Vector3.one * scale;
             yield return null;
         }
 
-        scoreRect.anchoredPosition = restPos;
+        scoreRect.localScale = Vector3.one;
     }
 
     // Repris de MultiRaceManager.RestartOnButtonCoroutine, sans la branche MultiMatchScore/MATCH WON :
