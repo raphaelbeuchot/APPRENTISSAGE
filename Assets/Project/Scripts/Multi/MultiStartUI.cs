@@ -10,7 +10,7 @@ using System.Collections.Generic;
 // de scene entre elles) : le retour entre etapes est instantane.
 public class MultiStartUI : MonoBehaviour
 {
-    private enum Step { Mode, Count, CustomEdit, Level, Duration, DurationCustomEdit, CoinLevel, Difficulty }
+    private enum Step { Mode, Count, Level, Duration, CoinLevel, Difficulty }
     private enum GameMode { Race, CoinRace }
 
     [System.Serializable]
@@ -24,14 +24,11 @@ public class MultiStartUI : MonoBehaviour
     [SerializeField] private GameObject modeRoot;
     [SerializeField] private List<ModeEntry> modeEntries;
 
-    [Header("Etape 1 (Race) : nombre de manches (navigation verticale)")]
-    [Tooltip("Parent des 3 lignes, actif uniquement pendant cette etape.")]
+    [Header("Etape 1 (Race) : manches a gagner (une ligne, gauche/droite = valeur, memes choix que la Coin Race)")]
+    [Tooltip("Parent de la ligne, actif uniquement pendant cette etape.")]
     [SerializeField] private GameObject countRoot;
-    [Tooltip("3 lignes dans l'ordre : First to 5, First to 10, Custom. Le texte est ecrit par le script ; la ligne Custom affiche \"< First to X >\" pendant le reglage.")]
+    [Tooltip("Anciens textes (First to 5 / 10 / Custom) : caches, le premier sert de modele (police, taille) a la ligne construite par le script.")]
     [SerializeField] private List<TextMeshProUGUI> countEntries;
-    [SerializeField] private int minCustom = 1;
-    [SerializeField] private int maxCustom = 20;
-    [SerializeField] private int defaultCustom = 10;
 
     // Scene par reference, comme le LevelCatalog : SceneAsset n'existe que dans l'editeur, le jeu
     // lit scenePath (rempli par OnValidate). sceneName : ancien champ texte, garde pour reprendre
@@ -53,15 +50,24 @@ public class MultiStartUI : MonoBehaviour
     [SerializeField] private GameObject levelRoot;
     [SerializeField] private List<LevelEntry> levelEntries;
 
-    [Header("Etape 1 (Coin Race) : duree du chrono (navigation verticale)")]
-    [Tooltip("Parent des 4 lignes, actif uniquement pendant cette etape.")]
+    [Header("Etape 1 (Coin Race) : duree d'une manche + nombre de manches (haut/bas = ligne, gauche/droite = valeur)")]
+    [Tooltip("Parent des lignes, actif uniquement pendant cette etape.")]
     [SerializeField] private GameObject durationRoot;
-    [Tooltip("4 lignes dans l'ordre : 1 min, 3 min, 5 min, Custom. Le texte est ecrit par le script ; la ligne Custom affiche \"< X min >\" pendant le reglage.")]
+    [Tooltip("Anciens textes (1 min / 3 min / ...) : caches, le premier sert de modele (police, taille) aux lignes construites par le script.")]
     [SerializeField] private List<TextMeshProUGUI> durationEntries;
-    [SerializeField] private int minCustomDurationMinutes = 1;
-    [SerializeField] private int maxCustomDurationMinutes = 20;
-    [SerializeField] private int defaultCustomDurationMinutes = 3;
+    [Tooltip("Durees proposees, en minutes, dans l'ordre de defilement.")]
+    [SerializeField] private int[] roundDurationOptions = { 1, 2, 3, 5 };
+    [SerializeField] private int defaultRoundDurationIndex = 1;
+    [Tooltip("Nombres de manches a gagner (premier a N, comme la Race), dans l'ordre de defilement.")]
+    [SerializeField] private int[] roundCountOptions = { 2, 5, 10 };
+    [SerializeField] private int defaultRoundCountIndex = 1;
 
+    [Header("Lignes Libelle ..... valeur (Race et Coin Race), facon bilan de fin solo")]
+    [Tooltip("Largeur d'une ligne, facon generique TV : libelles cales a gauche, valeurs calees a droite, points entre les deux.")]
+    [SerializeField] private float rowWidth = 450f;
+    [SerializeField] private float rowHeight = 64f;
+    [SerializeField] private Color rowColor = Color.yellow;
+    [SerializeField] private Color rowSelectedColor = Color.white;
     [Header("Etape 2 (Coin Race) : niveau (navigation verticale)")]
     [SerializeField] private GameObject coinLevelRoot;
     [SerializeField] private List<LevelEntry> coinLevelEntries;
@@ -89,13 +95,14 @@ public class MultiStartUI : MonoBehaviour
     private Step currentStep = Step.Mode;
     private GameMode chosenMode = GameMode.Race;
     private int modeSelection = 0;
-    private int countSelection = 0; // 0 = 5, 1 = 10, 2 = Custom
-    private int customValue;
-    private int chosenTarget = 10;
+    private int raceCountIndex;
+    private int chosenTarget = 5;
     private int levelSelection = 0;
-    private int durationSelection = 0; // 0 = 1 min, 1 = 3 min, 2 = 5 min, 3 = Custom
-    private int customDurationMinutes;
-    private int chosenDurationSeconds = 180;
+    private int durationSelection = 0; // ligne : 0 = duree, 1 = nombre de manches
+    private int roundDurationIndex;
+    private int roundCountIndex;
+    private int chosenDurationSeconds = 120;
+    private int chosenCoinTarget = 5;
     private int coinLevelSelection = 0;
     // Index = valeur de OptionsManager.Difficulty ; pas retenu d'un match a l'autre, Normal a chaque fois
     private int difficultySelection = (int)OptionsManager.Difficulty.Superbanco;
@@ -105,11 +112,99 @@ public class MultiStartUI : MonoBehaviour
     private const float cooldownDuration = 0.2f;
     private Vector3 normalScale = Vector3.one;
 
+    // Ligne construite par le script : libelle a gauche, points qui s'etirent, valeur a droite.
+    // Le libelle ne bouge jamais : seuls les points absorbent la largeur de la valeur.
+    private class Row
+    {
+        public TextMeshProUGUI label;
+        public TextMeshProUGUI dots;
+        public TextMeshProUGUI value;
+    }
+
+    private readonly List<Row> durationRows = new List<Row>(); // 0 = duree, 1 = manches a gagner
+    private readonly List<Row> countRows = new List<Row>();    // 0 = manches a gagner (Race)
+
     void Awake()
     {
         if (uiAudio == null) uiAudio = FindObjectOfType<UIAudioPlayer>();
-        customValue = Mathf.Clamp(defaultCustom, minCustom, maxCustom);
-        customDurationMinutes = Mathf.Clamp(defaultCustomDurationMinutes, minCustomDurationMinutes, maxCustomDurationMinutes);
+        roundDurationIndex = Mathf.Clamp(defaultRoundDurationIndex, 0, roundDurationOptions.Length - 1);
+        roundCountIndex = Mathf.Clamp(defaultRoundCountIndex, 0, roundCountOptions.Length - 1);
+        raceCountIndex = roundCountIndex;
+
+        BuildRows(durationRoot, durationEntries, 2, durationRows);
+        BuildRows(countRoot, countEntries, 1, countRows);
+    }
+
+    private void BuildRows(GameObject root, List<TextMeshProUGUI> oldEntries, int count, List<Row> rows)
+    {
+        if (root == null) return;
+
+        TextMeshProUGUI model = null;
+        if (oldEntries != null)
+        {
+            foreach (TextMeshProUGUI t in oldEntries)
+            {
+                if (t == null) continue;
+                if (model == null) model = t;
+                t.gameObject.SetActive(false);
+            }
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            RectTransform line = NewRect("Row" + i, root.transform, root.layer);
+            line.sizeDelta = new Vector2(rowWidth, rowHeight);
+            UnityEngine.UI.LayoutElement le = line.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            le.minWidth = rowWidth;
+            le.preferredWidth = rowWidth;
+            le.preferredHeight = rowHeight;
+
+            UnityEngine.UI.HorizontalLayoutGroup h = line.gameObject.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            h.childAlignment = TextAnchor.MiddleLeft;
+            h.spacing = 16f;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = true;
+
+            Row row = new Row();
+            row.label = NewRowText("Label", line, model, TextAlignmentOptions.BaselineLeft);
+            row.dots = NewRowText("Dots", line, model, TextAlignmentOptions.BaselineLeft);
+            row.dots.text = new string('.', 300);
+            row.dots.overflowMode = TextOverflowModes.Truncate;
+            UnityEngine.UI.LayoutElement dotsLayout = row.dots.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            dotsLayout.minWidth = 0f;
+            dotsLayout.preferredWidth = 0f;
+            dotsLayout.flexibleWidth = 1f;
+            // Valeurs calees a droite sur une meme verticale ; les points absorbent leur longueur
+            row.value = NewRowText("Value", line, model, TextAlignmentOptions.BaselineRight);
+            rows.Add(row);
+        }
+    }
+
+    private static RectTransform NewRect(string name, Transform parent, int layer)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.layer = layer;
+        RectTransform rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        return rt;
+    }
+
+    private TextMeshProUGUI NewRowText(string name, Transform parent, TextMeshProUGUI model, TextAlignmentOptions alignment)
+    {
+        RectTransform rt = NewRect(name, parent, parent.gameObject.layer);
+        TextMeshProUGUI tmp = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        if (model != null)
+        {
+            tmp.font = model.font;
+            tmp.fontSize = model.fontSize;
+        }
+        tmp.color = rowColor;
+        tmp.alignment = alignment;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        tmp.raycastTarget = false;
+        return tmp;
     }
 
     void Start()
@@ -136,10 +231,8 @@ public class MultiStartUI : MonoBehaviour
         {
             case Step.Mode: HandleModeNavigation(); break;
             case Step.Count: HandleCountNavigation(); break;
-            case Step.CustomEdit: HandleCustomEditNavigation(); break;
             case Step.Level: HandleLevelNavigation(); break;
             case Step.Duration: HandleDurationNavigation(); break;
-            case Step.DurationCustomEdit: HandleDurationCustomEditNavigation(); break;
             case Step.CoinLevel: HandleCoinLevelNavigation(); break;
             case Step.Difficulty: HandleDifficultyNavigation(); break;
         }
@@ -243,66 +336,27 @@ public class MultiStartUI : MonoBehaviour
     {
         Vector2 input = PlayerInputManager.Instance.MoveInput;
 
-        if (input.y > 0.5f)
+        // Une seule ligne : gauche/droite = valeur, bornee (pas de rebouclage)
+        if (input.x < -0.5f || input.x > 0.5f)
         {
-            countSelection = (countSelection - 1 + 3) % 3;
+            int delta = input.x > 0f ? 1 : -1;
+            raceCountIndex = Mathf.Clamp(raceCountIndex + delta, 0, roundCountOptions.Length - 1);
             navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayUp();
-        }
-        else if (input.y < -0.5f)
-        {
-            countSelection = (countSelection + 1) % 3;
-            navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayDown();
+            if (uiAudio != null) { if (delta > 0) uiAudio.PlayRight(); else uiAudio.PlayLeft(); }
         }
 
         if (AnyFaceButtonPressed())
         {
             if (uiAudio != null) uiAudio.PlayA();
             navigationCooldown = cooldownDuration;
-
-            if (countSelection == 0) { chosenTarget = 5; EnterDifficultyStep(); }
-            else if (countSelection == 1) { chosenTarget = 10; EnterDifficultyStep(); }
-            else { currentStep = Step.CustomEdit; }
+            chosenTarget = roundCountOptions[raceCountIndex];
+            EnterDifficultyStep();
         }
 
         if (Input.GetButtonDown("Cancel"))
         {
             if (uiAudio != null) uiAudio.PlayB();
             currentStep = Step.Mode;
-            navigationCooldown = cooldownDuration;
-        }
-    }
-
-    private void HandleCustomEditNavigation()
-    {
-        Vector2 input = PlayerInputManager.Instance.MoveInput;
-
-        if (input.x < -0.5f)
-        {
-            customValue = Mathf.Max(minCustom, customValue - 1);
-            navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayUp();
-        }
-        else if (input.x > 0.5f)
-        {
-            customValue = Mathf.Min(maxCustom, customValue + 1);
-            navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayDown();
-        }
-
-        if (AnyFaceButtonPressed())
-        {
-            if (uiAudio != null) uiAudio.PlayA();
-            chosenTarget = customValue;
-            EnterDifficultyStep();
-            navigationCooldown = cooldownDuration;
-        }
-
-        if (Input.GetButtonDown("Cancel"))
-        {
-            if (uiAudio != null) uiAudio.PlayB();
-            currentStep = Step.Count;
             navigationCooldown = cooldownDuration;
         }
     }
@@ -344,67 +398,38 @@ public class MultiStartUI : MonoBehaviour
     {
         Vector2 input = PlayerInputManager.Instance.MoveInput;
 
-        if (input.y > 0.5f)
+        // Haut/bas : ligne (duree / nombre de manches)
+        if (input.y > 0.5f || input.y < -0.5f)
         {
-            durationSelection = (durationSelection - 1 + 4) % 4;
+            durationSelection = 1 - durationSelection;
             navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayUp();
+            if (uiAudio != null) { if (input.y > 0f) uiAudio.PlayUp(); else uiAudio.PlayDown(); }
         }
-        else if (input.y < -0.5f)
+        // Gauche/droite : valeur de la ligne, bornee (pas de rebouclage)
+        else if (input.x < -0.5f || input.x > 0.5f)
         {
-            durationSelection = (durationSelection + 1) % 4;
+            int delta = input.x > 0f ? 1 : -1;
+            if (durationSelection == 0)
+                roundDurationIndex = Mathf.Clamp(roundDurationIndex + delta, 0, roundDurationOptions.Length - 1);
+            else
+                roundCountIndex = Mathf.Clamp(roundCountIndex + delta, 0, roundCountOptions.Length - 1);
             navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayDown();
+            if (uiAudio != null) { if (delta > 0) uiAudio.PlayRight(); else uiAudio.PlayLeft(); }
         }
 
         if (AnyFaceButtonPressed())
         {
             if (uiAudio != null) uiAudio.PlayA();
             navigationCooldown = cooldownDuration;
-
-            if (durationSelection == 0) { chosenDurationSeconds = 60; EnterDifficultyStep(); }
-            else if (durationSelection == 1) { chosenDurationSeconds = 180; EnterDifficultyStep(); }
-            else if (durationSelection == 2) { chosenDurationSeconds = 300; EnterDifficultyStep(); }
-            else { currentStep = Step.DurationCustomEdit; }
+            chosenDurationSeconds = roundDurationOptions[roundDurationIndex] * 60;
+            chosenCoinTarget = roundCountOptions[roundCountIndex];
+            EnterDifficultyStep();
         }
 
         if (Input.GetButtonDown("Cancel"))
         {
             if (uiAudio != null) uiAudio.PlayB();
             currentStep = Step.Mode;
-            navigationCooldown = cooldownDuration;
-        }
-    }
-
-    private void HandleDurationCustomEditNavigation()
-    {
-        Vector2 input = PlayerInputManager.Instance.MoveInput;
-
-        if (input.x < -0.5f)
-        {
-            customDurationMinutes = Mathf.Max(minCustomDurationMinutes, customDurationMinutes - 1);
-            navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayUp();
-        }
-        else if (input.x > 0.5f)
-        {
-            customDurationMinutes = Mathf.Min(maxCustomDurationMinutes, customDurationMinutes + 1);
-            navigationCooldown = cooldownDuration;
-            if (uiAudio != null) uiAudio.PlayDown();
-        }
-
-        if (AnyFaceButtonPressed())
-        {
-            if (uiAudio != null) uiAudio.PlayA();
-            chosenDurationSeconds = customDurationMinutes * 60;
-            EnterDifficultyStep();
-            navigationCooldown = cooldownDuration;
-        }
-
-        if (Input.GetButtonDown("Cancel"))
-        {
-            if (uiAudio != null) uiAudio.PlayB();
-            currentStep = Step.Duration;
             navigationCooldown = cooldownDuration;
         }
     }
@@ -456,6 +481,8 @@ public class MultiStartUI : MonoBehaviour
     private void LaunchCoinLevel(LevelEntry entry)
     {
         MultiCoinRaceManager.RoundDurationOverride = chosenDurationSeconds;
+        MultiMatchScore.ResetMatch();
+        MultiMatchScore.TargetScoreOverride = chosenCoinTarget;
         LoadLevelScene(entry);
     }
 
@@ -529,9 +556,9 @@ public class MultiStartUI : MonoBehaviour
     void UpdateVisuals()
     {
         bool modeStep = currentStep == Step.Mode;
-        bool countStep = currentStep == Step.Count || currentStep == Step.CustomEdit;
+        bool countStep = currentStep == Step.Count;
         bool levelStep = currentStep == Step.Level;
-        bool durationStep = currentStep == Step.Duration || currentStep == Step.DurationCustomEdit;
+        bool durationStep = currentStep == Step.Duration;
         bool coinLevelStep = currentStep == Step.CoinLevel;
 
         if (modeRoot != null) modeRoot.SetActive(modeStep);
@@ -544,15 +571,8 @@ public class MultiStartUI : MonoBehaviour
 
         if (countRoot != null) countRoot.SetActive(countStep);
 
-        if (countEntries != null)
-        {
-            for (int i = 0; i < countEntries.Count; i++)
-            {
-                if (countEntries[i] == null) continue;
-                countEntries[i].text = BuildCountEntryText(i);
-                SetTextVisual(countEntries[i], countStep && i == countSelection);
-            }
-        }
+        if (countRows.Count > 0)
+            SetRow(countRows[0], Loc.Get("multi.roundcount"), roundCountOptions[raceCountIndex].ToString(), countStep);
 
         if (levelRoot != null) levelRoot.SetActive(levelStep);
 
@@ -564,14 +584,10 @@ public class MultiStartUI : MonoBehaviour
 
         if (durationRoot != null) durationRoot.SetActive(durationStep);
 
-        if (durationEntries != null)
+        if (durationRows.Count > 1)
         {
-            for (int i = 0; i < durationEntries.Count; i++)
-            {
-                if (durationEntries[i] == null) continue;
-                durationEntries[i].text = BuildDurationEntryText(i);
-                SetTextVisual(durationEntries[i], durationStep && i == durationSelection);
-            }
+            SetRow(durationRows[0], Loc.Get("multi.roundlength"), Loc.Get("multi.minutes", roundDurationOptions[roundDurationIndex]), durationStep && durationSelection == 0);
+            SetRow(durationRows[1], Loc.Get("multi.roundcount"), roundCountOptions[roundCountIndex].ToString(), durationStep && durationSelection == 1);
         }
 
         if (coinLevelRoot != null) coinLevelRoot.SetActive(coinLevelStep);
@@ -609,23 +625,16 @@ public class MultiStartUI : MonoBehaviour
         }
     }
 
-    private string BuildCountEntryText(int index)
+    // Selection = couleur seule (pas d'agrandissement : le libelle ne doit pas bouger)
+    private void SetRow(Row row, string label, string value, bool isSelected)
     {
-        if (index == 0) return Loc.Get("multi.firstto", 5);
-        if (index == 1) return Loc.Get("multi.firstto", 10);
-        if (currentStep == Step.CustomEdit)
-            return "< " + Loc.Get("multi.firstto", customValue) + " >";
-        return Loc.Get("multi.custom");
-    }
-
-    private string BuildDurationEntryText(int index)
-    {
-        if (index == 0) return Loc.Get("multi.minutes", 1);
-        if (index == 1) return Loc.Get("multi.minutes", 3);
-        if (index == 2) return Loc.Get("multi.minutes", 5);
-        if (currentStep == Step.DurationCustomEdit)
-            return "< " + Loc.Get("multi.minutes", customDurationMinutes) + " >";
-        return Loc.Get("multi.custom");
+        row.label.text = label;
+        row.value.text = value;
+        Color target = isSelected ? rowSelectedColor : rowColor;
+        float t = Time.unscaledDeltaTime * transitionSpeed;
+        row.label.color = Color.Lerp(row.label.color, target, t);
+        row.dots.color = Color.Lerp(row.dots.color, target, t);
+        row.value.color = Color.Lerp(row.value.color, target, t);
     }
 
     void SetTextVisual(TextMeshProUGUI txt, bool isSelected)
