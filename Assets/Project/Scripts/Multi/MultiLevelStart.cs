@@ -88,6 +88,8 @@ public class MultiLevelStart : MonoBehaviour
             score.SetVisible(true);
         foreach (CoinWalletDisplay coins in FindObjectsByType<CoinWalletDisplay>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             coins.SetVisible(true);
+        foreach (CoinCounterUI counter in FindObjectsByType<CoinCounterUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            counter.Show();
 
         SwitchToNormalCameras();
 
