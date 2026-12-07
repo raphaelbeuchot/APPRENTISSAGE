@@ -25,9 +25,6 @@ public class CoinSpawner : MonoBehaviour
     [Tooltip("Burst de particules a l'apparition (meme regle que le son). Le prefab doit se detruire seul : Stop Action = Destroy, Looping decoche.")]
     [SerializeField] private GameObject spawnParticlesPrefab;
 
-    // Lu par CoinCounterUI pour calculer le nombre max de pieces de la manche.
-    public float SpawnInterval => spawnInterval;
-
     private int groundMask;
     private AudioSource audioSource;
     // La premiere piece apparait au Start (pendant "Get ready", avant le rideau) : pas de son pour elle.

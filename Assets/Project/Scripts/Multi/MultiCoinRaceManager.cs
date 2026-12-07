@@ -46,9 +46,6 @@ public class MultiCoinRaceManager : MonoBehaviour
 
     public float TimeRemaining { get; private set; }
 
-    // Duree reelle de la manche (override du menu applique au Start). Lue par CoinCounterUI pour reserver sa place.
-    public float RoundDuration => roundDuration;
-
     // Fraction du chrono ecoulee (0 au debut, 1 a la fin) - sert de base a la pression sentinelle liee au temps.
     public float ElapsedFraction => roundDuration > 0f ? Mathf.Clamp01((roundDuration - TimeRemaining) / roundDuration) : 1f;
 
