@@ -67,6 +67,10 @@ public class SentinelCycleManager : MonoBehaviour
     private float targetDuration;
     private bool gameStarted = false;
 
+    [Header("Sentinelle rouge (essai, migration vers SentinelSettings prevue)")]
+    [Tooltip("Commence au rouge et y reste bloquee. Seul un interrupteur (RefillCycle) ouvre une fenetre : Release, vert, alerte, puis rouge bloque a nouveau.")]
+    public bool holdInRedLight = false;
+
     [Header("Tutorial Mode")]
     public bool isTutorialMode = false;
     [SerializeField] private TutorialPromptUI tutorialPromptUI;
@@ -175,7 +179,7 @@ public class SentinelCycleManager : MonoBehaviour
                 }
                 StartNewCycle(GameState.Alert);
             }
-            else if (currentState == GameState.RedLight)
+            else if (currentState == GameState.RedLight && !holdInRedLight)
                 StartNewCycle(GameState.Release);
         }
     }
@@ -552,8 +556,9 @@ public class SentinelCycleManager : MonoBehaviour
             Debug.LogWarning("[CYCLE] References manquantes, utilise distance fallback 50m");
         }
 
-        StartNewCycle(GameState.GreenLight);
-        Debug.Log("[CYCLE] Demarrage du jeu !");
+        // Sentinelle rouge : demarre directement au rouge (bloque), sans vert ni alerte
+        StartNewCycle(holdInRedLight ? GameState.RedLight : GameState.GreenLight);
+        Debug.Log("[CYCLE] Demarrage du jeu !" + (holdInRedLight ? " (sentinelle rouge : bloquee au rouge)" : ""));
     }
 
     // Spot du joueur allume en RedLight, eteint sinon. Multi : le champ ne porte que le spot du J1 ;

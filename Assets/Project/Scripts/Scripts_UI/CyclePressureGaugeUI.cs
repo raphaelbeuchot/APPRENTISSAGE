@@ -246,7 +246,8 @@ public class CyclePressureGaugeUI : MonoBehaviour
                 activeColor = colorActiveTense;
                 break;
             case SentinelCycleManager.GameState.RedLight:
-                fillLevel = 1f - progress;
+                // Sentinelle rouge : rouge bloque sans fin, jauge pleine
+                fillLevel = cycleManager.holdInRedLight ? 1f : 1f - progress;
                 activeColor = colorActiveTense;
                 break;
             case SentinelCycleManager.GameState.Release:

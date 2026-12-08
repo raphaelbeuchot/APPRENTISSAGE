@@ -119,6 +119,14 @@ Direction artistique rappelée : **thématiques ciné et TV des années 70**.
 - **Chalet de ski** (James Bond de l'époque) — la glace en biome complet.
 - ~~Kung-fu / salle des miroirs~~ — **vigilance** : risque de caricature raciste, à éviter sous cette forme.
 
+## Sentinelles de couleur (idée du 2026-12-08, non tranchée)
+
+Idée de l'utilisateur : **marquer les zones de la campagne par des types de sentinelles plutôt que (ou en plus) des biomes**. Chaque couleur = une règle de cycle, lisible d'un coup d'œil :
+- **Rouge** : commence bloquée au rouge et y reste. Seul un interrupteur ouvre une fenêtre (Release → vert → alerte), puis elle se rebloque au rouge. Se faire prendre = tant pis (en solo, une mort recharge le niveau).
+- **Violette** : cycles normaux, mais l'interrupteur peut la relancer.
+- Autres couleurs : à inventer.
+- Règle commune : **l'interrupteur marche avec toutes les sentinelles** (un appui = un Release, voir `CE_QUI_RESTE_A_FAIRE.md`, Game Design). C'est l'appui qui empêche de mourir.
+
 ## Questions ouvertes
 
 - Blocs, mélange ou biomes : non tranché (discussion orientée vers les biomes en blocs).
