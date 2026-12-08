@@ -55,6 +55,7 @@
   - éclairage (skybox, ambiance, Global Volume) : réglages de scène, non copiés avec les objets ;
   - supprimer pupitre et clé venus du solo.
 - **Ennemis** : seuls Hitter et Grabber gèrent deux joueurs ; Swarm, PitMode, BrightEyes, BombProjectile ne ciblent que J1.
+- **StartZone : prendre `StartZone_Multi`** (`Prefabs/StartZone/`), pas `StartZone_8`. Décidé le 2026-12-08 : **copie indépendante** de StartZone_8 (pas un Variant), très retouchée pour le multi ; les changements du solo ne doivent pas s'y répercuter. En place dans Race Lava, Race Slippery, Race Void et Coin Race Lava ; Coin Race Flower est encore sur StartZone_8.
 
 *Partir d'une scène solo est possible mais long : J2 (`PlayerLocalInput`, `PlayerScreenSide`, `MultiRespawn`, `DeathSequence.onlyOwnTargetGroups`), split-screen (`Cam_Player2`, `CM_Player2`, canaux Cinemachine, `CameraPanningExtension` ×2), `MultiLevelStart` à la place du pupitre, `multiRaceMode` + `MultiRaceManager`, `SentinelCycleManager.playerTransform2`, `UI_Multi` + ses références (voir « Prefab `UI_Multi` »). Détails dans les sections correspondantes plus bas.*
 
