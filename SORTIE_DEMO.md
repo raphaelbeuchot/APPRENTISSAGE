@@ -63,7 +63,7 @@ Rappels :
 
 ## 4. Envoi
 
-- [ ] Canal d'envoi : *à choisir* (zip sur un Drive / page itch.io privée ou en accès restreint / autre).
+- [x] Canal d'envoi : **Google Drive** (décidé le 2026-12-08), zip partagé en Lecteur (téléchargement autorisé, réglage par défaut). Drive n'affiche pas l'intérieur d'un zip : dire aux testeurs d'utiliser le bouton Télécharger en haut à droite.
 - [ ] **Avertissement Windows SmartScreen** : un .exe non signé déclenche « Windows a protégé votre ordinateur ». Prévenir les testeurs (« Informations complémentaires » → « Exécuter quand même »).
 - [ ] Antivirus : un zip d'exe inconnu peut être bloqué. À vérifier sur une machine tierce.
 - [ ] Taille du zip, et configuration minimale constatée (machine la plus faible où ça tourne).
