@@ -6114,17 +6114,6 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
---- !u!114 &309005675 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3278725581571588880, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
-  m_PrefabInstance: {fileID: 501996075701056354}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &319968811
 GameObject:
   m_ObjectHideFlags: 0
@@ -8068,6 +8057,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MultiCoinRaceManager
   roundDuration: 60
+  targetScore: 5
   timerTexts:
   - {fileID: 1922993072}
   - {fileID: 1567215823}
@@ -8075,6 +8065,7 @@ MonoBehaviour:
   endScreenFont: {fileID: 11400000, guid: bda45c9dee7f10249b5ecdc280eebdf3, type: 2}
   restartPromptDelay: 2
   endRoundSound: {fileID: 8300000, guid: 66f5647459bc04147be64765d5fd4af9, type: 3}
+  matchEndSound: {fileID: 8300000, guid: 78b534eb51565094e836cd69984e0562, type: 3}
   lastSecondsThreshold: 10
   lastSecondsColor: {r: 0.9339623, g: 0.16928153, b: 0, a: 1}
   introDuration: 2
@@ -30270,6 +30261,7 @@ MonoBehaviour:
   goalDoor: {fileID: 871157102}
   loseCountdownDuration: 5
   eliminationSound: {fileID: 8300000, guid: f0d9b3360b17b244ca5a5fae1b3e1e6e, type: 3}
+  matchEndSound: {fileID: 0}
   endScreenFont: {fileID: 11400000, guid: bda45c9dee7f10249b5ecdc280eebdf3, type: 2}
   restartPromptDelay: 2
   tieWindow: 0.5
@@ -44042,17 +44034,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 381e1e7ec9d3bb241bfd25583b688a12, type: 3}
---- !u!114 &1809462176 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4078227857239841366, guid: 5508ad43c50f81a4cafe4fb0946c289b, type: 3}
-  m_PrefabInstance: {fileID: 501996075701056354}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!4 &1812598140 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3872456749971563256, guid: 381e1e7ec9d3bb241bfd25583b688a12, type: 3}

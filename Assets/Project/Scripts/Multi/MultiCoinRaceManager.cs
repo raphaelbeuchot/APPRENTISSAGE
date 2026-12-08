@@ -6,12 +6,16 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Coin Race : chrono de manche. A la fin, le joueur avec le plus de pieces gagne (egalite si meme score).
-// Ecran de fin (VICTORY/YOU LOSE/EX AEQUO) sur le meme principe que MultiRaceManager, sans la notion de
-// match (First to Ten) : Coin Race reste une manche isolee, pas de MultiMatchScore ni d'ecran MATCH WON.
+// Coin Race : chrono de manche. A la fin, le joueur avec le plus de pieces gagne la manche (egalite si meme score).
+// Ecran de fin de manche (VICTORY/YOU LOSE/EX AEQUO) sur le meme principe que MultiRaceManager.
+// Match en targetScore manches gagnantes (MultiMatchScore, comme la course). Manche nulle = un point pour chacun
+// (comme Street Fighter II) ; si les deux atteignent targetScore ensemble : match nul (Draw Game).
+// Fin de match en deux temps : ecran de manche (avec le pop des pieces), A, ecran de fin de match, A, nouveau match.
 public class MultiCoinRaceManager : MonoBehaviour
 {
     [SerializeField] private float roundDuration = 180f;
+    [Tooltip("Manches a gagner pour remporter le match. Remplace par le choix du menu multi (MultiMatchScore.TargetScoreOverride).")]
+    [SerializeField] private int targetScore = 5;
     [Tooltip("Optionnel : affiche le temps restant (format MM:SS) sur chaque moitie d'ecran, meme valeur partout. Pose et stylise a la main comme le reste du HUD multi.")]
     [SerializeField] private List<TextMeshProUGUI> timerTexts;
     [Tooltip("Vide = auto-trouve dans la scene.")]
@@ -21,6 +25,8 @@ public class MultiCoinRaceManager : MonoBehaviour
     [SerializeField] private float restartPromptDelay = 2f;
     [Tooltip("Jingle joue a la fin de la manche (en 2D). Vide = pas de son.")]
     [SerializeField] private AudioClip endRoundSound;
+    [Tooltip("Son joue (en 2D) quand l'ecran de fin de match apparait. Vide = pas de son.")]
+    [SerializeField] private AudioClip matchEndSound;
     [Tooltip("Dans les X dernieres secondes, le chrono passe a la couleur ci-dessous.")]
     [SerializeField] private float lastSecondsThreshold = 10f;
     [SerializeField] private Color lastSecondsColor = Color.red;
@@ -43,6 +49,11 @@ public class MultiCoinRaceManager : MonoBehaviour
     private PlayerCoinWallet rightWallet;
     private AudioSource audioSource;
     private readonly List<Color> timerBaseColors = new List<Color>();
+    // Ecrans de fin de manche, detruits quand l.ecran de fin de match les remplace
+    private readonly List<GameObject> roundCanvases = new List<GameObject>();
+    private bool matchOver;
+    private bool matchDraw;
+    private PlayerScreenSide.Side matchWinnerSide;
 
     public float TimeRemaining { get; private set; }
 
@@ -57,6 +68,10 @@ public class MultiCoinRaceManager : MonoBehaviour
     {
         if (RoundDurationOverride.HasValue)
             roundDuration = RoundDurationOverride.Value;
+
+
+        if (MultiMatchScore.TargetScoreOverride.HasValue)
+            targetScore = MultiMatchScore.TargetScoreOverride.Value;
 
         TimeRemaining = roundDuration;
 
@@ -158,6 +173,8 @@ public class MultiCoinRaceManager : MonoBehaviour
         if (endRoundSound != null)
             audioSource.PlayOneShot(endRoundSound);
 
+        ScoreRound(leftScore, rightScore);
+
         if (leftScore == rightScore)
         {
             Debug.Log($"[MultiCoinRace] Ex aequo, {leftScore} pieces chacun");
@@ -177,6 +194,23 @@ public class MultiCoinRaceManager : MonoBehaviour
         }
 
         StartCoroutine(RestartOnButtonCoroutine());
+    }
+
+    // Point de manche : au gagnant, ou aux deux si egalite (Street Fighter II). Le HUD (MultiScoreDisplay)
+    // le montre tout de suite. Les deux a targetScore en meme temps (forcement sur une egalite) : match nul.
+    private void ScoreRound(int leftScore, int rightScore)
+    {
+        if (leftScore >= rightScore) MultiMatchScore.AddPoint(PlayerScreenSide.Side.Left);
+        if (rightScore >= leftScore) MultiMatchScore.AddPoint(PlayerScreenSide.Side.Right);
+
+        bool leftReached = MultiMatchScore.GetScore(PlayerScreenSide.Side.Left) >= targetScore;
+        bool rightReached = MultiMatchScore.GetScore(PlayerScreenSide.Side.Right) >= targetScore;
+        matchOver = leftReached || rightReached;
+        matchDraw = leftReached && rightReached;
+        matchWinnerSide = leftReached ? PlayerScreenSide.Side.Left : PlayerScreenSide.Side.Right;
+
+        Debug.Log($"[MultiCoinRace] Match {MultiMatchScore.GetScore(PlayerScreenSide.Side.Left)} - {MultiMatchScore.GetScore(PlayerScreenSide.Side.Right)} (en {targetScore})"
+            + (matchDraw ? " : match nul" : matchOver ? $" : {matchWinnerSide} gagne le match" : ""));
     }
 
     // Meme principe que GoalDoorNew.ReachGoal() : figer le transform ET l'animation,
@@ -203,6 +237,7 @@ public class MultiCoinRaceManager : MonoBehaviour
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        roundCanvases.Add(canvasObj);
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -285,11 +320,32 @@ public class MultiCoinRaceManager : MonoBehaviour
         scoreRect.localScale = Vector3.one;
     }
 
-    // Repris de MultiRaceManager.RestartOnButtonCoroutine, sans la branche MultiMatchScore/MATCH WON :
-    // Coin Race reste hors du score First to Ten, une manche = un ecran, pas de notion de match.
+    // Repris de MultiRaceManager.RestartOnButtonCoroutine. Match fini : un appui de plus, l'ecran de fin de
+    // match remplace ceux de la manche (garde le pop des pieces de la derniere manche visible d'abord),
+    // puis le score repart a zero avant le rechargement (sinon le match suivant serait deja gagne).
     private IEnumerator RestartOnButtonCoroutine()
     {
         // Temps reel : le jeu est en pause (timeScale 0), un WaitForSeconds ne finirait jamais
+        yield return WaitForRestartButton();
+
+        if (matchOver)
+        {
+            foreach (GameObject c in roundCanvases)
+                if (c != null) Destroy(c);
+            roundCanvases.Clear();
+            ShowMatchEndScreen();
+
+            yield return WaitForRestartButton();
+            MultiMatchScore.ResetMatch();
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    // Delai anti-appui accidentel, appui, puis relache (A est aussi le Sprint dans la scene rechargee)
+    private IEnumerator WaitForRestartButton()
+    {
         yield return new WaitForSecondsRealtime(restartPromptDelay);
 
         while (!RestartButtonPressed())
@@ -297,9 +353,52 @@ public class MultiCoinRaceManager : MonoBehaviour
 
         while (RestartButtonHeld())
             yield return null;
+    }
 
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    // Repris de MultiRaceManager.ShowMatchWonScreen (plein ecran, ordre 200), plus le match nul.
+    private void ShowMatchEndScreen()
+    {
+        string key = matchDraw ? "multi.matchdraw"
+            : matchWinnerSide == PlayerScreenSide.Side.Left ? "multi.matchwon.left" : "multi.matchwon.right";
+
+        GameObject canvasObj = new GameObject("MatchEndCanvas");
+        Canvas canvas = canvasObj.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 200;
+        CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+
+        GameObject bgObj = new GameObject("Background");
+        bgObj.transform.SetParent(canvasObj.transform, false);
+        RectTransform bgRect = bgObj.AddComponent<RectTransform>();
+        bgRect.anchorMin = Vector2.zero;
+        bgRect.anchorMax = Vector2.one;
+        bgRect.offsetMin = Vector2.zero;
+        bgRect.offsetMax = Vector2.zero;
+        Image bg = bgObj.AddComponent<Image>();
+        bg.color = new Color(0f, 0f, 0f, 0.5f);
+
+        GameObject textObj = new GameObject("MatchEndText");
+        textObj.transform.SetParent(bgObj.transform, false);
+        RectTransform textRect = textObj.AddComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI text = textObj.AddComponent<TextMeshProUGUI>();
+        if (endScreenFont != null) text.font = endScreenFont;
+        // Score final du match sur la ligne du dessous (Joueur 1 - Joueur 2), plus petit
+        text.text = Loc.Get(key) + "\n<size=60%>" + MultiMatchScore.GetScore(PlayerScreenSide.Side.Left)
+            + " - " + MultiMatchScore.GetScore(PlayerScreenSide.Side.Right) + "</size>";
+        text.fontSize = 120f;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = Color.white;
+        text.raycastTarget = false;
+
+        if (matchEndSound != null)
+            audioSource.PlayOneShot(matchEndSound);
     }
 
     private bool RestartButtonPressed()

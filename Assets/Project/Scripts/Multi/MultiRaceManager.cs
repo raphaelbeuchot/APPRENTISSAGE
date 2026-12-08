@@ -19,6 +19,8 @@ public class MultiRaceManager : MonoBehaviour
     [SerializeField] private GoalDoorNew goalDoor;
     [SerializeField] private float loseCountdownDuration = 5f;
     [SerializeField] private AudioClip eliminationSound;
+    [Tooltip("Son joue (en 2D) quand l'ecran de fin de match apparait. Vide = pas de son.")]
+    [SerializeField] private AudioClip matchEndSound;
     [FormerlySerializedAs("loseFont")]
     [SerializeField] private TMP_FontAsset endScreenFont;
     [Tooltip("Delai avant que A (ou Entree au clavier) relance le niveau depuis l'ecran YOU LOSE.")]
@@ -373,11 +375,16 @@ public class MultiRaceManager : MonoBehaviour
 
         TextMeshProUGUI text = textObj.AddComponent<TextMeshProUGUI>();
         if (endScreenFont != null) text.font = endScreenFont;
-        text.text = Loc.Get(matchWonKey);
+        // Score final du match sur la ligne du dessous (Joueur 1 - Joueur 2), plus petit
+        text.text = Loc.Get(matchWonKey) + "\n<size=60%>" + MultiMatchScore.GetScore(PlayerScreenSide.Side.Left)
+            + " - " + MultiMatchScore.GetScore(PlayerScreenSide.Side.Right) + "</size>";
         text.fontSize = 120f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = Color.white;
         text.raycastTarget = false;
+
+        if (matchEndSound != null)
+            audioSource.PlayOneShot(matchEndSound);
     }
 
     private bool RestartButtonPressed()
