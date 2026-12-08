@@ -638,6 +638,40 @@ public class SentinelCycleManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Interrupteur de LD (InteractSwitch.onPressed) : relance un Release, quel que soit l'etat
+    /// (vert, alerte, rouge, Release en cours : le Release repart du debut, non cumulatif), puis vert neuf.
+    /// Coupe d'abord ce que l'etat interrompu laisse tourner (alerte qui lancerait le rouge, vinyle, musique).
+    /// Chaque appui compte un cycle (le Release incremente CycleCount).
+    /// </summary>
+    public void RefillCycle()
+    {
+        if (!gameStarted) return;
+
+        if (alertCoroutine != null)
+        {
+            StopCoroutine(alertCoroutine);
+            alertCoroutine = null;
+        }
+        if (vinylCoroutine != null)
+        {
+            StopCoroutine(vinylCoroutine);
+            vinylCoroutine = null;
+        }
+        if (tempAlertAudioGO != null)
+        {
+            Destroy(tempAlertAudioGO);
+            tempAlertAudioGO = null;
+        }
+        if (musicAudioSource != null)
+            musicAudioSource.Stop();
+        if (audioSource != null)
+            audioSource.loop = false;
+
+        Debug.Log("[CYCLE] Interrupteur : Release relance (etat precedent : " + currentState + ")");
+        StartNewCycle(GameState.Release);
+    }
+
+    /// <summary>
     /// Arrete le cycle ET remet tous les CycleReactiveRenderer en etat GreenLight (neutre/victoire).
     /// Appeler depuis VictoryUI a la place de StopCycle().
     /// </summary>

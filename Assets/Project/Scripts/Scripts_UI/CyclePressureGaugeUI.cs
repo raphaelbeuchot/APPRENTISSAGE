@@ -70,6 +70,14 @@ public class CyclePressureGaugeUI : MonoBehaviour
         if (!Application.isPlaying) { QueuePreview(); return; }
 #endif
         EnemyHealth.OnAnyEnemyDeath += OnEnemyKilled;
+        SentinelCycleManager.OnCycleChanged += OnCycleChanged;
+    }
+
+    // Chaque entree en Release, y compris un Release relance pendant un Release (interrupteur) : le remplissage repart de zero
+    private void OnCycleChanged(SentinelCycleManager.GameState state)
+    {
+        if (state == SentinelCycleManager.GameState.Release)
+            releaseTimer = 0f;
     }
 
     void OnDisable()
@@ -79,6 +87,7 @@ public class CyclePressureGaugeUI : MonoBehaviour
         if (!Application.isPlaying) { QueuePreview(); return; }
 #endif
         EnemyHealth.OnAnyEnemyDeath -= OnEnemyKilled;
+        SentinelCycleManager.OnCycleChanged -= OnCycleChanged;
     }
 
 #if UNITY_EDITOR
