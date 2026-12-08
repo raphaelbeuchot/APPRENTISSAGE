@@ -557,6 +557,7 @@ La liste ci-dessous (état au 2026-09-20) sert toujours à décider sur quoi tra
 
 ### Pistes de modes de jeu (discussion, rien codé)
 - **Course Vs** (existant, V1) — course de vitesse, premier arrivé gagne.
+- **Course « séparée » façon jeu télé** (2026-12-08, l'utilisateur la veut « clairement ») — chaque joueur dans son couloir, il faut juste aller le plus vite possible. Rien de tranché sur la forme (couloirs côte à côte identiques ? interactions entre joueurs ?).
 - **Élimination coop** — tuer tous les ennemis pour pouvoir atteindre la porte. Hook déjà disponible : `EnemyHealth.OnAnyEnemyDeath` (event statique) pour compter les ennemis restants. Plus cher que la campagne à deux : équilibrage combat à 2 joueurs, et question ouverte sur le sens de l'échec vu que le respawn est gratuit (une course encaisse ça via la perte de temps, un mode sans chrono non).
 - **Campagne à deux** — **pas pour le moment (décision 2026-10-05 : éviter d'empiler les features)**. Reprendre un niveau solo tel quel, clé + porte, victoire = les deux joueurs arrivent vivants (règle coop décidée tout en haut de ce doc, jamais implémentée, V1 a scopé sur Versus). Le moins cher des trois à prototyper : `KeyCollectible` se déclenche déjà pour n'importe quel joueur et ouvre une porte partagée — gênant en Versus (déjà noté plus haut) mais **exactement ce qu'il faut en coop**, aucun fix nécessaire. Réutilise tout le socle déjà validé (sentinelle/sweep/respawn/caméras par joueur).
 - **Prérequis commun aux deux modes coop** : condition de victoire "les deux vivants au but" sur `LevelManager` (jamais codée) et ennemis multi-aware (déjà en grande partie acquis, voir ci-dessus).
@@ -612,6 +613,7 @@ La liste ci-dessous (état au 2026-09-20) sert toujours à décider sur quoi tra
   - Autoriser le même personnage deux fois (teinte différente au minimum) ?
   - Fusionner avec l'écran d'assignation manette → joueur en un seul lobby (rejoindre, choisir, valider) ?
   - Solo inchangé, comme décidé pour le multi.
+- **Idée de personnage (2026-12-08)** : perso féminin, coupe afro, hanches larges ; tenue à réfléchir (femme de ménage ? autre chose ?) ; elle a un spray ? Modèle et animations via Mixamo, facile. C'est le « autre modèle = le vrai coût » ci-dessus (ragdoll à refaire). Lien lore : « on change d'apparence physique ? » dans `LORE_ET_DESIGN.md`.
 - **Premier pas peu coûteux** : deux `PlayerStats` différents + un changement de matériau sur le modèle actuel, instanciés par le spawner, pour valider le pipeline avant tout contenu. Un vrai second modèle avec son ragdoll ensuite.
 
 ### D. Multi en ligne (loin, seulement si la démo publique donne envie)

@@ -120,6 +120,17 @@ Deux familles :
 
 Idée de l'utilisateur : le joueur se transforme peu à peu en véritable esclave de la machine, jusqu'à devenir (après un passage par le labo) un **ennemi**, chargé de faire bouger les futurs joueurs. Ensuite, un arc de rédemption… ou pas, si on veut rester plutôt sombre.
 
+### Prise de note du 2026-12-08 (en vrac, rien de tranché)
+
+Résumé des idées de l'utilisateur :
+- **La machine nous teste et veut nous embaucher.** (Prolonge « la promotion » plus haut.)
+- **Le balai d'abord comme arme**, puis comme **outil de nettoyage** : avantage, on peut se stabiliser avec ; inconvénient, il y a du ménage à faire. *À noter : aujourd'hui le balai est un outil défensif, dégâts à 0 (voir « Progression : la promotion ») ; « comme arme » rouvre ce point.*
+- **Décors cassés, en bordel, avec des cadavres d'ennemis coincés** à nettoyer. Difficulté : rendre le nettoyage aussi fun, immédiat et arcade que le reste, **éliminer toute friction**.
+- **Combat contre notre double ?** Gros morceau : coder l'IA d'un participant humain.
+- Suite possible : **on a tué notre double, la machine nous félicite**. On a le droit de devenir un agent de la machine et de se balader dans les **coulisses** (labo, station spatiale, ou ce qu'est le lieu en réalité). On change d'apparence physique ?
+- **Le gameplay s'inverse ?** On devient ennemi et on doit faire bouger les participants humains, une sorte de boss. (Même direction que l'idée du 2026-11-29 juste au-dessus.)
+- **Comment sortir de cette boucle ?**
+
 ## Piste de fin (non tranchée)
 
 Dans le panoptique, la tour n'a pas besoin d'être occupée : la possibilité d'être vu suffit. Le joueur atteint la tour et la trouve **vide** : le show tourne en automatique, la foule est enregistrée, les gardiens sont partis depuis longtemps. On s'est plié aux règles pour un regard qui n'existait plus.

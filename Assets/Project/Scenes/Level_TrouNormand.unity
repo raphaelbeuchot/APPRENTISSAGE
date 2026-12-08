@@ -14341,7 +14341,7 @@ GameObject:
   - component: {fileID: 195718707}
   - component: {fileID: 195718706}
   m_Layer: 0
-  m_Name: Cube (25)
+  m_Name: Colliders
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14433,7 +14433,7 @@ Transform:
   m_GameObject: {fileID: 195718705}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.410003, y: 10.607939, z: 23.08435}
+  m_LocalPosition: {x: 14.640002, y: 10.607939, z: 23.08435}
   m_LocalScale: {x: 14, y: 1, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -33741,6 +33741,7 @@ GameObject:
   - component: {fileID: 459599303}
   - component: {fileID: 459599306}
   - component: {fileID: 459599305}
+  - component: {fileID: 459599307}
   m_Layer: 8
   m_Name: Cube (10)
   m_TagString: Untagged
@@ -33890,6 +33891,27 @@ MonoBehaviour:
   epaisseurCollision: 0
   builtSignature: 251221865
   colliderGere: 0
+--- !u!65 &459599307
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459599300}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: -0.00000047683716}
 --- !u!1001 &459701173
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42008,7 +42030,7 @@ PrefabInstance:
     - target: {fileID: 7597490398419032954, guid: aece61df1cf023241aaeb60c3da7fd5f, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 96b34f8b1b473314c86a978b0e82dd15, type: 2}
+      objectReference: {fileID: 2100000, guid: af1b543c1a17c6d498902f29742baca4, type: 2}
     - target: {fileID: 8270284268250373941, guid: aece61df1cf023241aaeb60c3da7fd5f, type: 3}
       propertyPath: 'targets.Array.data[0]'
       value: 
@@ -73157,7 +73179,7 @@ Transform:
   m_GameObject: {fileID: 937717942}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0000019073486, y: -0.25000095, z: 0.22500038}
+  m_LocalPosition: {x: 0.3199997, y: -0.3000021, z: 0.2500019}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -78045,7 +78067,7 @@ Transform:
   m_GameObject: {fileID: 993571813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 9.313226e-10, y: -0.5000019, z: 0.008333842}
   m_LocalScale: {x: 0.06666667, y: 5, z: 0.33333334}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -119901,7 +119923,7 @@ Transform:
   m_GameObject: {fileID: 1581056026}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0.0000019073486, y: -0.22500134, z: 0.20000076}
+  m_LocalPosition: {x: 0.3199997, y: -0.27500248, z: 0.22500229}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -163230,7 +163252,7 @@ Transform:
   m_GameObject: {fileID: 2147095546}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 29.94, y: 11.56, z: 26.31}
+  m_LocalPosition: {x: 29.94, y: 11.8, z: 26.31}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
