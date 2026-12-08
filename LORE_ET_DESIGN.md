@@ -124,7 +124,7 @@ Idée de l'utilisateur : le joueur se transforme peu à peu en véritable esclav
 
 Résumé des idées de l'utilisateur :
 - **La machine nous teste et veut nous embaucher.** (Prolonge « la promotion » plus haut.)
-- **Le balai d'abord comme arme**, puis comme **outil de nettoyage** : avantage, on peut se stabiliser avec ; inconvénient, il y a du ménage à faire. *À noter : aujourd'hui le balai est un outil défensif, dégâts à 0 (voir « Progression : la promotion ») ; « comme arme » rouvre ce point.*
+- **Le balai d'abord comme arme**, puis comme **outil de nettoyage** : avantage, on peut se stabiliser avec ; inconvénient, il y a du ménage à faire. *Précisé par l'utilisateur : « arme » ne change rien à la décision de départ. Pas de dégâts, mais on se défend avec et on s'en sert de façon agressive si besoin, pour pousser les ennemis dans les pièges.*
 - **Décors cassés, en bordel, avec des cadavres d'ennemis coincés** à nettoyer. Difficulté : rendre le nettoyage aussi fun, immédiat et arcade que le reste, **éliminer toute friction**.
 - **Combat contre notre double ?** Gros morceau : coder l'IA d'un participant humain.
 - Suite possible : **on a tué notre double, la machine nous félicite**. On a le droit de devenir un agent de la machine et de se balader dans les **coulisses** (labo, station spatiale, ou ce qu'est le lieu en réalité). On change d'apparence physique ?
