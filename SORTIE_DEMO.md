@@ -59,7 +59,7 @@ Rappels :
 
 | Version | Date | Commit | Envoyé à | Remarques |
 |---|---|---|---|---|
-| 0.1.0 | 2026-12-06 | 3f28b444 (tag v0.1.0) | *a remplir* | Premier build testeurs : Development Build decoche, profil Demo Playtest |
+| 0.1.0 | 2026-12-08 | b526417f (tag v0.1.0) | *a remplir* | Premier build testeurs : Development Build decoche, profil Demo Playtest. Refait le 2026-12-08 par-dessus celui du 2026-12-06 (3f28b444, jamais envoye) pour y mettre le multi (match Coin Race en manches, HUD qui bave, StartZone_Multi), meme numero de version |
 
 ## 4. Envoi
 
