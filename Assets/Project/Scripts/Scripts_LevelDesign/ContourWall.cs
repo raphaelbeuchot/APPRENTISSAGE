@@ -8,6 +8,8 @@ using UnityEngine;
 // Le mur suit le bloc en direct dans l'editeur (taille, rayons, trou...). Le BoxCollider du cube est remplace par
 // un MeshCollider ; le layer reste celui du GO.
 // Ecartement / Decalage vertical : memes reperes qu'EdgeLights (exterieur = loin du centre ; trou : vers le vide).
+// Portes : rectangles au pied du mur, places en metres le long du tour depuis le Depart (sphere jaune + fleche
+// dans la scene quand l'objet est selectionne) ; linteau au-dessus si la porte est plus basse que le mur.
 // Comme les autres outils de formes, le mesh n'est pas sauvegarde : il est reconstruit au chargement.
 //
 // UV0 : en metres. Faces interieure / exterieure : u = longueur le long du tour (milieu du mur), v = hauteur.
@@ -41,7 +43,25 @@ public class ContourWall : MonoBehaviour
     [Tooltip("Pied du mur depuis la face haute du bloc : 0 = pose dessus, negatif = descend sur la tranche.")]
     public float heightOffset = 0f;
 
+    [System.Serializable]
+    public class Door
+    {
+        [Tooltip("Milieu de la porte : distance le long du tour depuis le Depart (affiche dans la scene), en metres, " +
+                 "au milieu du mur, dans le sens de la fleche.")]
+        public float position = 1f;
+        [Min(0.01f)] public float width = 1.2f;
+        [Tooltip("Hauteur depuis le pied du mur. Egale ou superieure au mur : ouverture sur toute la hauteur.")]
+        [Min(0.01f)] public float height = 2.2f;
+    }
+
+    [Header("Portes")]
+    [Tooltip("Ouvertures rectangulaires au pied du mur. Deux portes qui se chevauchent n'en font qu'une.")]
+    public List<Door> doors = new List<Door>();
+
     [System.NonSerialized] Mesh generatedMesh;
+    // Coupes du dernier mur construit (repere du mur), pour les reperes dans la scene.
+    [System.NonSerialized] readonly List<Station> lastStations = new List<Station>();
+    [System.NonSerialized] Vector3 lastAxis = Vector3.up;
     // Derniere forme construite (repere relatif bloc -> mur + points du contour) : on ne reconstruit que si elle change.
     [System.NonSerialized] readonly List<float> lastSignature = new List<float>();
     readonly List<Vector3> contourPoints = new List<Vector3>();
@@ -174,6 +194,7 @@ public class ContourWall : MonoBehaviour
     void BuildMesh(Mesh mesh)
     {
         mesh.Clear();
+        lastStations.Clear();
         if (source == null)
         {
             lastSignature.Clear();
@@ -241,38 +262,80 @@ public class ContourWall : MonoBehaviour
             if (k < count) { st.normal = n1; stations.Add(st); }
         }
 
+        lastStations.Clear();
+        lastStations.AddRange(stations);
+        lastAxis = axis;
+
         float ht = Mathf.Max(0.01f, thickness) * 0.5f;
         float h = Mathf.Max(0.01f, height);
-        float dIn = outward - ht, dOut = outward + ht;
-        Vector3 up0 = axis * heightOffset, up1 = axis * (heightOffset + h);
+        float total = stations[stations.Count - 1].u;
+        if (total < 1e-4f) return;
 
         List<Vector3> verts = new List<Vector3>();
         List<Vector3> normals = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
         List<int> tris = new List<int>();
+        WallBuilder wb = new WallBuilder
+        {
+            verts = verts, normals = normals, uvs = uvs, tris = tris, axis = axis,
+            dIn = outward - ht, dOut = outward + ht, thick = ht * 2f,
+            foot = heightOffset, top = heightOffset + h
+        };
 
-        // 8 sommets par station : exterieur bas/haut, interieur bas/haut, dessus int/ext, dessous int/ext.
-        foreach (Station st in stations)
+        // Bornes des portes le long du tour, ramenees dans [0, total] (une porte a cheval sur le Depart est coupee
+        // en deux morceaux). Entre deux bornes, le pied du mur est a hauteur constante.
+        List<Vector3> spans = new List<Vector3>(); // x = debut, y = fin, z = hauteur de porte
+        List<float> cuts = new List<float> { 0f, total };
+        foreach (Door d in doors)
         {
-            Vector3 pIn = st.basePoint + st.miter * dIn, pOut = st.basePoint + st.miter * dOut;
-            AddVertex(verts, normals, uvs, pOut + up0, st.normal, new Vector2(st.u, 0f));
-            AddVertex(verts, normals, uvs, pOut + up1, st.normal, new Vector2(st.u, h));
-            AddVertex(verts, normals, uvs, pIn + up0, -st.normal, new Vector2(st.u, 0f));
-            AddVertex(verts, normals, uvs, pIn + up1, -st.normal, new Vector2(st.u, h));
-            AddVertex(verts, normals, uvs, pIn + up1, axis, new Vector2(st.u, 0f));
-            AddVertex(verts, normals, uvs, pOut + up1, axis, new Vector2(st.u, ht * 2f));
-            AddVertex(verts, normals, uvs, pIn + up0, -axis, new Vector2(st.u, 0f));
-            AddVertex(verts, normals, uvs, pOut + up0, -axis, new Vector2(st.u, ht * 2f));
-        }
-        for (int j = 0; j < stations.Count - 1; j++)
-        {
-            int a = j * 8, b = a + 8;
-            for (int f = 0; f < 4; f++)
+            if (d == null) continue;
+            float w = Mathf.Min(Mathf.Max(0.01f, d.width), total);
+            float a = Mathf.Repeat(d.position - w * 0.5f, total);
+            float b = a + w;
+            float dh = Mathf.Max(0.01f, d.height);
+            if (b <= total) AddSpan(spans, cuts, a, b, dh);
+            else
             {
-                int p0 = a + f * 2, p1 = p0 + 1, q0 = b + f * 2, q1 = q0 + 1;
-                Vector3 outN = (normals[p0] + normals[q0]).normalized;
-                AddQuad(verts, tris, p0, q0, q1, p1, outN);
+                AddSpan(spans, cuts, a, total, dh);
+                AddSpan(spans, cuts, 0f, b - total, dh);
             }
+        }
+        cuts.Sort();
+        for (int i = cuts.Count - 1; i > 0; i--)
+            if (cuts[i] - cuts[i - 1] < 1e-4f) cuts.RemoveAt(i);
+
+        // Pied de chaque intervalle : 0 hors porte, hauteur de la plus haute porte qui le couvre ; >= h : vide.
+        int intervals = cuts.Count - 1;
+        float[] feet = new float[intervals];
+        for (int i = 0; i < intervals; i++)
+        {
+            float mid = (cuts[i] + cuts[i + 1]) * 0.5f;
+            foreach (Vector3 s in spans)
+                if (mid > s.x && mid < s.y) feet[i] = Mathf.Max(feet[i], s.z);
+            feet[i] = Mathf.Min(feet[i], h);
+        }
+
+        for (int i = 0; i < intervals; i++)
+        {
+            if (feet[i] >= h) continue;
+            List<Station> run = new List<Station> { Interpolate(stations, cuts[i]) };
+            foreach (Station st in stations)
+                if (st.u > cuts[i] + 1e-5f && st.u < cuts[i + 1] - 1e-5f) run.Add(st);
+            run.Add(Interpolate(stations, cuts[i + 1]));
+            wb.Strip(run, feet[i]);
+        }
+
+        // Montants : a chaque borne ou le pied change, la tranche entre les deux pieds, tournee vers le plus haut
+        // (vers l'ouverture). Le Depart et l'arrivee sont la meme borne (tour ferme).
+        for (int i = 0; i < intervals; i++)
+        {
+            float before = feet[i];
+            float after = feet[(i + 1) % intervals];
+            if (Mathf.Abs(before - after) < 1e-4f) continue;
+            float cutU = i + 1 < intervals ? cuts[i + 1] : 0f;
+            Station st = Interpolate(stations, cutU);
+            Vector3 tangent = Tangent(stations, cutU, total);
+            wb.Jamb(st, Mathf.Min(before, after), Mathf.Max(before, after), after > before ? tangent : -tangent);
         }
 
         mesh.SetVertices(verts);
@@ -283,12 +346,132 @@ public class ContourWall : MonoBehaviour
         mesh.RecalculateBounds();
     }
 
-    static void AddVertex(List<Vector3> verts, List<Vector3> normals, List<Vector2> uvs, Vector3 p, Vector3 n, Vector2 uv)
+    static void AddSpan(List<Vector3> spans, List<float> cuts, float a, float b, float h)
     {
-        verts.Add(p);
-        normals.Add(n);
-        uvs.Add(uv);
+        spans.Add(new Vector3(a, b, h));
+        cuts.Add(a);
+        cuts.Add(b);
     }
+
+    // Coupe a la distance u du Depart, interpolee entre les deux coupes qui l'encadrent.
+    static Station Interpolate(List<Station> stations, float u)
+    {
+        if (u <= stations[0].u) return stations[0];
+        for (int j = 0; j < stations.Count - 1; j++)
+        {
+            Station a = stations[j], b = stations[j + 1];
+            if (u > b.u || b.u - a.u < 1e-6f) continue;
+            float t = (u - a.u) / (b.u - a.u);
+            Vector3 n = Vector3.Lerp(a.normal, b.normal, t);
+            return new Station
+            {
+                basePoint = Vector3.Lerp(a.basePoint, b.basePoint, t),
+                miter = Vector3.Lerp(a.miter, b.miter, t),
+                normal = n.sqrMagnitude > 1e-8f ? n.normalized : a.normal,
+                u = u
+            };
+        }
+        return stations[stations.Count - 1];
+    }
+
+    // Sens du tour a la distance u (tour ferme : on enjambe le Depart).
+    Vector3 Tangent(List<Station> stations, float u, float total)
+    {
+        const float e = 0.01f;
+        Vector3 a = MidPoint(Interpolate(stations, Mathf.Repeat(u - e, total)));
+        Vector3 b = MidPoint(Interpolate(stations, Mathf.Repeat(u + e, total)));
+        Vector3 t = b - a;
+        return t.sqrMagnitude > 1e-10f ? t.normalized : Vector3.Cross(stations[0].normal, lastAxis).normalized;
+    }
+
+    Vector3 MidPoint(Station st) => st.basePoint + st.miter * outward;
+
+    // Assemble les morceaux du mur dans les listes du mesh.
+    class WallBuilder
+    {
+        public List<Vector3> verts, normals;
+        public List<Vector2> uvs;
+        public List<int> tris;
+        public Vector3 axis;
+        public float dIn, dOut, thick, foot, top;
+
+        void Add(Vector3 p, Vector3 n, Vector2 uv)
+        {
+            verts.Add(p);
+            normals.Add(n);
+            uvs.Add(uv);
+        }
+
+        // Pan de mur le long de coupes successives, du pied (foot + bottom) au haut. 8 sommets par coupe :
+        // exterieur bas/haut, interieur bas/haut, dessus int/ext, dessous int/ext.
+        public void Strip(List<Station> run, float bottom)
+        {
+            int start = verts.Count;
+            Vector3 up0 = axis * (foot + bottom), up1 = axis * top;
+            float h = top - foot;
+            foreach (Station st in run)
+            {
+                Vector3 pIn = st.basePoint + st.miter * dIn, pOut = st.basePoint + st.miter * dOut;
+                Add(pOut + up0, st.normal, new Vector2(st.u, bottom));
+                Add(pOut + up1, st.normal, new Vector2(st.u, h));
+                Add(pIn + up0, -st.normal, new Vector2(st.u, bottom));
+                Add(pIn + up1, -st.normal, new Vector2(st.u, h));
+                Add(pIn + up1, axis, new Vector2(st.u, 0f));
+                Add(pOut + up1, axis, new Vector2(st.u, thick));
+                Add(pIn + up0, -axis, new Vector2(st.u, 0f));
+                Add(pOut + up0, -axis, new Vector2(st.u, thick));
+            }
+            for (int j = 0; j < run.Count - 1; j++)
+            {
+                int a = start + j * 8, b = a + 8;
+                for (int f = 0; f < 4; f++)
+                {
+                    int p0 = a + f * 2, p1 = p0 + 1, q0 = b + f * 2, q1 = q0 + 1;
+                    AddQuad(verts, tris, p0, q0, q1, p1, (normals[p0] + normals[q0]).normalized);
+                }
+            }
+        }
+
+        // Montant d'une porte : tranche du mur entre deux hauteurs (depuis le pied), normale n.
+        public void Jamb(Station st, float low, float high, Vector3 n)
+        {
+            int s = verts.Count;
+            Vector3 pIn = st.basePoint + st.miter * dIn, pOut = st.basePoint + st.miter * dOut;
+            Vector3 lo = axis * (foot + low), hi = axis * (foot + high);
+            Add(pIn + lo, n, new Vector2(0f, low));
+            Add(pOut + lo, n, new Vector2(thick, low));
+            Add(pOut + hi, n, new Vector2(thick, high));
+            Add(pIn + hi, n, new Vector2(0f, high));
+            AddQuad(verts, tris, s, s + 1, s + 2, s + 3, n);
+        }
+    }
+
+#if UNITY_EDITOR
+    // Depart du tour (fleche = sens de mesure des portes) et numero de chaque porte, en haut du mur.
+    void OnDrawGizmosSelected()
+    {
+        if (lastStations.Count < 2) return;
+        float total = lastStations[lastStations.Count - 1].u;
+        if (total < 1e-4f) return;
+        float h = Mathf.Max(0.01f, height);
+        Vector3 lift = lastAxis * (heightOffset + h + 0.15f);
+
+        Vector3 p0 = transform.TransformPoint(MidPoint(lastStations[0]) + lift);
+        Vector3 p1 = transform.TransformPoint(MidPoint(Interpolate(lastStations, Mathf.Min(0.6f, total))) + lift);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawSphere(p0, 0.08f);
+        Gizmos.DrawLine(p0, p1);
+        UnityEditor.Handles.Label(p0, "Depart", UnityEditor.EditorStyles.boldLabel);
+
+        for (int i = 0; i < doors.Count; i++)
+        {
+            if (doors[i] == null) continue;
+            float u = Mathf.Repeat(doors[i].position, total);
+            Vector3 p = transform.TransformPoint(MidPoint(Interpolate(lastStations, u)) + lift);
+            UnityEditor.Handles.Label(p, "Porte " + (i + 1), UnityEditor.EditorStyles.boldLabel);
+        }
+    }
+#endif
 
     // Orientation decidee d'apres la normale voulue ; quad entre deux stations superposees (coin vif) : aire nulle.
     static void AddQuad(List<Vector3> verts, List<int> tris, int a, int b, int c, int d, Vector3 outward)
