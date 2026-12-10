@@ -1,0 +1,172 @@
+using UnityEngine;
+using UnityEngine.Splines;
+
+// Plateforme qui se balade le long d'une spline (aller-retour ou boucle), et qui porte le joueur.
+// Meme mouvement que RoamingObstacle, sans balayage ni sons : le joueur peut monter dessus.
+// Transport : AnimatedPlatform (ajoute automatiquement) ; colliders du plateau sur le layer Ground.
+// Fluidite : deplacement au pas de la physique (FixedUpdate), Rigidbody kinematic en Interpolate.
+// En edition : posee en direct sur la spline au Starting Progress.
+[ExecuteAlways]
+[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(AnimatedPlatform))]
+public class RoamingPlatform : MonoBehaviour
+{
+    [Header("Spline")]
+    [SerializeField] private SplineContainer splineContainer;
+
+    [Header("Mouvement")]
+    [SerializeField] private float moveSpeed = 2f;
+    [Tooltip("Coche : aller-retour entre les deux bouts. Decoche : boucle (spline fermee conseillee, sinon saut du bout au debut).")]
+    [SerializeField] private bool usePingPong = true;
+    [SerializeField] private bool reverseDirection = false;
+
+    [Header("Placement")]
+    [Tooltip("Point de depart sur la spline (0 = debut, 1 = fin). La plateforme s'y place en direct en edition.")]
+    [SerializeField, Range(0f, 1f)] private float startingProgress = 0f;
+    [Tooltip("Decalage par rapport a la spline, dans le sens de la marche : X = sur le cote, Y = en hauteur, Z = en avant / en arriere.")]
+    [SerializeField] private Vector3 positionOffset = Vector3.zero;
+    [Tooltip("Rotation ajoutee apres l'orientation dans le sens de la marche (degres).")]
+    [SerializeField] private Vector3 rotationOffset = Vector3.zero;
+
+    private Rigidbody rb;
+    private float currentProgress;
+    private float currentDirection = 1f;
+    private float splineLength;
+
+    private void Reset()
+    {
+        SetupRigidbody();
+    }
+
+    private void Awake()
+    {
+        SetupRigidbody();
+    }
+
+    private void SetupRigidbody()
+    {
+        rb = GetComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+    }
+
+    private void Start()
+    {
+        if (!Application.isPlaying) return;
+
+        if (splineContainer == null)
+        {
+            Debug.LogError("[RoamingPlatform] SplineContainer non assigne : " + name);
+            enabled = false;
+            return;
+        }
+
+        splineLength = splineContainer.CalculateLength();
+        currentProgress = startingProgress;
+
+        GetPose(currentProgress, out Vector3 position, out Quaternion rotation);
+        transform.SetPositionAndRotation(position, rotation);
+        rb.position = position;
+        rb.rotation = rotation;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!Application.isPlaying || splineContainer == null || splineLength <= 0.001f) return;
+
+        float increment = moveSpeed * Time.fixedDeltaTime / splineLength;
+        if (reverseDirection) increment = -increment;
+        currentProgress += increment * currentDirection;
+
+        if (usePingPong)
+        {
+            if (currentProgress >= 1f) { currentProgress = 1f; currentDirection = -1f; }
+            else if (currentProgress <= 0f) { currentProgress = 0f; currentDirection = 1f; }
+        }
+        else
+        {
+            if (currentProgress > 1f) currentProgress -= 1f;
+            else if (currentProgress < 0f) currentProgress += 1f;
+        }
+
+        GetPose(currentProgress, out Vector3 position, out Quaternion rotation);
+        rb.MovePosition(position);
+        rb.MoveRotation(rotation);
+    }
+
+    // Pose sur la spline : point, cap de la marche (tangente a plat), puis offsets
+    private void GetPose(float progress, out Vector3 position, out Quaternion rotation)
+    {
+        position = splineContainer.EvaluatePosition(progress);
+        Vector3 tangent = (Vector3)splineContainer.EvaluateTangent(progress);
+        tangent.y = 0f;
+        Quaternion heading = tangent.sqrMagnitude > 0.000001f
+            ? Quaternion.LookRotation(tangent.normalized)
+            : transform.rotation * Quaternion.Inverse(Quaternion.Euler(rotationOffset));
+
+        rotation = heading * Quaternion.Euler(rotationOffset);
+        position += heading * positionOffset;
+    }
+
+    // ============================================
+    // EDITION : plateforme tenue par sa spline
+    // ============================================
+
+#if UNITY_EDITOR
+    private Vector3 lastSnapPosition;
+    private Quaternion lastSnapRotation;
+    private Matrix4x4 lastSplineMatrix;
+
+    private void OnEnable()
+    {
+        if (Application.isPlaying) return;
+        Spline.Changed += OnSplineChanged;
+        UnityEditor.EditorApplication.update += EditorWatch;
+        SnapInEditor();
+    }
+
+    private void OnDisable()
+    {
+        Spline.Changed -= OnSplineChanged;
+        UnityEditor.EditorApplication.update -= EditorWatch;
+    }
+
+    // Deplacer un transform pendant OnValidate provoque des avertissements : on decale d'une frame d'editeur
+    private void OnValidate()
+    {
+        if (Application.isPlaying) return;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this != null) SnapInEditor();
+        };
+    }
+
+    private void OnSplineChanged(Spline spline, int knotIndex, SplineModification modification)
+    {
+        if (splineContainer != null && splineContainer.Spline == spline) SnapInEditor();
+    }
+
+    // Spline deplacee en bloc, ou plateforme deplacee a la main : on la remet sur la spline
+    private void EditorWatch()
+    {
+        if (this == null || Application.isPlaying || splineContainer == null) return;
+        if (transform.position != lastSnapPosition || transform.rotation != lastSnapRotation ||
+            splineContainer.transform.localToWorldMatrix != lastSplineMatrix)
+            SnapInEditor();
+    }
+
+    private void SnapInEditor()
+    {
+        if (Application.isPlaying || splineContainer == null || splineContainer.Spline == null) return;
+        // Prefab ouvert en mode Prefab sans sa spline : rien a faire
+        if (splineContainer.Spline.Count < 2) return;
+
+        GetPose(startingProgress, out Vector3 position, out Quaternion rotation);
+        transform.SetPositionAndRotation(position, rotation);
+        lastSnapPosition = transform.position;
+        lastSnapRotation = transform.rotation;
+        lastSplineMatrix = splineContainer.transform.localToWorldMatrix;
+    }
+#endif
+}
