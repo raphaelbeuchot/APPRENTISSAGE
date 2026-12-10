@@ -15,6 +15,8 @@ public class SentinelCycleManager : MonoBehaviour
     [SerializeField, Range(0.1f, 1f)] private float minCycleDurationMultiplier = 0.3f;
     [Tooltip("Coin Race : neutralise la pression basee sur la distance (sans porte, le calcul se replierait sur la distance a la sentinelle elle-meme, non voulu). Pression plate, duree de base constante. Faux = comportement inchange (solo et course).")]
     [SerializeField] private bool disableDistancePressure = false;
+    [Tooltip("Distance etalon de la pression (m, en Z) : pression 0 a cette distance + 3 m de la porte, max a 3 m de la porte. 0 = automatique (distance du joueur a la porte au demarrage du cycle). A remplir pour un niveau qui ne part pas loin de la porte (niveau a l'envers).")]
+    [SerializeField, Min(0f)] private float referenceDistance = 0f;
 
     private float initialPlayerSentinelDistance;
 
@@ -236,7 +238,8 @@ public class SentinelCycleManager : MonoBehaviour
         if (disableDistancePressure) return 0f;
 
         float distance = GetAverageDistanceToTarget();
-        return Mathf.Clamp01(1f - ((distance - 3f) / initialPlayerSentinelDistance));
+        float reference = referenceDistance > 0f ? referenceDistance : initialPlayerSentinelDistance;
+        return Mathf.Clamp01(1f - ((distance - 3f) / reference));
     }
 
     /// <summary>
