@@ -42,5 +42,6 @@ La question de fond pour un dev solo débutant : **« est-ce qu'il va finir ? »
 - **Ton** : un trailer de gameplay, pas une cinématique. Que du vrai jeu, monté serré sur la musique, 60-90 s. Brut dans les images, soigné dans le montage.
 - **Capture** (*suggestion*) : Unity Recorder (package officiel) pour des rushs propres à framerate fixe, même si la machine rame ; OBS pour les parties jouées en direct. Outils utiles : caméra libre, ralenti, invincibilité, UI masquable. Cinemachine est déjà dans le projet pour les mouvements de caméra.
 - **Montage** : DaVinci Resolve (gratuit).
+- **Fin du trailer** : version éditeur = titre, plateformes visées, contact (pas de « Wishlist on Steam » sans page Steam). Le « Wishlist » ne vient qu'avec le trailer public, une fois la page en ligne.
 - **Idée de l'utilisateur** : le perso marche, le décor change autour de lui (plusieurs niveaux). Faisable en montage (même cadrage dans chaque niveau, coupe sur le même pas) ou dans le moteur. Colle au thème : des changements de décor sur un plateau télé.
 - **Quand** : le trailer final vient tard (visuels figés), mais commencer à capturer des rushs dès maintenant.
