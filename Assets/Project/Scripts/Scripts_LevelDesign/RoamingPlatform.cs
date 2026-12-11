@@ -1,10 +1,13 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Splines;
 
 // Plateforme qui se balade le long d'une spline (aller-retour ou boucle), et qui porte le joueur.
 // Meme mouvement que RoamingObstacle, sans balayage ni sons : le joueur peut monter dessus.
 // Transport : AnimatedPlatform (ajoute automatiquement) ; colliders du plateau sur le layer Ground.
 // Fluidite : deplacement au pas de la physique (FixedUpdate), Rigidbody kinematic en Interpolate.
+// Mode "Attend un lancement" : immobile jusqu a Launch() (ex. InteractSwitch dans le chariot),
+// puis aller simple jusqu au bout de la spline, avec acceleration et freinage, et On Arrived.
 // En edition : posee en direct sur la spline au Starting Progress.
 [ExecuteAlways]
 [RequireComponent(typeof(Rigidbody))]
@@ -20,6 +23,16 @@ public class RoamingPlatform : MonoBehaviour
     [SerializeField] private bool usePingPong = true;
     [SerializeField] private bool reverseDirection = false;
 
+    [Header("Lancement")]
+    [Tooltip("Coche : immobile au Starting Progress jusqu a Launch(), puis aller simple jusqu au bout (debut si Reverse Direction). Use Ping Pong est alors ignore.")]
+    [SerializeField] private bool waitForLaunch = false;
+    [Tooltip("Temps pour atteindre Move Speed apres le lancement (secondes). 0 = depart sec.")]
+    [SerializeField, Min(0f)] private float accelerationTime = 1f;
+    [Tooltip("Temps de freinage avant l arrivee (secondes). 0 = arret sec.")]
+    [SerializeField, Min(0f)] private float decelerationTime = 1f;
+    [Tooltip("Appele une fois au bout du trajet.")]
+    [SerializeField] private UnityEvent onArrived;
+
     [Header("Placement")]
     [Tooltip("Point de depart sur la spline (0 = debut, 1 = fin). La plateforme s'y place en direct en edition.")]
     [SerializeField, Range(0f, 1f)] private float startingProgress = 0f;
@@ -32,6 +45,9 @@ public class RoamingPlatform : MonoBehaviour
     private float currentProgress;
     private float currentDirection = 1f;
     private float splineLength;
+    private bool launched;
+    private bool arrived;
+    private float currentSpeed;
 
     private void Reset()
     {
@@ -75,6 +91,12 @@ public class RoamingPlatform : MonoBehaviour
     {
         if (!Application.isPlaying || splineContainer == null || splineLength <= 0.001f) return;
 
+        if (waitForLaunch)
+        {
+            MoveLaunched();
+            return;
+        }
+
         float increment = moveSpeed * Time.fixedDeltaTime / splineLength;
         if (reverseDirection) increment = -increment;
         currentProgress += increment * currentDirection;
@@ -93,6 +115,51 @@ public class RoamingPlatform : MonoBehaviour
         GetPose(currentProgress, out Vector3 position, out Quaternion rotation);
         rb.MovePosition(position);
         rb.MoveRotation(rotation);
+    }
+
+    // Lance l'aller simple (mode Wait For Launch). Ignore si deja parti ou arrive.
+    public void Launch()
+    {
+        if (!waitForLaunch || launched || arrived) return;
+        launched = true;
+        currentSpeed = 0f;
+    }
+
+    // Aller simple : accelere jusqu a Move Speed, freine pour s'arreter pile au bout
+    private void MoveLaunched()
+    {
+        if (!launched || arrived) return;
+
+        float dt = Time.fixedDeltaTime;
+        float target = reverseDirection ? 0f : 1f;
+        float remaining = Mathf.Abs(target - currentProgress) * splineLength;
+
+        float speed = accelerationTime > 0f
+            ? currentSpeed + moveSpeed / accelerationTime * dt
+            : moveSpeed;
+        speed = Mathf.Min(speed, moveSpeed);
+        // Vitesse max qui permet encore de freiner avant le bout
+        if (decelerationTime > 0f)
+            speed = Mathf.Min(speed, Mathf.Sqrt(2f * (moveSpeed / decelerationTime) * remaining));
+        currentSpeed = speed;
+
+        float step = speed * dt;
+        if (step >= remaining)
+        {
+            currentProgress = target;
+            arrived = true;
+            currentSpeed = 0f;
+        }
+        else
+        {
+            currentProgress += (reverseDirection ? -step : step) / splineLength;
+        }
+
+        GetPose(currentProgress, out Vector3 position, out Quaternion rotation);
+        rb.MovePosition(position);
+        rb.MoveRotation(rotation);
+
+        if (arrived) onArrived?.Invoke();
     }
 
     // Pose sur la spline : point, cap de la marche (tangente a plat), puis offsets
