@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 8268379720014363558}
   - component: {fileID: 537018765684351108}
   m_Layer: 3
-  m_Name: Cube (23) 1
+  m_Name: Panneau_Rampe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68,7 +68,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -876546973899608171, guid: c47ec0020c92d13459f2d9499386b55a, type: 3}
+  - {fileID: 2100000, guid: d01a3c4e23d34684f896ca58f528d001, type: 2}
+  - {fileID: 2100000, guid: 192262604b35a3941b9f9266ae3361f5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -103,16 +104,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eb2889815838c44a9c5f590aa82dfc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoundedBlock
-  size: {x: 0.25, y: 0.75, z: 0.5}
-  profileFace: 0
-  linkCorners: 0
-  radius: 0.5
+  size: {x: 0.2, y: 0.75, z: 0.5}
+  profileFace: 2
+  linkCorners: 1
+  radius: 0.25
   radiusA: 0.25
-  radiusB: 0
-  radiusC: 0
+  radiusB: 0.5
+  radiusC: 0.25
   radiusD: 0.25
   cornerSegments: 8
-  roundTop: 0
+  roundTop: 0.05
   roundBottom: 0
   topScale: 1
   flareBend: 0
@@ -128,7 +129,7 @@ MonoBehaviour:
   marginTop: 0.3
   customHoleCorners: 0
   holeRadius: 0.2
-  separateMaterials: 0
+  separateMaterials: 1
 --- !u!64 &537018765684351108
 MeshCollider:
   m_ObjectHideFlags: 0
