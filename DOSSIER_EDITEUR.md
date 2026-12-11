@@ -29,6 +29,7 @@ La question de fond pour un dev solo débutant : **« est-ce qu'il va finir ? »
 
 - [ ] **Retours du playtest fermé** : citations, constats. *Suggestion* : playtest d'abord, pitch ensuite.
 - [ ] **Page Steam et wishlists**, même modestes : le chiffre le plus demandé.
+- [ ] **Page itch.io** : commencée le 2026-12-11 (bannière). En mode Restreint ou Brouillon, elle peut servir à donner le build aux testeurs et aux éditeurs par lien privé.
 - [ ] **Build éditeur** distinct du build playtest : 15-20 min, les meilleurs niveaux, pas les 22.
 
 ## 4. Questions ouvertes
