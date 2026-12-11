@@ -240,6 +240,8 @@ public class SentinelDetector : MonoBehaviour
 
             if (trackData.isBeingShot && !hasLOS)
             {
+                // Joueur passe a couvert avant le tir : Sentinel Escape (bilan de partie)
+                if (humanMovement != null) RegisterEscape(col.gameObject, "couvert");
                 shooter.ResolveCoverOrRicochet(sentinelPos, trackData.lastKnownPosition, trackData.isHeadshot);
                 trackData.isBeingShot = false;
                 trackData.shootScheduledTime = -1f;
@@ -519,10 +521,22 @@ public class SentinelDetector : MonoBehaviour
         alreadyShot.Remove(target);
     }
 
+    // Sentinel Escape : tir programme sur le joueur qui ne l'a pas touche. Joueur mort : pas une esquive.
+    public static void RegisterEscape(GameObject player, string how)
+    {
+        PlayerHealth health = player != null ? player.GetComponent<PlayerHealth>() : null;
+        if (health != null && health.IsDead()) return;
+        LevelProgressionManager progression = LevelProgressionManager.Existing;
+        if (progression != null) progression.RegisterRunEscape(how);
+    }
+
     public void ResetAllTracking()
     {
         foreach (var kvp in trackedTargets)
         {
+            // Tir programme sur le joueur, annule par le changement de phase : Sentinel Escape (bilan de partie)
+            if (kvp.Value.isBeingShot && kvp.Key != null && kvp.Key.GetComponent<PlayerPhysicsMovement>() != null)
+                RegisterEscape(kvp.Key, "fin de phase");
             kvp.Value.wasInLOS = false;
             kvp.Value.wasPlayerCrouched = false;
             kvp.Value.consecutiveLOSScans = 0;

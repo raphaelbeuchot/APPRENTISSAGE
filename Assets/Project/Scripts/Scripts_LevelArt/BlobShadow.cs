@@ -51,6 +51,9 @@ public class BlobShadow : MonoBehaviour
     private const float topMargin = 0.02f;
     // Profondeur de la boite sous les pieds (m) : au moins Fade Height, sinon l'ombre est coupee en plein saut
     private const float depthBelowFeet = 3.5f;
+    // Profondeur de la boite sous la surface trouvee par le raycast (m) : l'ombre deborde encore sur une marche
+    // ou un bord d'estrade, mais n'atteint plus un etage du dessous (2026-12-03, AcidFloor I)
+    private const float depthBelowSurface = 0.6f;
     // Angles de surface (degres, 0 = sol plat) du debut et de la fin de l'effacement : murs, flancs
     private const float startAngleFade = 40f;
     private const float endAngleFade = 70f;
@@ -130,6 +133,8 @@ public class BlobShadow : MonoBehaviour
         float targetScale = minScale;
 
         bool dead = health != null && health.IsDead();
+        // Sans surface sous le perso (vide) : boite pleine profondeur, l'ombre y est de toute facon effacee
+        float boxBelowFeet = depthBelowFeet;
         RaycastHit hit;
         Vector3 origin = transform.position + Vector3.up * rayStartOffset;
         if (!dead && Physics.Raycast(origin, Vector3.down, out hit, maxDistance + rayStartOffset + pivotAboveFeet, surfaceLayers, QueryTriggerInteraction.Ignore))
@@ -138,6 +143,7 @@ public class BlobShadow : MonoBehaviour
             float t = fadeHeight > 0f ? Mathf.Clamp01(height / fadeHeight) : 0f;
             targetOpacity = maxOpacity * (1f - t);
             targetScale = Mathf.Lerp(1f, minScale, t);
+            boxBelowFeet = Mathf.Min(depthBelowFeet, height + depthBelowSurface);
         }
 
         // Marche : vitesse d'intention envoyee a l'Animator (pas la vitesse physique : tapis, plateformes)
@@ -176,7 +182,7 @@ public class BlobShadow : MonoBehaviour
         }
 
         // Boite : du haut (topMargin au-dessus des pieds) vers le bas, axe de projection = forward
-        float depth = topMargin + depthBelowFeet;
+        float depth = topMargin + boxBelowFeet;
         Transform p = projector.transform;
         p.position = new Vector3(transform.position.x + worldOffset.x, feetY + topMargin, transform.position.z + worldOffset.y);
         // Tourne avec le perso (lacet seulement) : Size X = largeur du perso, Size Z = sa longueur avant-arriere

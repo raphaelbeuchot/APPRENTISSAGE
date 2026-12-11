@@ -7,7 +7,7 @@ public class BarriereEditor : Editor
 {
     // Champs sans objet selon la source : masques.
     static readonly string[] libreSeulement = { "longueur" };
-    static readonly string[] aretesSeulement = { "angleAretes", "arc" };
+    static readonly string[] aretesSeulement = { "angleAretes", "arc", "retraitDebut", "retraitFin", "decalageVertical" };
 
     readonly EdgeChainsGUI.Cache chainCache = new EdgeChainsGUI.Cache();
 

@@ -46,6 +46,9 @@ public class LevelEntranceDoor : MonoBehaviour
         loadout = FindObjectOfType<PlayerLoadout>();
         if (loadout != null) loadout.SetBroomVisible(false);
 
+        // Deplacement bloque (pas les autres commandes) jusqu'a ce que la porte commence a se lever
+        SetPlayersMovementFrozen(true);
+
         if (SceneFader.Instance != null && SceneFader.Instance.IsFading)
             SceneFader.Instance.OnFadeOutComplete += OnSceneReady;
         else
@@ -82,6 +85,17 @@ public class LevelEntranceDoor : MonoBehaviour
     {
         yield return new WaitForSeconds(delayAfterFade);
         door?.AutoOpen();
+        SetPlayersMovementFrozen(false);
         if (loadout != null) loadout.SetBroomVisible(true);
+    }
+
+    // isFrozen coupe seulement le deplacement ; ForceStop evite la glissade et la course sur place
+    private static void SetPlayersMovementFrozen(bool frozen)
+    {
+        foreach (PlayerPhysicsMovement player in FindObjectsOfType<PlayerPhysicsMovement>())
+        {
+            if (frozen) player.ForceStop();
+            player.isFrozen = frozen;
+        }
     }
 }

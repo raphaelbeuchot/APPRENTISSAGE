@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,8 @@ public class MultiRaceManager : MonoBehaviour
     [SerializeField] private GoalDoorNew goalDoor;
     [SerializeField] private float loseCountdownDuration = 5f;
     [SerializeField] private AudioClip eliminationSound;
+    [Tooltip("Son joue (en 2D) quand l'ecran de fin de match apparait. Vide = pas de son.")]
+    [SerializeField] private AudioClip matchEndSound;
     [FormerlySerializedAs("loseFont")]
     [SerializeField] private TMP_FontAsset endScreenFont;
     [Tooltip("Delai avant que A (ou Entree au clavier) relance le niveau depuis l'ecran YOU LOSE.")]
@@ -48,6 +51,24 @@ public class MultiRaceManager : MonoBehaviour
     private PlayerScreenSide.Side lastWinnerSide;
     private GameObject victoryCanvas;
     private GameObject loseCanvas;
+
+    // Ecrans de fin (VICTORY, YOU LOSE, EX AEQUO, MATCH WON), ordre 100/200 devant l'UI multi :
+    // masques pendant la pause (Time.timeScale a 0), sinon ils passent devant le menu. Meme regle que MultiLevelStart.
+    private readonly List<Canvas> endCanvases = new List<Canvas>();
+    // Derniere frame en pause : l'appui qui ferme le menu ne doit pas relancer le niveau (RestartOnButtonCoroutine).
+    private int lastPausedFrame = -1;
+
+    private void Update()
+    {
+        bool paused = Time.timeScale <= 0f;
+        if (paused) lastPausedFrame = Time.frameCount;
+
+        for (int i = endCanvases.Count - 1; i >= 0; i--)
+        {
+            if (endCanvases[i] == null) { endCanvases.RemoveAt(i); continue; }
+            endCanvases[i].enabled = !paused;
+        }
+    }
 
     private void Start()
     {
@@ -252,6 +273,7 @@ public class MultiRaceManager : MonoBehaviour
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        endCanvases.Add(canvas);
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -300,7 +322,8 @@ public class MultiRaceManager : MonoBehaviour
 
         yield return new WaitForSeconds(restartPromptDelay);
 
-        while (!RestartButtonPressed())
+        // Pendant la pause (et la frame qui la ferme), A sert au menu : pas de redemarrage.
+        while (Time.timeScale <= 0f || Time.frameCount <= lastPausedFrame + 1 || !RestartButtonPressed())
             yield return null;
 
         while (RestartButtonHeld())
@@ -327,6 +350,7 @@ public class MultiRaceManager : MonoBehaviour
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 200;
+        endCanvases.Add(canvas);
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -351,11 +375,16 @@ public class MultiRaceManager : MonoBehaviour
 
         TextMeshProUGUI text = textObj.AddComponent<TextMeshProUGUI>();
         if (endScreenFont != null) text.font = endScreenFont;
-        text.text = Loc.Get(matchWonKey);
+        // Score final du match sur la ligne du dessous (Joueur 1 - Joueur 2), plus petit
+        text.text = Loc.Get(matchWonKey) + "\n<size=60%>" + MultiMatchScore.GetScore(PlayerScreenSide.Side.Left)
+            + " - " + MultiMatchScore.GetScore(PlayerScreenSide.Side.Right) + "</size>";
         text.fontSize = 120f;
         text.alignment = TextAlignmentOptions.Center;
         text.color = Color.white;
         text.raycastTarget = false;
+
+        if (matchEndSound != null)
+            audioSource.PlayOneShot(matchEndSound);
     }
 
     private bool RestartButtonPressed()

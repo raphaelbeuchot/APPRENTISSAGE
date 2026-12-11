@@ -3824,7 +3824,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7058463422556532622, guid: 8ba5a126d09a3c04b871c37148afda3c, type: 3}
       propertyPath: objectsToHideOnVictory.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7058463422556532622, guid: 8ba5a126d09a3c04b871c37148afda3c, type: 3}
       propertyPath: 'objectsToHideOnVictory.Array.data[0]'
@@ -3834,6 +3834,10 @@ PrefabInstance:
       propertyPath: 'objectsToHideOnVictory.Array.data[1]'
       value: 
       objectReference: {fileID: 226626541}
+    - target: {fileID: 7058463422556532622, guid: 8ba5a126d09a3c04b871c37148afda3c, type: 3}
+      propertyPath: 'objectsToHideOnVictory.Array.data[2]'
+      value: 
+      objectReference: {fileID: 279519657}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13409,7 +13413,7 @@ Light:
   m_InnerSpotAngle: 19.619154
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -17475,8 +17479,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1189802040}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2523987, y: -0.34673375, z: 0.09744528, w: 0.89809525}
-  m_LocalPosition: {x: 4, y: 4.5, z: -8}
+  m_LocalRotation: {x: 0.22051798, y: -0.28053942, z: 0.06639151, w: 0.9318056}
+  m_LocalPosition: {x: 4, y: 4.5, z: -10}
   m_LocalScale: {x: -73, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20703,8 +20707,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1361275052}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2523987, y: -0.34673375, z: 0.09744528, w: 0.89809525}
-  m_LocalPosition: {x: 4, y: 4.5, z: -8}
+  m_LocalRotation: {x: 0.22051798, y: -0.28053942, z: 0.06639151, w: 0.9318056}
+  m_LocalPosition: {x: 4, y: 4.5, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25164,7 +25168,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &1740174171
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -30515,6 +30519,22 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7393856716106443104, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
       propertyPath: cycleManager
       value: 
@@ -30793,6 +30813,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1371746067884942949
 GameObject:
   m_ObjectHideFlags: 0

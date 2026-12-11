@@ -28,6 +28,8 @@ public class PauseMenuUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI restartText;
     [SerializeField] private TextMeshProUGUI optionsText;
     [SerializeField] private TextMeshProUGUI quitText;
+    [Tooltip("Decoche (UI_Multi) : ligne Redemarrer cachee et sautee. En multi, recharger la scene annulerait la manche en cours sans point (score du match garde) : abus possible.")]
+    [SerializeField] private bool showRestart = true;
 
     [Header("Visual Settings")]
     [SerializeField] private Color normalColor = Color.white;
@@ -55,7 +57,8 @@ public class PauseMenuUI : MonoBehaviour
     {
         // Setup liste textes menu
         menuTexts.Add(continueText);
-        menuTexts.Add(restartText);
+        if (showRestart) menuTexts.Add(restartText);
+        else if (restartText != null) restartText.gameObject.SetActive(false);
         menuTexts.Add(optionsText);
         menuTexts.Add(quitText);
 
@@ -82,6 +85,9 @@ public class PauseMenuUI : MonoBehaviour
         // Toggle pause avec Echap ou Start (manette)
         bool pausePressed = Input.GetKeyDown(KeyCode.Escape) || PlayerInputManager.Instance.PausePressed;
 
+        // F2 et note de playtest : Echap annule la note, il n'ouvre pas la pause
+        if (PlaytestNotesState.BlocksInput) pausePressed = false;
+
         // Cinematique de victoire / game over : pas d'ouverture de la pause
         if (pausePressed && !isPaused && levelManager != null && levelManager.IsPauseBlocked)
             pausePressed = false;
@@ -92,6 +98,9 @@ public class PauseMenuUI : MonoBehaviour
                 Resume();
             else
                 Pause();
+            // Pas de navigation la frame de l'ouverture : "Cancel" (ancien Input Manager) vaut aussi Echap
+            // et refermait la pause dans la meme frame (on n'entendait que le son B).
+            return;
         }
 
         // Si pause active, gerer navigation
@@ -173,21 +182,12 @@ public class PauseMenuUI : MonoBehaviour
 
     void SelectCurrentOption()
     {
-        switch (currentSelection)
-        {
-            case 0: // Continue
-                Resume();
-                break;
-            case 1: // Restart
-                RestartLevel();
-                break;
-            case 2: // Options
-                OpenOptions();
-                break;
-            case 3: // Quit
-                QuitToMenu();
-                break;
-        }
+        // Par le texte selectionne, pas par l'index : la ligne Redemarrer peut etre absente (showRestart)
+        TextMeshProUGUI selected = menuTexts[currentSelection];
+        if (selected == continueText) Resume();
+        else if (selected == restartText) RestartLevel();
+        else if (selected == optionsText) OpenOptions();
+        else if (selected == quitText) QuitToMenu();
     }
 
     public void Pause()

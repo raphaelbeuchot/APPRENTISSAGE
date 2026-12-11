@@ -51,6 +51,15 @@ public class Barriere : MonoBehaviour
     [Tooltip("Aretes, boucles seulement : portion garnie, en degres de tour. Part du +X local en tournant anti-horaire " +
              "vu du dessus : tourner le GO deplace l'arc. 360 = toute la boucle.")]
     [Range(1f, 360f)] public float arc = 360f;
+    [Tooltip("Aretes, chaines ouvertes seulement : distance entre le debut de l'arete et l'axe du premier poteau (m). " +
+             "0 = poteau centre sur le bout ; largeur du poteau / 2 = poteau au ras du bout.")]
+    [Min(0f)] public float retraitDebut = 0f;
+    [Tooltip("Aretes, chaines ouvertes seulement : distance entre la fin de l'arete et l'axe du dernier poteau (m). " +
+             "0 = poteau centre sur le bout ; largeur du poteau / 2 = poteau au ras du bout.")]
+    [Min(0f)] public float retraitFin = 0f;
+    [Tooltip("Aretes seulement : monte (+) ou descend (-) toute la barriere, poteaux, lisses et collision (m). " +
+             "Negatif = poteaux enfonces dans le sol.")]
+    public float decalageVertical = 0f;
     // Aretes : numeros des chaines cochees (liste dessinee par BarriereEditor).
     [HideInInspector] public List<int> chainesCochees = new List<int>();
 
@@ -278,7 +287,7 @@ public class Barriere : MonoBehaviour
             foreach (float s in AbscissesPoteaux(path))
             {
                 path.Point(path.closed ? Mathf.Repeat(s, path.Length) : s, out Vector3 p, out _);
-                points.Add(Vector3.Scale(p, scale));
+                points.Add(Vector3.Scale(p, scale) + Vector3.up * decalageVertical);
             }
             BuildTrace(container, cube, mat, layer, "C" + c + "_", points, path.closed);
         }
@@ -305,11 +314,22 @@ public class Barriere : MonoBehaviour
             if (bornes.Count == 0) bornes.Add(0f);
             bornes.Add(bornes[0] + L);
         }
-        else
+        float fin = L;
+        if (!path.closed)
         {
-            bornes.Add(0f);
-            bornes.AddRange(coins);
-            bornes.Add(L);
+            // Retraits : le trace est raccourci aux deux bouts (au moins 1 cm garde) ; coins retires hors du trace.
+            float debut = Mathf.Max(0f, retraitDebut);
+            fin = L - Mathf.Max(0f, retraitFin);
+            if (fin - debut < 0.01f)
+            {
+                float milieu = Mathf.Clamp((debut + fin) * 0.5f, 0.005f, L - 0.005f);
+                debut = milieu - 0.005f;
+                fin = milieu + 0.005f;
+            }
+            bornes.Add(debut);
+            foreach (float c in coins)
+                if (c > debut + 1e-4f && c < fin - 1e-4f) bornes.Add(c);
+            bornes.Add(fin);
         }
 
         for (int k = 0; k + 1 < bornes.Count; k++)
@@ -318,7 +338,7 @@ public class Barriere : MonoBehaviour
             int n = Mathf.Max(1, Mathf.RoundToInt((b - a) / espacement));
             for (int j = 0; j < n; j++) S.Add(a + j * (b - a) / n);
         }
-        if (!path.closed) S.Add(L);
+        if (!path.closed) S.Add(fin);
         return S;
     }
 
@@ -454,6 +474,9 @@ public class Barriere : MonoBehaviour
         if (source == Source.Aretes)
         {
             Add(angleAretes); Add(arc);
+            // Comptes seulement s'ils servent : les barrieres posees avant leur ajout gardent la meme empreinte.
+            if (retraitDebut != 0f || retraitFin != 0f) { sb.Append('R'); Add(retraitDebut); Add(retraitFin); }
+            if (decalageVertical != 0f) { sb.Append('V'); Add(decalageVertical); }
             foreach (int c in chainesCochees) Add(c);
             Vector3 s = transform.lossyScale;
             Add(s.x); Add(s.y); Add(s.z);

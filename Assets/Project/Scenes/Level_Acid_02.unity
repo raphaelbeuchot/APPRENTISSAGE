@@ -56484,7 +56484,7 @@ Light:
   m_InnerSpotAngle: 19.619154
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -106667,7 +106667,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2702644571020249587, guid: 36b948a30ad578047b9f85fadcaf269a, type: 3}
       propertyPath: m_LocalScale.x
-      value: 8
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 2702644571020249587, guid: 36b948a30ad578047b9f85fadcaf269a, type: 3}
       propertyPath: m_LocalScale.y
@@ -106679,7 +106679,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2702644571020249587, guid: 36b948a30ad578047b9f85fadcaf269a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.870201
+      value: 4.2
       objectReference: {fileID: 0}
     - target: {fileID: 2702644571020249587, guid: 36b948a30ad578047b9f85fadcaf269a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -110907,6 +110907,7 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &1871075828
 MonoBehaviour:
@@ -126166,6 +126167,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5871758403430879850, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: iconPopSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 33bb63a30baf0364398ff3c71e4bd137, type: 3}
     - target: {fileID: 5891596634492253031, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
       propertyPath: playerHealth
       value: 
@@ -126201,6 +126206,22 @@ PrefabInstance:
     - target: {fileID: 7042985943530695834, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7393856716106443104, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
       propertyPath: cycleManager
@@ -126480,6 +126501,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1371746067884942949
 GameObject:
   m_ObjectHideFlags: 0
@@ -127349,7 +127373,7 @@ PrefabInstance:
     - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: greenLightMusicLoop
       value: 
-      objectReference: {fileID: 8300000, guid: ed3555c9196285b4b960c5dad0ff6676, type: 3}
+      objectReference: {fileID: 8300000, guid: 98f87380a51366540af68264b9b1d380, type: 3}
     - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: redLightDirectional
       value: 
@@ -127385,6 +127409,10 @@ PrefabInstance:
     - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: redLightVolumeController
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
+      propertyPath: greenLightMusicAfterTrigger
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7569270378770535786, guid: 5c9cf84b1affccd4c902568735cfc0db, type: 3}
       propertyPath: lightsToDisableInRedLight.Array.size

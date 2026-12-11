@@ -44,9 +44,17 @@ public class VictoryUI : MonoBehaviour
     [SerializeField] private AudioClip essaisSlideSound;
     private AudioSource audioSource;
 
+    [Header("Quand afficher l'ecran")]
+    [Tooltip("Au-dela de ce nombre d'essais : ecran \"Pas trop tot !\" (6 essais et plus avec 5)")]
+    [SerializeField] private int lateAttemptsThreshold = 5;
+
     [Header("Options")]
-    [Tooltip("Cocher pour afficher uniquement le fond colore sans les textes (titre + essais)")]
+    [Tooltip("Cocher pour toujours sauter l'ecran des textes : le fond colore cache la scene puis le wipe part tout seul, sans appui")]
     [SerializeField] private bool skipTexts = false;
+
+    // Ecran choisi a la victoire (priorite : Fusee ou Pionnier > Nettoye > Tous morts > Premier coup > Pas trop tot)
+    private enum VictoryCase { None, Rocket, Pioneer, Clean, AllDead, FirstTry, Late }
+    private bool showTexts;
 
     [Header("Wipe")]
     [SerializeField] private float wipeDuration = 0.6f;
@@ -92,6 +100,7 @@ public class VictoryUI : MonoBehaviour
     void Update()
     {
         if (!isActive || isTransitioning) return;
+        if (PlaytestNotesState.BlocksInput) return; // F2 et note de playtest : l ecran reste
 
         if (Input.anyKeyDown || Input.GetButtonDown("Submit") || Input.GetButtonDown("Jump") ||
             Input.GetButtonDown("Fire1") || Input.GetButtonDown("Fire2") || Input.GetButtonDown("Fire3"))
@@ -125,30 +134,71 @@ public class VictoryUI : MonoBehaviour
             victoryCanvasGroup.blocksRaycasts = false;
         }
 
-        // Peupler textes
-        if (levelCompleteText != null)
-            levelCompleteText.text = Loc.Text(levelCompleteMessage);
+        // Choisir l'ecran : sinon, pas de textes et le wipe part tout seul
+        int attempts = LevelStatsTracker.Instance != null
+            ? LevelStatsTracker.Instance.AttemptCount : 1;
+        VictoryCase victoryCase = PickCase(attempts);
+        showTexts = !skipTexts && victoryCase != VictoryCase.None;
+        Debug.Log($"[VictoryUI] Essais {attempts}, cycles {CycleCount()} -> ecran {victoryCase}" + (skipTexts ? " (Skip Texts coche)" : ""));
 
-        if (attemptsText != null)
+        if (firstTryBlink != null) StopCoroutine(firstTryBlink);
+        if (attemptsText != null) attemptsText.color = attemptsBaseColor;
+
+        if (showTexts)
         {
-            int attempts = LevelStatsTracker.Instance != null
-                ? LevelStatsTracker.Instance.AttemptCount : 1;
-            if (firstTryBlink != null) StopCoroutine(firstTryBlink);
-            attemptsText.color = attemptsBaseColor;
-
-            if (attempts <= 1)
+            string title, sub;
+            switch (victoryCase)
             {
-                attemptsText.text = Loc.Text(firstTryMessage);
-                firstTryBlink = StartCoroutine(FirstTryBlinkCoroutine());
+                case VictoryCase.Rocket:
+                    title = Loc.Get("victory.rocket");
+                    sub   = Loc.Get("victory.rocket.sub");
+                    break;
+                case VictoryCase.Pioneer:
+                    title = Loc.Get("victory.pioneer");
+                    sub   = Loc.Get("victory.pioneer.sub");
+                    break;
+                case VictoryCase.Clean:
+                    title = Loc.Get("victory.clean");
+                    sub   = Loc.Get("victory.clean.sub");
+                    break;
+                case VictoryCase.AllDead:
+                    title = Loc.Get("victory.alldead");
+                    sub   = Loc.Get("victory.alldead.sub");
+                    break;
+                case VictoryCase.Late:
+                    title = Loc.Get("victory.late");
+                    sub   = Loc.Get("victory.late.sub", attempts - 1);
+                    break;
+                default: // FirstTry
+                    title = Loc.Text(levelCompleteMessage);
+                    sub   = Loc.Text(firstTryMessage);
+                    break;
             }
-            else
+
+            if (levelCompleteText != null) levelCompleteText.text = title;
+            if (attemptsText != null)
             {
-                attemptsText.text = Loc.Has("victory.attempts") ? Loc.Get("victory.attempts", attempts) : attemptsPrefix + attempts;
+                attemptsText.text = sub;
+                firstTryBlink = StartCoroutine(FirstTryBlinkCoroutine());
             }
         }
 
         StartCoroutine(ShowCoroutine());
     }
+
+    // Fusee et Nettoye / Tous morts ne se croisent pas en pratique (nettoyer prend plus d'un cycle)
+    private VictoryCase PickCase(int attempts)
+    {
+        // Un cycle la ou le catalogue ne le prevoit pas : Pionnier
+        if (LevelFeats.SingleCycle) return LevelFeats.SingleCyclePlanned ? VictoryCase.Rocket : VictoryCase.Pioneer;
+        if (LevelFeats.AllCleaned) return VictoryCase.Clean;
+        if (LevelFeats.AllDead) return VictoryCase.AllDead;
+        if (attempts <= 1) return VictoryCase.FirstTry;
+        if (attempts > lateAttemptsThreshold) return VictoryCase.Late;
+        return VictoryCase.None;
+    }
+
+    private int CycleCount() => LevelFeats.CycleCount();
 
     private IEnumerator ShowCoroutine()
     {
@@ -178,17 +228,12 @@ public class VictoryUI : MonoBehaviour
         if (PostVictorySequencer.Instance != null)
             PostVictorySequencer.Instance.OnVictoryScreenCovered();
 
-        // 3b. Si skipTexts : pas de slide, on active l'input directement
-        if (skipTexts)
+        // 3b. Pas d'ecran a montrer (ou Skip Texts) : pas de textes ni d'attente d'un appui, le wipe part tout seul
+        if (!showTexts)
         {
-            if (victoryCanvasGroup != null)
-            {
-                victoryCanvasGroup.interactable = true;
-                victoryCanvasGroup.blocksRaycasts = true;
-            }
-            Time.timeScale = 0f;
-            isActive = true;
-            Debug.Log("[VictoryUI] Textes skipped — pret immediatement.");
+            isTransitioning = true;
+            Debug.Log("[VictoryUI] Textes skipped — wipe direct.");
+            yield return WipeCoroutine();
             yield break;
         }
 

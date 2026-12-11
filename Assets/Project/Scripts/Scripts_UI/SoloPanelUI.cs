@@ -4,8 +4,8 @@ using TMPro;
 using System.Collections.Generic;
 
 // Panneau "Solo" ouvert depuis MainMenuUI (meme pattern qu'OptionsPanelUI : Open/Close/IsOpen,
-// ignore ses inputs si le panneau Options s'ouvre par-dessus). Porte Continue/New Game/Options
-// (deplaces depuis MainMenuUI) : le menu racine ne garde que Solo/Multiplayer/Quit.
+// ignore ses inputs si le panneau Options s ouvre par-dessus). Porte New Game / Continue.
+// Options : dans le menu racine depuis le 2026-12-05 (communes solo / multi) : Solo / Versus / Options / Quit.
 public class SoloPanelUI : MonoBehaviour
 {
     [Header("Panel")]
@@ -59,17 +59,16 @@ public class SoloPanelUI : MonoBehaviour
 
         if (!hasSave)
         {
-            // Masquee : le Vertical Layout Group du conteneur Lignes fait remonter Options
             continueText.gameObject.SetActive(false);
             menuTexts.Add(newGameText);
-            menuTexts.Add(optionsText);
         }
         else
         {
             menuTexts.Add(newGameText);
             menuTexts.Add(continueText);
-            menuTexts.Add(optionsText);
         }
+        // Options passees dans le menu racine (MainMenuUI) : ligne masquee si elle est encore dans la scene
+        if (optionsText != null) optionsText.gameObject.SetActive(false);
 
         if (easyText != null && normalText != null && hardText != null)
         {
@@ -185,7 +184,6 @@ public class SoloPanelUI : MonoBehaviour
             switch (currentSelection)
             {
                 case 0: NewGame(); break;
-                case 1: OpenOptions(); break;
             }
         }
         else
@@ -194,7 +192,6 @@ public class SoloPanelUI : MonoBehaviour
             {
                 case 0: NewGame(); break;
                 case 1: Continue(); break;
-                case 2: OpenOptions(); break;
             }
         }
     }
@@ -238,7 +235,11 @@ public class SoloPanelUI : MonoBehaviour
         if (OptionsManager.Instance != null)
             OptionsManager.Instance.SetDifficulty(difficulty);
 
+        // L'appareil qui valide la difficulte decide des touches affichees au debut du jeu
+        InputPrompts.SetFromConfirm();
+
         if (uiAudio != null) uiAudio.PlayNewGameAndSurvive();
+        MenuMusic.FadeOut();
 
         if (LevelProgressionManager.Instance != null)
             LevelProgressionManager.Instance.ResetProgression();
@@ -251,6 +252,7 @@ public class SoloPanelUI : MonoBehaviour
     // ecran de chargement puis LevelSelect (index 2). Avant le 2026-11-23 : lancait le dernier niveau debloque.
     void Continue()
     {
+        MenuMusic.FadeOut();
         LoadingScreenManager.TargetSceneIndex = 2;
         SceneManager.LoadScene(1);
     }

@@ -35,6 +35,9 @@ public class PerfRecorder : MonoBehaviour
     // toujours restaures (changement de scene, arret du Play, fermeture). Ne pas faire Ctrl+S pendant le test.
     private bool ssaoOff, taaOff;
     private readonly List<ScriptableRendererFeature> savedSsao = new List<ScriptableRendererFeature>();
+    // Maj+F6 : effet tele (Full Screen Pass TV_ChromaBleed), modifie aussi l asset du renderer, restaure pareil
+    private bool tvOff;
+    private readonly List<ScriptableRendererFeature> savedTv = new List<ScriptableRendererFeature>();
     private readonly Dictionary<UniversalAdditionalCameraData, AntialiasingMode> savedAA = new Dictionary<UniversalAdditionalCameraData, AntialiasingMode>();
     private static readonly float[] RENDER_SCALES = { 1f, 0.75f, 0.5f };
     private int renderScaleIndex;
@@ -109,6 +112,13 @@ public class PerfRecorder : MonoBehaviour
             if (urp != null) urp.renderScale = originalRenderScale;
             originalRenderScale = -1f;
         }
+        if (tvOff)
+        {
+            foreach (ScriptableRendererFeature f in savedTv)
+                if (f != null) f.SetActive(true);
+            savedTv.Clear();
+            tvOff = false;
+        }
         renderScaleIndex = 0;
     }
 
@@ -142,11 +152,20 @@ public class PerfRecorder : MonoBehaviour
                 else StartRecording();
             }
             if (kb.f5Key.wasPressedThisFrame) ToggleShadows();
-            if (kb.f6Key.wasPressedThisFrame) TogglePost();
+            // Maj+F6 : effet tele seul ; F6 : Volumes
+            if (kb.f6Key.wasPressedThisFrame)
+            {
+                if (kb.shiftKey.isPressed) ToggleTv();
+                else TogglePost();
+            }
             if (kb.f7Key.wasPressedThisFrame) ToggleLights();
             if (kb.f8Key.wasPressedThisFrame) ToggleReactive();
             if (kb.f9Key.wasPressedThisFrame) WriteSnapshot();
-            if (kb.f4Key.wasPressedThisFrame && !gpuCaptureRunning) StartCoroutine(GpuCapture());
+            if (kb.f4Key.wasPressedThisFrame)
+            {
+                if (gpuCaptureRunning) Debug.Log("[PERF] mesure deja en cours, appui ignore");
+                else StartCoroutine(GpuCapture());
+            }
             if (kb.f10Key.wasPressedThisFrame) ToggleSsao();
             if (kb.f11Key.wasPressedThisFrame) ToggleTaa();
             if (kb.f12Key.wasPressedThisFrame) CycleRenderScale();
@@ -245,12 +264,26 @@ public class PerfRecorder : MonoBehaviour
         if (lightsOff)
         {
             savedLights.Clear();
+            // Liste des lumieres allumees au moment de F7 : nom, type, portee, ombres, intensite
+            StringBuilder list = new StringBuilder();
+            int lit = 0;
+            CultureInfo inv = CultureInfo.InvariantCulture;
             foreach (Light l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (l.type == LightType.Directional) continue;
+                if (l.enabled && l.gameObject.activeInHierarchy)
+                {
+                    lit++;
+                    list.Append("\n  " + l.name + " | " + l.type + " | portee " + l.range.ToString("F1", inv)
+                        + (l.type == LightType.Spot ? " | angle " + l.spotAngle.ToString("F0", inv) : "")
+                        + " | ombres " + l.shadows + " | intensite " + l.intensity.ToString("F1", inv)
+                        + " | parent " + (l.transform.parent != null ? l.transform.parent.name : "-"));
+                }
                 savedLights[l] = l.enabled;
                 l.enabled = false;
             }
+            Debug.Log("[PERF] F7 lumieres coupees. Allumees avant (hors directionnelles) : " + lit + list.ToString());
+            return;
         }
         else
         {
@@ -311,6 +344,35 @@ public class PerfRecorder : MonoBehaviour
         Debug.Log("[PerfRecorder] SSAO " + (ssaoOff ? "coupee" : "retablie (ou introuvable)"));
     }
 
+    // Effet tele : Full Screen Pass dont le nom contient "Chroma" (TVChromaBleed dans PC_Renderer)
+    private void ToggleTv()
+    {
+        if (tvOff)
+        {
+            foreach (ScriptableRendererFeature f in savedTv)
+                if (f != null) f.SetActive(true);
+            savedTv.Clear();
+            tvOff = false;
+        }
+        else
+        {
+            savedTv.Clear();
+            foreach (ScriptableRendererData data in GetRendererDataList())
+            {
+                if (data == null) continue;
+                foreach (ScriptableRendererFeature f in data.rendererFeatures)
+                {
+                    if (f == null || !f.isActive) continue;
+                    if (f.name.IndexOf("Chroma", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    f.SetActive(false);
+                    savedTv.Add(f);
+                }
+            }
+            tvOff = savedTv.Count > 0;
+        }
+        Debug.Log("[PERF] Maj+F6 effet tele " + (tvOff ? "coupe" : "retabli (ou introuvable)"));
+    }
+
     // La liste des renderers de l'asset URP n'est pas publique : lecture du champ serialise
     private static ScriptableRendererData[] GetRendererDataList()
     {
@@ -366,6 +428,7 @@ public class PerfRecorder : MonoBehaviour
         if (reactiveOff) s += "ampoules+";
         if (ssaoOff) s += "ssao+";
         if (taaOff) s += "taa+";
+        if (tvOff) s += "tele+";
         if (renderScaleIndex != 0) s += "scale" + RENDER_SCALES[renderScaleIndex].ToString("F2", CultureInfo.InvariantCulture) + "+";
         return s.Length == 0 ? "-" : s.TrimEnd('+');
     }
@@ -376,6 +439,7 @@ public class PerfRecorder : MonoBehaviour
 
     private const int GPU_CAPTURE_FRAMES = 120;
     private bool gpuCaptureRunning;
+    private int gpuCaptureCount;
 
     private System.Collections.IEnumerator GpuCapture()
     {
@@ -416,7 +480,9 @@ public class PerfRecorder : MonoBehaviour
         double[] sums = new double[recorders.Count];
         double gpuTotal = 0;
         int gpuTotalSamples = 0;
-        Debug.Log("[PerfRecorder] Capture GPU par etape (" + GPU_CAPTURE_FRAMES + " images)...");
+        gpuCaptureCount++;
+        int captureNumber = gpuCaptureCount;
+        Debug.Log("[PERF] #" + captureNumber + " mesure en cours (" + GPU_CAPTURE_FRAMES + " images, ne pas rappuyer)...");
 
         for (int frame = 0; frame < GPU_CAPTURE_FRAMES; frame++)
         {
@@ -451,7 +517,14 @@ public class PerfRecorder : MonoBehaviour
 
         string path = Path.Combine(Application.persistentDataPath, "gpu_" + date + ".txt");
         File.WriteAllText(path, sb.ToString());
-        Debug.Log("[PerfRecorder] Temps GPU par etape : " + path);
+        // Une ligne a coller telle quelle : total puis les 6 etapes les plus lourdes
+        StringBuilder line = new StringBuilder();
+        line.Append("[PERF] #" + captureNumber + " " + DateTime.Now.ToString("HH:mm:ss"));
+        line.Append(" | " + SceneManager.GetActiveScene().name + " | cycle " + cycleState + " | off " + OffLabel());
+        line.Append(" | TOTAL " + (gpuTotalSamples > 0 ? (gpuTotal / gpuTotalSamples).ToString("F1", inv) + " ms" : "indisponible"));
+        foreach (KeyValuePair<string, double> kv in rows.Where(k => k.Key != "FrameTime.GPU").OrderByDescending(k => k.Value).Take(6))
+            line.Append(" | " + kv.Key + " " + kv.Value.ToString("F2", inv));
+        Debug.Log(line.ToString());
         gpuCaptureRunning = false;
     }
 

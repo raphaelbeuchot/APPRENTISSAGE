@@ -42,6 +42,14 @@ public class LevelCatalogEntry
     [Tooltip("Niveau joue dans la demo (build avec le symbole DEMO_BUILD : seules ces lignes sont gardees, dans le meme ordre)")]
     public bool inDemo;
 
+    [Tooltip("Niveau faisable en un seul cycle de sentinelle : compte dans \"Niveaux reussis en un cycle\" de l'ecran bilan (x / niveaux coches reussis). " +
+             "Un niveau non coche fini en un cycle compte quand meme.")]
+    public bool singleCyclePossible;
+
+    [Tooltip("Apres l'ecran de victoire : \"Maintenir [Interact] pour passer\" en bas a droite, saute la sequence " +
+             "(lumieres, decor, TransitionRoom) jusqu'au fondu au noir du niveau suivant")]
+    public bool allowSkip;
+
 #if UNITY_EDITOR
     // Observe dans la scene par "Analyser les scenes" (Game Catalog / LD Catalog) : affichage seulement, jamais lu en jeu
     [HideInInspector] public List<ObservedCheck> observed = new List<ObservedCheck>();

@@ -41,6 +41,15 @@ public class MultiLevelStart : MonoBehaviour
 
     public bool HasStarted { get; private set; }
 
+    // Canvas de "Get ready" (ordre 100, devant l'UI multi) : masque pendant la pause, sinon il passe devant le menu
+    private Canvas readyCanvas;
+
+    void Update()
+    {
+        if (readyCanvas != null)
+            readyCanvas.enabled = Time.timeScale > 0f;
+    }
+
     private IEnumerator Start()
     {
         if (countdownManager == null)
@@ -74,11 +83,11 @@ public class MultiLevelStart : MonoBehaviour
         GameUIManager gameUIManager = FindAnyObjectByType<GameUIManager>();
         if (gameUIManager != null) gameUIManager.ShowGameplayBars();
 
-        // Scores (courses) et compteurs de pieces (Coin Race) : apparaissent avec les barres
+        // Score de manches (tous modes, porte par UI_Multi) et compteurs de pieces (Coin Race) : apparaissent avec les barres
         foreach (MultiScoreDisplay score in FindObjectsByType<MultiScoreDisplay>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             score.SetVisible(true);
-        foreach (CoinWalletDisplay coins in FindObjectsByType<CoinWalletDisplay>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            coins.SetVisible(true);
+        foreach (CoinCounterUI counter in FindObjectsByType<CoinCounterUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            counter.Show();
 
         SwitchToNormalCameras();
 
@@ -105,6 +114,7 @@ public class MultiLevelStart : MonoBehaviour
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
+        readyCanvas = canvas;
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);

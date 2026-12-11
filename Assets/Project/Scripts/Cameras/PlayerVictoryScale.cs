@@ -11,6 +11,8 @@ public class PlayerVictoryScale : MonoBehaviour
     [SerializeField] private Color[] colors = new Color[10];
 
     [Header("Skip")]
+    [Tooltip("Decoche : le VictoryScale se joue toujours en entier (decide le 2026-12-04)")]
+    [SerializeField] private bool allowSkip = false;
     [Tooltip("Delai avant que le skip soit possible (evite le declenchement accidentel)")]
     [SerializeField] private float skipGracePeriod = 0.3f;
 
@@ -43,7 +45,7 @@ public class PlayerVictoryScale : MonoBehaviour
     private void Update()
     {
         // Detecter le skip : n'importe quel bouton, apres la grace period
-        if (isScaling && !skipRequested &&
+        if (allowSkip && isScaling && !skipRequested &&
             Time.realtimeSinceStartup - scalingStartTime > skipGracePeriod &&
             Input.anyKeyDown)
         {

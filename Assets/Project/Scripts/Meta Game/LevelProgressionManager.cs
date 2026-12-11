@@ -8,6 +8,7 @@ public class LevelData
     public string levelName;
     public int sceneIndex;
     public string[] collectibleIDs;
+    public bool singleCyclePossible; // LevelCatalog : compte au denominateur de "en un cycle" du bilan
 }
 
 // Awake avant les autres scripts : l'instance de MainMenu doit exister avant qu'un script
@@ -76,6 +77,12 @@ public class LevelProgressionManager : MonoBehaviour
     private const string PREFS_RUN_FIRST_TRY = "RunFirstTry";
     private const string PREFS_RUN_DEATHS = "RunDeaths";
     private const string PREFS_RUN_DETECTIONS = "RunDetections";
+    private const string PREFS_RUN_ESCAPES = "RunEscapes";
+    private const string PREFS_RUN_SENTINEL_HITS = "RunSentinelHits";
+    private const string PREFS_RUN_SINGLE_CYCLE = "RunSingleCycle";
+    private const string PREFS_RUN_SINGLE_CYCLE_POSSIBLE = "RunSingleCyclePossible";
+    private const string PREFS_RUN_ENEMIES = "RunEnemies";
+    private const string PREFS_RUN_ENEMIES_CLEANED = "RunEnemiesCleaned";
     // --- Marques de fin de jeu, par difficulte (permanentes : ni New Game ni le catalogue ne les effacent) ---
     private const string PREFS_ENDING_MARKS = "EndingMarks_"; // + (int)OptionsManager.Difficulty
 
@@ -92,6 +99,16 @@ public class LevelProgressionManager : MonoBehaviour
     public int RunFirstTry { get; private set; }
     public int RunDeaths { get; private set; }
     public int RunDetections { get; private set; }
+    // Sentinel Escape : tirs de sentinelle programmes sur le joueur qui ne l ont pas touche (couvert, bouclier humain, fin de cycle), tous les essais
+    public int RunEscapes { get; private set; }
+    // Tirs de sentinelle qui ont touche le joueur, tous les essais : pourcentage = RunEscapes / (RunEscapes + RunSentinelHits)
+    public int RunSentinelHits { get; private set; }
+    // Niveaux finis en un cycle ; ennemis de la barre d icones (essai reussi de chaque niveau), dont nettoyes (taux de nettoyage)
+    public int RunSingleCycle { get; private set; }
+    // Denominateur de "en un cycle" : niveaux reussis coches singleCyclePossible dans le catalogue (ou finis en un cycle quand meme)
+    public int RunSingleCyclePossible { get; private set; }
+    public int RunEnemies { get; private set; }
+    public int RunEnemiesCleaned { get; private set; }
 
     // Sans auto-instanciation (multi, scenes de test : ne cree pas le manager pour rien)
     public static LevelProgressionManager Existing => _instance;
@@ -143,7 +160,8 @@ public class LevelProgressionManager : MonoBehaviour
             {
                 levelName = string.IsNullOrEmpty(entry.levelName) ? System.IO.Path.GetFileNameWithoutExtension(entry.scenePath) : entry.levelName,
                 sceneIndex = buildIndex,
-                collectibleIDs = entry.collectibleIDs
+                collectibleIDs = entry.collectibleIDs,
+                singleCyclePossible = entry.singleCyclePossible
             });
         }
     }
@@ -162,7 +180,7 @@ public class LevelProgressionManager : MonoBehaviour
         {
             UpdateRunRecord();
             // Niveau deja reussi dans cette partie (rejoue depuis LevelSelect) : pas compte deux fois a l'ecran bilan
-            if (!completedLevels.Contains(idx)) CountRunLevel();
+            if (!completedLevels.Contains(idx)) CountRunLevel(idx);
             if (idx == levels.Count - 1) FinishRun();
         }
 
@@ -196,7 +214,7 @@ public class LevelProgressionManager : MonoBehaviour
     }
 
     // Ecran bilan : un niveau de plus, du premier coup ou non, et les detections de l essai reussi
-    private void CountRunLevel()
+    private void CountRunLevel(int idx)
     {
         RunLevelsDone++;
         LevelStatsTracker stats = LevelStatsTracker.Instance;
@@ -205,7 +223,14 @@ public class LevelProgressionManager : MonoBehaviour
             if (stats.AttemptCount <= 1) RunFirstTry++;
             RunDetections += stats.DetectionCount;
         }
-        Debug.Log("[LevelProgression] Bilan ecran : " + RunFirstTry + "/" + RunLevelsDone + " du premier coup | Morts " + RunDeaths + " | Detections " + RunDetections);
+        bool singleCycle = LevelFeats.SingleCycle;
+        if (singleCycle) RunSingleCycle++;
+        if (singleCycle || levels[idx].singleCyclePossible) RunSingleCyclePossible++;
+        RunEnemies += LevelFeats.EnemyCount;
+        RunEnemiesCleaned += LevelFeats.CleanedEnemyCount;
+        Debug.Log("[LevelProgression] Bilan ecran : " + RunFirstTry + "/" + RunLevelsDone + " du premier coup | Morts " + RunDeaths
+            + " | Escapes " + RunEscapes
+            + " | Un cycle " + RunSingleCycle + "/" + RunSingleCyclePossible + " | Ennemis nettoyes " + RunEnemiesCleaned + "/" + RunEnemies);
     }
 
     // Une vraie mort du joueur (PlayerHealth.OnDying, via LevelStatsTracker), pendant la vraie partie seulement
@@ -215,6 +240,24 @@ public class LevelProgressionManager : MonoBehaviour
         RunDeaths++;
         PlayerPrefs.SetInt(PREFS_RUN_DEATHS, RunDeaths);
         PlayerPrefs.Save();
+    }
+
+    // Sentinel Escape : un tir programme sur le joueur ne l a pas touche (SentinelDetector), pendant la vraie partie seulement
+    public void RegisterRunEscape(string how)
+    {
+        if (!saveEnabled || RunFinished) return;
+        RunEscapes++;
+        PlayerPrefs.SetInt(PREFS_RUN_ESCAPES, RunEscapes);
+        Debug.Log("[LevelProgression] Sentinel Escape (" + how + ") : " + RunEscapes);
+    }
+
+    // Tir de sentinelle qui a touche le joueur (PlayerHealth.TakeSentinelShot), pendant la vraie partie seulement
+    public void RegisterRunSentinelHit()
+    {
+        if (!saveEnabled || RunFinished) return;
+        RunSentinelHits++;
+        PlayerPrefs.SetInt(PREFS_RUN_SENTINEL_HITS, RunSentinelHits);
+        Debug.Log("[LevelProgression] Tir de sentinelle recu : " + RunSentinelHits + " (escapes " + RunEscapes + ")");
     }
 
     // Dernier niveau reussi : la partie est close, ses marques s'ajoutent a celles de sa difficulte
@@ -334,6 +377,12 @@ public class LevelProgressionManager : MonoBehaviour
         RunFirstTry = 0;
         RunDeaths = 0;
         RunDetections = 0;
+        RunEscapes = 0;
+        RunSentinelHits = 0;
+        RunSingleCycle = 0;
+        RunSingleCyclePossible = 0;
+        RunEnemies = 0;
+        RunEnemiesCleaned = 0;
         DevFlags.UsedThisSession = false;
         Save(force: true);
         Debug.Log("[LevelProgression] Progression reinitalisee.");
@@ -415,6 +464,12 @@ public class LevelProgressionManager : MonoBehaviour
         PlayerPrefs.SetInt(PREFS_RUN_FIRST_TRY, RunFirstTry);
         PlayerPrefs.SetInt(PREFS_RUN_DEATHS, RunDeaths);
         PlayerPrefs.SetInt(PREFS_RUN_DETECTIONS, RunDetections);
+        PlayerPrefs.SetInt(PREFS_RUN_ESCAPES, RunEscapes);
+        PlayerPrefs.SetInt(PREFS_RUN_SENTINEL_HITS, RunSentinelHits);
+        PlayerPrefs.SetInt(PREFS_RUN_SINGLE_CYCLE, RunSingleCycle);
+        PlayerPrefs.SetInt(PREFS_RUN_SINGLE_CYCLE_POSSIBLE, RunSingleCyclePossible);
+        PlayerPrefs.SetInt(PREFS_RUN_ENEMIES, RunEnemies);
+        PlayerPrefs.SetInt(PREFS_RUN_ENEMIES_CLEANED, RunEnemiesCleaned);
         PlayerPrefs.Save();
     }
 
@@ -432,6 +487,12 @@ public class LevelProgressionManager : MonoBehaviour
         RunFirstTry = PlayerPrefs.GetInt(PREFS_RUN_FIRST_TRY, 0);
         RunDeaths = PlayerPrefs.GetInt(PREFS_RUN_DEATHS, 0);
         RunDetections = PlayerPrefs.GetInt(PREFS_RUN_DETECTIONS, 0);
+        RunEscapes = PlayerPrefs.GetInt(PREFS_RUN_ESCAPES, 0);
+        RunSentinelHits = PlayerPrefs.GetInt(PREFS_RUN_SENTINEL_HITS, 0);
+        RunSingleCycle = PlayerPrefs.GetInt(PREFS_RUN_SINGLE_CYCLE, 0);
+        RunSingleCyclePossible = PlayerPrefs.GetInt(PREFS_RUN_SINGLE_CYCLE_POSSIBLE, 0);
+        RunEnemies = PlayerPrefs.GetInt(PREFS_RUN_ENEMIES, 0);
+        RunEnemiesCleaned = PlayerPrefs.GetInt(PREFS_RUN_ENEMIES_CLEANED, 0);
 
         // Ordre du catalogue change depuis la derniere sauvegarde -> progression remise a zero.
         // Pas d'empreinte (sauvegarde anterieure a ce controle) : on adopte l'ordre actuel sans rien effacer.

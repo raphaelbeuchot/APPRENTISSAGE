@@ -180,5 +180,86 @@
   enlever la croix au niveau de la sentinelle
 - [x] **Level_Acid_02** — 2026-12-01 19:16 — pos (3.7, 0.0, 28.6)
   enelever colliders passerelles
-- [ ] **Level_TrafficJam_04** — 2026-12-01 22:03 — pos (5.6, -0.4, 71.8)
+- [x] **Level_TrafficJam_04** — 2026-12-01 22:03 — pos (5.6, -0.4, 71.8)
   sway premiers rideaux (seconds en relaite) a supprimer
+- [x] **Level_Ice** — 2026-12-03 14:44 — pos (4.8, 0.0, 33.0)
+  cut le ground a victory
+- [x] **Level_StrangeAttractor** — 2026-12-03 14:47 — pos (4.3, 1.1, 29.0)
+  cut ground bas en victory
+- [x] **Level_GoWithTheFlow01** — 2026-12-03 14:48 — pos (0.2, 0.0, 20.0)
+  muret pas cur en victory
+- [x] **Level_WesternFlow** — 2026-12-03 14:51 — pos (3.8, 0.6, 40.3)
+  cut l'ecume autour du pilier ds bassin
+- [x] **Level_Flower03** — 2026-12-03 14:51 — pos (7.9, 0.0, -0.9)
+  quad noir pas bien mis a droite, le rapprocher de nous
+- [x] **Level_Flower03** — 2026-12-03 14:52 — pos (3.9, 0.0, 0.5)
+  et a gauche aussi en fait
+- [x] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.9, 0.0, 22.9)
+  couper le son d'apparition des icones enemy
+- [x] **Level_Acid_02** — 2026-12-03 15:01 — pos (6.6, 0.0, 24.3)
+  changer la musique greenlight
+- [x] **Level_Acid_01** — 2026-12-03 15:07 — pos (16.2, 4.1, 32.6)
+  reaction du public trop presente ici? variation d'override ?
+- [x] **Level_Acid_01** — 2026-12-03 15:08 — pos (5.8, 4.1, 12.2)
+  le decal ombre decalque sur etage du bas alors qu'on declaque deja sur le sol (sur l'etage du dessous quoi)
+- [x] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
+  bizarre le commentmamanger a changé de palce ? il est plus haut qu'avant on dirait ?
+- [x] **Level_Pit'em All** — 2026-12-03 15:11 — pos (0.8, 0.0, 14.3)
+  et ce squr tous le sniveaux solo ??
+- [x] **Level_Pit'em All** — 2026-12-03 15:12 — pos (1.4, 0.0, 14.2)
+  enfonce rle smarquee du couloir a droite ds le mur
+- [x] **Level_WesternCanyon** — 2026-12-03 15:16 — pos (8.6, 2.1, 20.7)
+  un peu de friction sur pont du fond a droite pou rpasser dessus depui splatform du fond
+- [x] **Level_WesternCanyon** — 2026-12-03 15:18 — pos (3.7, -0.2, 22.9)
+  le postvitorybounds ets trop avancé en -Z, on peut le reculer de 2 ou 3m
+- [x] **Level_Race_Lava** — 2026-12-03 15:30 — pos (6.1, 0.0, -2.4)
+  enfoncer le smarqueelights
+- [x] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
+  enficer marquee
+- [x] **Level_Race_Slippery** — 2026-12-03 15:33 — pos (5.0, 0.0, -2.6)
+  verifier les ennemis sils sont bien branchés7
+- [x] **Level_Race_Void** — 2026-12-03 15:34 — pos (5.3, 0.0, -2.6)
+  ecran pause s'affiche sous "preparez vous"
+- [x] **Level_CoinRace_Lava** — 2026-12-03 15:35 — pos (6.2, 0.0, -2.7)
+  &ppuyer sur X quand on ets grab s'affiche encore au centre et pas juste du cote du player concerné
+- [x] **Level_CoinRace_Flower** — 2026-12-03 15:37 — pos (6.1, 0.0, -2.6)
+  verifier ttesles musique smulti greenlight
+- [x] **Level_TrouNormand** — 2026-12-04 11:22 — pos (23.1, 1.0, 28.1)
+  baisser sons escalator de 30%
+- [x] **Level_TrouNormand** — 2026-12-04 11:23 — pos (11.3, 10.5, 34.4)
+  baisser son gearroom de 20%
+- [x] **Level_GoWithTheFlow01** — 2026-12-04 12:30 — pos (1.4, 0.0, 1.7)
+  plus de blob shadow ?
+- [x] **Level_Acid_02** — 2026-12-04 15:39 — pos (13.5, 0.0, -2.0)
+  pour ts les niveaux : bloquer le mouvement du perso jusqu'a que la porte du debut se leve (pas les commandes, le mouvement) -> regle le 2026-12-04 : isFrozen jusqu a la levee de la porte d entree (LevelEntranceDoor)
+- [x] **Level_Ice** — 2026-12-04 16:08 — pos (4.0, 0.0, 8.7)
+  probleme : si pas d'ecran de victoire specifique,faut pas pouvoir skip les victpryscale. a discuter ensemble -> regle le 2026-12-04 : VictoryScale plus jamais sautable (Allow Skip decoche)
+- [ ] **MainMenu** — 2026-12-04 19:38 — joueur introuvable
+  cool ecran titre !
+- [x] **Level_It's Show Time** — 2026-12-04 20:25 — pos (-2.9, 0.0, -3.5) — (build demo)
+  appuyer sur e alors que partie lancée a la manette ? -> regle le 2026-12-05 : la position de la souris (pointeur des menus) basculait en clavier ; souris = clic ou molette seulement, toute pression de bouton compte (A des menus), CommentPanel suit l appareil
+- [ ] **Level_TrouNormand** — 2026-12-04 20:36 — pos (19.1, 10.3, 25.8) — (build demo)
+  enemeber volume noir qiu cache la fin du niveau
+- [ ] **Level_LavaTrain03** — 2026-12-04 22:18 — pos (-2.8, 0.1, -3.0) — (build demo)
+  ds transitionroom : remettre sol couloir plus lumineux ca ron le voit pas sinon
+- [ ] **Level_Go For a Spin** — 2026-12-04 23:05 — pos (4.4, 0.0, 7.5)
+  mettre un collider ds couloir de sortie transitionroom, car je peux reactver la prte depuis son arriere ca devrait pas etre le cas
+  ![](Captures/capture_2026-12-04_23-05-06.jpg)
+- [ ] **Level_StrangeAttractor** — 2026-12-05 19:57 — pos (4.6, 1.1, 28.3)
+  quand on attaque (touche) la goaldoor par le cote, ou le perso touné je sais pas, les victoryscale sont vides d'un côté -> 2026-12-06 : jamais vu en build (editeur seulement ?), en veille
+  ![](Captures/capture_2026-12-05_19-57-57.jpg)
+- [x] **Level_TrafficJam_01** — 2026-12-05 19:59 — pos (-3.0, 0.0, -2.7)
+  dans le prefa starroom : mettre les petites lumieres rouges au sol -> fait le 2026-12-05 (utilisateur)
+  ![](Captures/capture_2026-12-05_19-59-30.jpg)
+- [ ] **Level_LavaTrain02** — 2026-12-05 20:05 — pos (4.0, 0.4, 29.6)
+  la capture a reussi ? moitie victoryscale -> 2026-12-06 : jamais vu en build, en veille
+  ![](Captures/capture_2026-12-05_20-05-55.jpg)
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:08 — pos (3.3, 0.0, -9.9) — (build demo)
+  le pupitre de fin : le faire rouge, ou avec une tete de mort, qqchose pour signifier que c'et sspecial) et faire un ecran de victoires psecial en cas de "propre comme un sou neuf -texte a discuter ensemble) -> pupitre habille par l utilisateur le 2026-12-05 (ecran de victoire special : a voir avec le bilan)
+  ![](Captures/capture_2026-12-05_21-08-34.jpg)
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:09 — pos (3.8, 0.0, 0.2) — (build demo)
+  un pupitre tout pres, comme ça le joueuer ets forcé de l'activer tres tot. un second en vue, et un troisieme plus caché dzerriere (comme ça le player fait un tour complet). je parle de la premiere pahse ici -> fait par l utilisateur le 2026-12-05
+  ![](Captures/capture_2026-12-05_21-09-42.jpg)
+- [x] **Level_TrafficJam_04** — 2026-12-05 21:19 — pos (84.7, -0.4, 76.7) — (build demo)
+  nombre de detction sentinelle on s'en fout, par contre le nombre de fois ou y a survecu est plus interessant. une sorte de pourcnetage de survie aux detections. on peut rajouter dans cette page le nombre de niveaux reussis en un cycle, ainsi que ceux ou on a eu propre comme un sou neuf. -> fait le 2026-12-05 (bcaa34ac) : bilan = premier coup, un cycle, propre comme un sou neuf (niveaux avec ennemis), Sentinel Escape en %, morts ; ecrans de victoire Nettoyeur Supreme et Balai mortel
+  ![](Captures/capture_2026-12-05_21-19-04.jpg)

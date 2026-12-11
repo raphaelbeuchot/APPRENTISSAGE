@@ -89,6 +89,7 @@ public class SentinelShooter : MonoBehaviour
                 EnemyHealth coverEnemyHealth = hit.collider.GetComponent<EnemyHealth>();
                 if (coverEnemyHealth != null && !coverEnemyHealth.IsDead())
                 {
+                    SentinelDetector.RegisterEscape(human, "bouclier humain");
                     ShootEnemy(hit.collider.gameObject, coverEnemyHealth, "BOUCLIER HUMAIN", sentinelPos, hit.point, isHeadshot);
                     return;
                 }

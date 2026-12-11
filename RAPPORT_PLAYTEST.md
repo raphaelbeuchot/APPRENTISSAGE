@@ -162,7 +162,7 @@
 
 ### Western Canyon (`Level_WesternCanyon`)
 - [x] Porte à décaler : elle mange le décor (2026-12-01)
-- [ ] Échelles praticables
+- [x] Échelles praticables → **reporté après la démo** (2026-12-03), suivi dans `CE_QUI_RESTE_A_FAIRE.md` (section Niveaux)
 
 ### Trou normand (`Level_TrouNormand`)
 - [x] **Pupitre qui fait apparaître des dummies** (fait le 2026-12-01, version simplifiée par l'utilisateur : un dummy suspendu à une grue tombe au press, sans code) : un appui = un dummy apparaît au bout d'une pince accrochée au plafond (dans l'esprit du modèle de la poutre de Death Row I) ; appui suivant = la pince lâche le dummy, remonte, et redescend avec un nouveau dummy. Système le plus simple possible.
@@ -197,3 +197,82 @@
 - Boîtes de céréales cachées, sol des TransitionRooms, LevelMenu qui bave (`CE_QUI_RESTE_A_FAIRE.md`)
 - Écran de complétion, étoiles, secrets (`DIFFICULTE_ET_PARTIE.md`)
 - Nom du studio et du jeu (`SORTIE_DEMO.md`)
+
+---
+
+## Session du 2026-12-03 (partie complète de la démo)
+
+### Caution: Slippery Floor (`Level_Ice`)
+- [x] Faire disparaître le sol à la victoire (2026-12-03, utilisateur)
+
+### Strange Attractor (`Level_StrangeAttractor`)
+- [x] Faire disparaître le sol du bas à la victoire (2026-12-03, utilisateur)
+
+### Go with the flow (`Level_GoWithTheFlow01`)
+- [x] Le muret ne disparaît pas à la victoire (2026-12-03, utilisateur)
+
+### Death Row I (`Level_WesternFlow`)
+- [x] Retirer l'écume autour du pilier, dans le bassin (2026-12-03, utilisateur)
+
+### Flower Power I (`Level_Flower03`)
+- [x] Quads noirs mal placés, à droite et à gauche : les rapprocher de la caméra (2026-12-03, utilisateur)
+
+### Heart goes Broom (`Level_Acid_02`)
+- [x] Couper le son d'apparition des icônes d'ennemis (2026-12-03 : Icon Pop Sound à None sur `EnemyIconsContainer`, dans ce niveau seulement) ; musique du feu vert lancée par un TriggerAction (`SentinelCycleManager` : case Green Light Music After Trigger + `EnableGreenLightMusic`)
+- [x] Changer la musique du feu vert (2026-12-03, utilisateur)
+
+### AcidFloor I (`Level_Acid_01`)
+- [x] Réaction du public trop présente à cet endroit (16, 4, 33) ? Variation par override ? Vérifié le 2026-12-03 : même réglage que partout (aucun override de `CrowdReactionManager`), c'est le parcours qui fait s'arrêter souvent en fin d'alerte en vue de la sentinelle.
+- [x] L'ombre décalque (BlobShadow) se projette aussi sur l'étage du dessous, alors qu'elle est déjà sur le sol du joueur. **Réglé le 2026-12-03** : la boîte du Decal Projector s'arrête 0,6 m sous la surface trouvée par le raycast (`BlobShadow`, tous les niveaux)
+
+### Pit'em All (`Level_Pit'em All`)
+- [x] Le panneau de commentaires (CommentManager) semble plus haut qu'avant ; à vérifier dans tous les niveaux solo. **Réglé le 2026-12-03** : décalé depuis son passage dans CanvasBave (fa088872, 30/11), Pos Y rebaissé dans le prefab UI (tous les niveaux solo)
+- [x] Enfoncer dans le mur les marquees du couloir de droite (2026-12-03, utilisateur)
+
+### Western Canyon (`Level_WesternCanyon`)
+- [x] Un peu de friction sur le pont du fond à droite, pour y passer depuis la plateforme du fond (2026-12-03, utilisateur)
+- [x] `PostVictoryBounds` trop avancée vers −Z : la reculer de 2 ou 3 m (2026-12-03, utilisateur)
+
+### Multi : Race Lava (`Level_Race_Lava`)
+- [x] Enfoncer les marquees (2026-12-03, utilisateur)
+
+### Multi : Slippery Floor (`Level_Race_Slippery`)
+- [x] Enfoncer les marquees (2026-12-03, utilisateur)
+- [x] Vérifier que les ennemis sont bien branchés : RAS (2026-12-03), barres et vie comme dans les autres niveaux multi ; la différence venait du mode Easy
+
+### Multi : Race Void (`Level_Race_Void`)
+- [x] L'écran de pause s'affiche sous « Préparez-vous ». **Réglé le 2026-12-03** (tous les niveaux multi) : `MultiLevelStart` masque le Canvas de « Préparez-vous » pendant la pause
+
+### Multi : Coin Race Lava (`Level_CoinRace_Lava`)
+- [x] L'invite « appuyer sur X » quand on est attrapé s'affiche au centre, et pas seulement du côté du joueur concerné. **Réglé le 2026-12-03** (tous les niveaux multi) : `GameUIManager` duplique le texte, un par joueur, en bas au centre de son cadre (ScreenArea_J1 / J2), visible seulement si ce joueur est tenu ; solo inchangé
+
+### Multi : Coin Race Flower (`Level_CoinRace_Flower`)
+- [x] Vérifier toutes les musiques du feu vert en multi : Slippery Floor et Coin Race Flower gardaient `RedLightLoop_01` du prefab ; mis à `JingleNew_001` (courses) et `JingleNew_003` (Coin Race) le 2026-12-03
+
+---
+
+## Session du 2026-12-04 (partie sur un autre PC, 1920×1200 : tourne très bien)
+
+### Go with the flow (`Level_GoWithTheFlow01`)
+- [x] Vérifier le ralentissement sur un tapis : sur ConveyorBeltDG, le perso ralentissait à mi-chemin, seulement en marchant. **Réglé le 2026-12-04 par l'utilisateur** : le sol sous la première moitié du tapis (`Cube (30)`) était en layer Default, passé en Ground. **Vraie cause trouvée le 2026-12-04** : `Cube (25)`, muret invisible (collider sans rendu, layer Obstacle) qui empiétait de 20 cm sur le tapis à partir de x = 3,7 ; en marchant, le perso s’y appuyait et le frottement mangeait la vitesse du tapis. Supprimé avec `Cube (21)` et `Cube (15)` (autres colliders invisibles), `Cube (18)` passé en Ground (utilisateur).
+- [x] Plus de blob shadow ? (note F2, 2026-12-04 12:30, pos 1.4, 0, 1.7) (rÃ©glÃ© le 2026-12-04, utilisateur)
+
+### Lava Train II (`Level_LavaTrain02`)
+- [x] Ancien cadre TV affiché ? **Réglé le 2026-12-04** : surcharge de l’image du `CadreTV` (Vignette_002) sur l’instance d’UI, seule scène concernée ; Revert (utilisateur)
+
+### Trou normand (`Level_TrouNormand`)
+- [x] Les sons de la gear room arrivent trop tard : les entendre bien avant, pour une montée du volume plus douce ; et volume à baisser de 20 % (note F2). Réglé par l'utilisateur le 2026-12-04
+- [x] Baisser les sons de l'escalator de 30 % (note F2, 2026-12-04) (réglé par l'utilisateur le 2026-12-04)
+- [x] Son « ding » de l'ascenseur (`Ding Elevator.wav`) retravaillé par l'utilisateur le 2026-12-04
+
+### Rush Hour IV (boss)
+- [x] Le `MetalShutter` disparaît trop tard, il encombre la vue (réglé par l'utilisateur le 2026-12-04)
+- [x] Vérifier la taille des RoamingObstacles du cercle extérieur : un semble plus grand que les autres. Laissé tombé le 2026-12-04 : les 5 du grand cercle ont des réglages identiques (échelle, vitesse, poussée) ; à noter : (4) démarre à 0,375 du tour (les autres 0 / 0,25 / 0,5 / 0,75), (3) porte un script manquant (ancien `RoamingObstacleTrail`)
+
+### Multi : Race Lava (`Level_Race_Lava`)
+- [x] Les persos ont le spray (au moins dans ce niveau). **Réglé le 2026-12-04** : case Has Spray du `PlayerLoadout` cochée sur les deux joueurs dans Race Lava, Race Void, Coin Race Flower et Coin Race Lava (Slippery déjà sans) ; décochée partout, aucun spray en multi
+
+### Renvoyé dans `CE_QUI_RESTE_A_FAIRE.md`
+- Écran de victoire (félicitations, titres, enchaînement) : GAME DESIGN, « Victory — textes adaptatifs »
+- Pause sous l'écran de victoire, Échap et plein écran, « Press X » trop bas : BUGS
+- Son selon la caméra et pas le perso, désactiver le balai maintenu (LT) : POLISH

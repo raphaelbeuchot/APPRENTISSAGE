@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || DEMO_BUILD
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,9 +7,9 @@ using System.IO;
 using System.Text;
 
 // Notes de playtest : F2 met le jeu en pause et ouvre un champ de texte ; Entree enregistre, Echap annule.
-// Chaque note est ajoutee a NOTES_PLAYTEST.md (racine du repo en editeur, persistentDataPath en build de dev)
+// Chaque note est ajoutee a NOTES_PLAYTEST.md (racine du repo en editeur, persistentDataPath en build de dev ou demo)
 // avec la scene jouee, la date et la position du joueur au moment de l'appui sur F2.
-// S'installe tout seul au lancement (rien a poser dans les scenes), editeur et builds de dev seulement.
+// S'installe tout seul au lancement (rien a poser dans les scenes) : editeur, builds de dev et build demo (DEMO_BUILD, pour les testeurs).
 public class PlaytestNotes : MonoBehaviour
 {
     private const string FILE_NAME = "NOTES_PLAYTEST.md";
@@ -29,6 +29,14 @@ public class PlaytestNotes : MonoBehaviour
     private string confirmMessage;
     private float confirmUntil;
 
+    // Capture d'ecran prise a l'appui sur F2 (avant l'affichage du champ), ecrite seulement si la note est enregistree
+    private const string CAPTURES_FOLDER = "Captures";
+    private const int CAPTURE_MAX_WIDTH = 1280;
+    private const int CAPTURE_JPG_QUALITY = 75;
+    private Texture2D pendingCapture;
+    private string pendingCaptureName;
+    private bool opening;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
@@ -39,20 +47,52 @@ public class PlaytestNotes : MonoBehaviour
 
     void Update()
     {
-        if (!open && Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame)
-            Open();
+        if (!open && !opening && Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame)
+            StartCoroutine(CaptureThenOpen());
     }
 
     void OnDestroy()
     {
         // Ne jamais laisser le clavier coupe (arret du Play pendant la saisie)
         if (open) SetGameKeyboard(true);
+        PlaytestNotesState.IsOpen = false;
+        DiscardCapture();
     }
 
-    private void Open()
+    // La capture se lit en fin d'image : celle-ci est encore sans le champ de note (ouvert juste apres)
+    private System.Collections.IEnumerator CaptureThenOpen()
+    {
+        opening = true;
+        PlaytestNotesState.IsOpen = true; // des l appui : la capture se prend en fin d image
+        DateTime now = DateTime.Now;
+        yield return new WaitForEndOfFrame();
+
+        DiscardCapture();
+        try
+        {
+            pendingCapture = ScreenCapture.CaptureScreenshotAsTexture();
+            pendingCaptureName = "capture_" + now.ToString("yyyy-MM-dd_HH-mm-ss") + ".jpg";
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[PlaytestNotes] Capture impossible : " + e.Message);
+        }
+
+        opening = false;
+        Open(now);
+    }
+
+    private void DiscardCapture()
+    {
+        if (pendingCapture != null) Destroy(pendingCapture);
+        pendingCapture = null;
+        pendingCaptureName = null;
+    }
+
+    private void Open(DateTime now)
     {
         noteScene = SceneManager.GetActiveScene().name;
-        noteDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+        noteDate = now.ToString("yyyy-MM-dd HH:mm");
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         notePosition = player != null ? FormatPosition(player.transform.position) : "joueur introuvable";
 
@@ -69,8 +109,11 @@ public class PlaytestNotes : MonoBehaviour
     private void Close()
     {
         open = false;
+        PlaytestNotesState.IsOpen = false;
+        PlaytestNotesState.ClosedFrame = Time.frameCount;
         Time.timeScale = timeScaleBeforeOpen;
         SetGameKeyboard(true);
+        DiscardCapture(); // deja ecrite si la note a ete enregistree
     }
 
     private void SetGameKeyboard(bool enabled)
@@ -91,11 +134,15 @@ public class PlaytestNotes : MonoBehaviour
         if (note.Length == 0) return;
 
         string path = GetFilePath();
+        string captureLink = SaveCapture();
+
         StringBuilder sb = new StringBuilder();
         if (!File.Exists(path))
-            sb.Append("# Notes de playtest\n\n> Prises en jeu avec F2 (PlaytestNotes). Boite de reception : a trier dans RAPPORT_PLAYTEST.md.\n\n");
+            sb.Append("# Notes de playtest\n\n> Prises en jeu avec F2. Captures d'ecran dans le dossier Captures.\n\n");
         sb.Append("- [ ] **").Append(noteScene).Append("** — ").Append(noteDate).Append(" — ").Append(notePosition).Append('\n');
         sb.Append("  ").Append(note).Append('\n');
+        if (captureLink != null)
+            sb.Append("  ![](").Append(captureLink).Append(")\n");
 
         try
         {
@@ -111,7 +158,60 @@ public class PlaytestNotes : MonoBehaviour
         confirmUntil = Time.realtimeSinceStartup + CONFIRM_DURATION;
     }
 
-    // Editeur : racine du repo (parent du dossier Assets). Build de dev : dossier de sauvegarde du jeu.
+    // JPG reduit (CAPTURE_MAX_WIDTH de large au plus) dans Captures/ a cote du fichier de notes.
+    // Renvoie le lien relatif a ecrire dans la note, ou null si pas de capture.
+    private string SaveCapture()
+    {
+        if (pendingCapture == null) return null;
+        try
+        {
+            Texture2D source = pendingCapture;
+            Texture2D resized = null;
+            if (source.width > CAPTURE_MAX_WIDTH)
+            {
+                int w = CAPTURE_MAX_WIDTH;
+                int h = Mathf.RoundToInt(source.height * (w / (float)source.width));
+                RenderTexture rt = RenderTexture.GetTemporary(w, h, 0);
+                Graphics.Blit(source, rt);
+                RenderTexture previous = RenderTexture.active;
+                RenderTexture.active = rt;
+                resized = new Texture2D(w, h, TextureFormat.RGB24, false);
+                resized.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                resized.Apply();
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(rt);
+                source = resized;
+            }
+
+            byte[] jpg = source.EncodeToJPG(CAPTURE_JPG_QUALITY);
+            if (resized != null) Destroy(resized);
+
+            string folder = Path.Combine(GetFolder(), CAPTURES_FOLDER);
+            Directory.CreateDirectory(folder);
+            File.WriteAllBytes(Path.Combine(folder, pendingCaptureName), jpg);
+            return CAPTURES_FOLDER + "/" + pendingCaptureName;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[PlaytestNotes] Capture non enregistree : " + e.Message);
+            return null;
+        }
+    }
+
+    // Ouvre le dossier des notes dans l'Explorateur (bouton sous le champ, pour les testeurs)
+    private static void OpenFolder()
+    {
+        string folder = GetFolder();
+        Directory.CreateDirectory(folder);
+        Application.OpenURL("file:///" + folder.Replace('\\', '/'));
+    }
+
+    private static string GetFolder()
+    {
+        return Path.GetDirectoryName(GetFilePath());
+    }
+
+    // Editeur : racine du repo (parent du dossier Assets). Build de dev ou demo : dossier de sauvegarde du jeu.
     private static string GetFilePath()
     {
 #if UNITY_EDITOR
@@ -153,10 +253,18 @@ public class PlaytestNotes : MonoBehaviour
             }
         }
 
-        GUILayout.BeginArea(new Rect(width * 0.5f - 300, 40, 600, 90), GUI.skin.box);
+        GUILayout.BeginArea(new Rect(width * 0.5f - 300, 40, 600, 120), GUI.skin.box);
         GUILayout.Label("NOTE  —  " + noteScene + "  —  " + notePosition + "    (Entree : enregistrer, Echap : annuler)");
         GUI.SetNextControlName(FIELD_NAME);
         text = GUILayout.TextField(text, GUILayout.Height(28));
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("Ouvrir le dossier des notes", GUILayout.Width(220)))
+        {
+            OpenFolder();
+            focusPending = true; // le clic a retire le focus du champ
+        }
+        GUILayout.EndHorizontal();
         GUILayout.EndArea();
 
         if (focusPending)

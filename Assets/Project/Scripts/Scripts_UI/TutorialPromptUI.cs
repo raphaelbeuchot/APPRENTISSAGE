@@ -130,6 +130,8 @@ public class TutorialPromptUI : MonoBehaviour
 
         while (true)
         {
+            if (PlaytestNotesState.BlocksInput) { yield return null; continue; } // F2 et note de playtest
+
             bool inputDetected = false;
 
             if (Input.anyKeyDown || Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))

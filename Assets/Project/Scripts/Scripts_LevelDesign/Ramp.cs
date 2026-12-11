@@ -43,6 +43,10 @@ public class Ramp : MonoBehaviour
     [Tooltip("Angle de la pente, en degres (en virage : sur la ligne mediane). Recalcule si Size By = Longueur " +
              "ou en virage.")]
     [Range(1f, 80f)] public float angle = 14f;
+    [Tooltip("0 = pente droite. Vers 1 : pente en S, plus douce au pied et en haut, plus raide au milieu " +
+             "(meme hauteur, meme longueur ; Angle = pente moyenne). Dalle : epaisseur mesuree perpendiculairement " +
+             "a la pente en chaque point ; coupe Horizontale au pied = pointe longue et fine (la dalle sort du sol).")]
+    [Range(0f, 1f)] public float adoucissement = 0f;
     [Min(0.01f)] public float width = 2f;
 
     [Header("Virage")]
@@ -155,10 +159,32 @@ public class Ramp : MonoBehaviour
     }
 
     // Decalage vertical entre dessus et dessous de la dalle (epaisseur perpendiculaire / cos de l'angle).
+    // Adoucie : pente des bouts (la meme au pied et en haut), plus douce que la pente moyenne.
     float SlabDrop(float r)
     {
         float l = RunFor(r);
-        return Mathf.Max(0.01f, thickness) * Mathf.Sqrt(l * l + r * r) / l;
+        if (!IsEased) return Mathf.Max(0.01f, thickness) * Mathf.Sqrt(l * l + r * r) / l;
+        float m = EaseSlope(0f) * r / l;
+        return Mathf.Max(0.01f, thickness) * Mathf.Sqrt(1f + m * m);
+    }
+
+    // ---------------------------------------------------------------- Adoucissement
+
+    bool IsEased => adoucissement > 0.0001f;
+
+    // Hauteur relative (0-1) a la fraction t de la longueur : melange entre la droite et un S (smoothstep).
+    float Ease(float t)
+    {
+        t = Mathf.Clamp01(t);
+        return Mathf.Lerp(t, t * t * (3f - 2f * t), Mathf.Clamp01(adoucissement));
+    }
+
+    // Derivee de Ease : 1 = pente moyenne ; aux bouts 1 - adoucissement, au milieu 1 + adoucissement / 2.
+    float EaseSlope(float t)
+    {
+        t = Mathf.Clamp01(t);
+        float k = Mathf.Clamp01(adoucissement);
+        return (1f - k) + k * 6f * t * (1f - t);
     }
 
     // Hauteur de la boite englobante pour un denivele donne (voir BuildProfile).
@@ -333,6 +359,11 @@ public class Ramp : MonoBehaviour
 
     void BuildMesh(Mesh mesh)
     {
+        if (IsEased)
+        {
+            BuildEasedMesh(mesh);
+            return;
+        }
         List<Vector2> prof = BuildProfile();
         List<float> stations = BuildStations(prof);
         int n = prof.Count;
@@ -413,6 +444,24 @@ public class Ramp : MonoBehaviour
             perimeter += len;
         }
 
+        BuildFlanksAndFinish(mesh, prof, stations, verts, normals, uv0, uv2, faceTris, edgeTris);
+    }
+
+    // Flancs (a chaque station, un segment vertical entre le bas et le haut du profil), pivot, ecriture du mesh.
+    // Le profil doit etre coupe une seule fois par une verticale (dessus puis dessous) : vrai pour la rampe droite
+    // comme pour la rampe adoucie.
+    void BuildFlanksAndFinish(Mesh mesh, List<Vector2> prof, List<float> stations, List<Vector3> verts,
+        List<Vector3> normals, List<Vector2> uv0, List<Vector2> uv2, List<int> faceTris, List<int> edgeTris)
+    {
+        Vector2 pMin = prof[0], pMax = prof[0];
+        foreach (Vector2 q in prof)
+        {
+            pMin = Vector2.Min(pMin, q);
+            pMax = Vector2.Max(pMax, q);
+        }
+        Vector2 pSize = pMax - pMin;
+        float hw = HalfWidth;
+
         // Flancs : a chaque station, un segment vertical entre le bas et le haut du profil.
         for (int side = -1; side <= 1; side += 2)
         {
@@ -476,6 +525,229 @@ public class Ramp : MonoBehaviour
         mesh.RecalculateBounds();
     }
 
+    // ---------------------------------------------------------------- Mesh adouci
+
+    // Facettes du S sur la longueur (en plus de celles du virage).
+    const int easeSegments = 24;
+
+    // Rampe adoucie. Dessus = courbe (s, rise * Ease(s / l)) ; dessous : Pleine = sol, Dalle = dessus decale de
+    // l'epaisseur le long de sa normale, puis coupe aux bouts :
+    //   pied Verticale   : dessous prolonge en ligne droite jusqu'a s = 0 (sous le sol) ;
+    //   pied Horizontale : dessous coupe au niveau du sol (y = 0), le reste en dessous est retire ;
+    //   haut Verticale   : dessous coupe en s = l ;
+    //   haut Horizontale : dessous prolonge en ligne droite jusqu'a la hauteur du haut, si ca reste raisonnable
+    //                      (pente des bouts trop douce : coupe Verticale a la place).
+    // Profil = dessus (pied -> haut) puis dessous (haut -> pied) ; les bouts sont les segments qui les relient.
+    void BuildEasedMesh(Mesh mesh)
+    {
+        float h = rise;
+        float l = RunFor(rise);
+        float th = Mathf.Max(0.01f, thickness);
+
+        List<float> samples = new List<float>();
+        for (int i = 0; i <= easeSegments; i++) samples.Add(l * i / easeSegments);
+        samples = MergeTurnStations(samples, 0f, l);
+
+        List<Vector2> top = new List<Vector2>(), topN = new List<Vector2>();
+        foreach (float s in samples)
+        {
+            Vector2 dir = new Vector2(1f, h * EaseSlope(s / l) / l).normalized;
+            top.Add(new Vector2(s, h * Ease(s / l)));
+            topN.Add(new Vector2(-dir.y, dir.x));
+        }
+
+        List<Vector2> bot = new List<Vector2>(), botN = new List<Vector2>();
+        if (body == Body.Pleine)
+        {
+            foreach (float s in samples)
+            {
+                bot.Add(new Vector2(s, 0f));
+                botN.Add(Vector2.down);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < top.Count; i++)
+            {
+                bot.Add(top[i] - topN[i] * th);
+                botN.Add(-topN[i]);
+            }
+            if (startCut == Cut.Verticale || !CutStartAtGround(bot, botN))
+                ExtendStartToVertical(bot, botN, topN[0]);
+            if (endCut == Cut.Verticale || !ExtendEndToTop(bot, botN, topN[topN.Count - 1], h, l))
+                CutEndAtVertical(bot, botN, l);
+        }
+
+        // Profil ferme (sens horaire : dessus vers +s, dessous vers -s), pour les flancs.
+        List<Vector2> prof = new List<Vector2>(top);
+        for (int i = bot.Count - 1; i >= 0; i--) prof.Add(bot[i]);
+        List<float> stations = BuildStations(prof);
+
+        List<Vector3> verts = new List<Vector3>();
+        List<Vector3> normals = new List<Vector3>();
+        List<Vector2> uv0 = new List<Vector2>();
+        List<Vector2> uv2 = new List<Vector2>();
+        List<int> faceTris = new List<int>();
+        List<int> edgeTris = new List<int>();
+        float perimeter = 0f;
+
+        // Pourtour, dans l'ordre du profil : dessus, bout d'arrivee, dessous, bout de depart.
+        EmitStrip(top, topN, faceTris, ref perimeter, verts, normals, uv0, uv2);
+        EmitFace(top[top.Count - 1], bot[bot.Count - 1], stations, edgeTris, ref perimeter, verts, normals, uv0, uv2);
+        List<Vector2> botRev = new List<Vector2>(bot), botNRev = new List<Vector2>(botN);
+        botRev.Reverse();
+        botNRev.Reverse();
+        EmitStrip(botRev, botNRev, faceTris, ref perimeter, verts, normals, uv0, uv2);
+        EmitFace(bot[0], top[0], stations, edgeTris, ref perimeter, verts, normals, uv0, uv2);
+
+        BuildFlanksAndFinish(mesh, prof, stations, verts, normals, uv0, uv2, faceTris, edgeTris);
+    }
+
+    // Ajoute les facettes du virage entre a et b aux abscisses donnees (triees, sans doublons).
+    List<float> MergeTurnStations(List<float> st, float a, float b)
+    {
+        if (IsCurved)
+        {
+            float step = CenterRadius * (Mathf.PI * 0.5f) / segmentsPer90;
+            int count = Mathf.Min(4096, Mathf.FloorToInt((b - a) / step));
+            for (int k = 1; k <= count; k++) st.Add(a + k * step);
+        }
+        st.Sort();
+        List<float> unique = new List<float>();
+        foreach (float s in st)
+            if (unique.Count == 0 || s - unique[unique.Count - 1] > 1e-4f) unique.Add(s);
+        return unique;
+    }
+
+    // Pied Horizontale : le dessous commence la ou il remonte au niveau du sol. Faux si jamais (dalle trop epaisse).
+    static bool CutStartAtGround(List<Vector2> bot, List<Vector2> botN)
+    {
+        int j = 0;
+        while (j < bot.Count && bot[j].y < 0f) j++;
+        if (j == 0) return true;
+        if (j >= bot.Count) return false;
+        Vector2 a = bot[j - 1], b = bot[j];
+        Vector2 p = Vector2.Lerp(a, b, (0f - a.y) / (b.y - a.y));
+        Vector2 n = botN[j];
+        bot.RemoveRange(0, j);
+        botN.RemoveRange(0, j);
+        bot.Insert(0, p);
+        botN.Insert(0, n);
+        return true;
+    }
+
+    // Pied Verticale : dessous prolonge vers l'arriere, dans la pente du pied, jusqu'a s = 0.
+    static void ExtendStartToVertical(List<Vector2> bot, List<Vector2> botN, Vector2 n0)
+    {
+        if (bot[0].x <= 1e-5f) return;
+        Vector2 dir = new Vector2(n0.y, -n0.x); // tangente du pied, vers +s
+        float m = dir.x > 1e-5f ? dir.y / dir.x : 0f;
+        bot.Insert(0, new Vector2(0f, bot[0].y - bot[0].x * m));
+        botN.Insert(0, botN[0]);
+    }
+
+    // Haut Verticale : dessous coupe en s = l.
+    static void CutEndAtVertical(List<Vector2> bot, List<Vector2> botN, float l)
+    {
+        int j = bot.Count - 1;
+        while (j > 0 && bot[j].x > l + 1e-5f) j--;
+        if (j == bot.Count - 1) return;
+        Vector2 a = bot[j], b = bot[j + 1];
+        Vector2 p = Vector2.Lerp(a, b, (l - a.x) / Mathf.Max(1e-6f, b.x - a.x));
+        Vector2 n = botN[j];
+        bot.RemoveRange(j + 1, bot.Count - j - 1);
+        botN.RemoveRange(j + 1, botN.Count - j - 1);
+        bot.Add(p);
+        botN.Add(n);
+    }
+
+    // Haut Horizontale : dessous prolonge en ligne droite (pente du haut) jusqu'a la hauteur du haut, dans le bloc
+    // de la plateforme. Faux si la pente du haut est trop douce (prolongement plus long que la moitie de la rampe).
+    static bool ExtendEndToTop(List<Vector2> bot, List<Vector2> botN, Vector2 n1, float h, float l)
+    {
+        Vector2 dir = new Vector2(n1.y, -n1.x);
+        if (dir.y < 1e-4f) return false;
+        Vector2 last = bot[bot.Count - 1];
+        float dx = (h - last.y) * dir.x / dir.y;
+        if (dx > l * 0.5f) return false;
+        bot.Add(new Vector2(last.x + dx, h));
+        botN.Add(botN[botN.Count - 1]);
+        return true;
+    }
+
+    // Bande du pourtour le long d'une suite de points du profil, normales lissees (n2 = normale dans le profil).
+    void EmitStrip(List<Vector2> pts, List<Vector2> n2s, List<int> tris, ref float perimeter, List<Vector3> verts,
+        List<Vector3> normals, List<Vector2> uv0, List<Vector2> uv2)
+    {
+        int count = pts.Count;
+        if (count < 2) return;
+        float[] cumul = new float[count];
+        for (int i = 1; i < count; i++) cumul[i] = cumul[i - 1] + Vector2.Distance(pts[i - 1], pts[i]);
+        float len = cumul[count - 1];
+        if (len < 1e-5f) return;
+
+        float hw = HalfWidth;
+        int first = verts.Count;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 q = pts[i];
+            Vector2 n2 = n2s[i];
+            Vector2 d = new Vector2(n2.y, -n2.x); // tangente dans le profil (le signe ne compte pas)
+            Vector3 tan = Tangent(q.x);
+            Vector3 wanted = tan * n2.x + Vector3.up * n2.y;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float x = side * hw;
+                Vector3 nrm = (tan * -d.y + Vector3.up * (Stretch(x) * d.x)).normalized;
+                if (Vector3.Dot(nrm, wanted) < 0f) nrm = -nrm;
+                verts.Add(Map(q.x, q.y, x));
+                normals.Add(nrm);
+                uv0.Add(new Vector2(x, perimeter + cumul[i]));
+                uv2.Add(new Vector2(side < 0 ? 0f : 1f, cumul[i] / len));
+            }
+        }
+        for (int j = 0; j < count - 1; j++)
+        {
+            int v0 = first + j * 2;
+            AddTri(tris, verts, v0, v0 + 1, v0 + 3, normals[v0]);
+            AddTri(tris, verts, v0, v0 + 3, v0 + 2, normals[v0]);
+        }
+        perimeter += len;
+    }
+
+    // Bout plat de a vers b (profil en sens horaire : exterieur a gauche du sens de parcours), decoupe aux stations
+    // (bouts horizontaux en virage).
+    void EmitFace(Vector2 a, Vector2 b, List<float> stations, List<int> tris, ref float perimeter, List<Vector3> verts,
+        List<Vector3> normals, List<Vector2> uv0, List<Vector2> uv2)
+    {
+        Vector2 dir = b - a;
+        float len = dir.magnitude;
+        if (len < 1e-5f) return;
+        Vector2 n2 = new Vector2(-dir.y, dir.x) / len;
+
+        List<float> ts = new List<float> { 0f };
+        if (Mathf.Abs(dir.x) > 1e-5f)
+        {
+            List<float> inner = new List<float>();
+            foreach (float s in stations)
+            {
+                float t = (s - a.x) / dir.x;
+                if (t > 1e-4f && t < 1f - 1e-4f) inner.Add(t);
+            }
+            inner.Sort();
+            ts.AddRange(inner);
+        }
+        ts.Add(1f);
+
+        List<Vector2> pts = new List<Vector2>(), ns = new List<Vector2>();
+        foreach (float t in ts)
+        {
+            pts.Add(Vector2.Lerp(a, b, t));
+            ns.Add(n2);
+        }
+        EmitStrip(pts, ns, tris, ref perimeter, verts, normals, uv0, uv2);
+    }
+
     // ---------------------------------------------------------------- Bords (pour EdgeLights)
 
     // Longueur de la surface de marche, sur la ligne mediane.
@@ -489,8 +761,11 @@ public class Ramp : MonoBehaviour
     {
         float l = RunFor(rise);
         float x = side * (HalfWidth + outward);
-        localPos = Map(s, rise * s / l + up, x) - pivotOffset;
-        forward = (Tangent(s) * Stretch(x) + Vector3.up * (rise / l)).normalized;
+        // Rampe adoucie : hauteur et pente du S (identiques a la droite quand l'adoucissement est a 0).
+        float y = IsEased ? rise * Ease(s / l) : rise * s / l;
+        float slope = IsEased ? rise * EaseSlope(s / l) / l : rise / l;
+        localPos = Map(s, y + up, x) - pivotOffset;
+        forward = (Tangent(s) * Stretch(x) + Vector3.up * slope).normalized;
     }
 
     // Ajoute le triangle dans le sens qui le rend visible du cote de la normale voulue ; ignore les triangles plats

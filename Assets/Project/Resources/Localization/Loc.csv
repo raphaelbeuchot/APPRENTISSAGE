@@ -1,7 +1,7 @@
 bloc,clé,EN,FR,contexte,source,note
 Niveaux,level.showtime,It's Show Time !,C'est l'heure du show !,Nom (sélection de niveau) + titre de lancement,LevelCatalog : It's Show Time (levelName + launchText),
-Niveaux,level.ice.name,Caution floor slippery,"Attention, sol glissant",Nom dans la sélection de niveau,LevelCatalog : Ice (levelName),EN à reformuler ? (« Caution: Slippery Floor »)
-Niveaux,level.ice.launch,Caution Wet Floor,"Attention, sol glissant",Titre de lancement,LevelCatalog : Ice (launchText),
+Niveaux,level.ice.name,Caution: Slippery Floor,"Attention, sol glissant",Nom dans la sélection de niveau,LevelCatalog : Ice (levelName),EN à reformuler ? (« Caution: Slippery Floor »)
+Niveaux,level.ice.launch,Caution: Slippery Floor,"Attention, sol glissant",Titre de lancement,LevelCatalog : Ice (launchText),
 Niveaux,level.spin,Go for a Spin !,C'est parti pour un tour,Nom + titre de lancement,LevelCatalog : Go For a Spin (levelName + launchText),léger jeu de mots (spin = tourner)
 Niveaux,level.hurdles,Handle Hurdles,Défaire le mur,Nom + titre de lancement,LevelCatalog : HandleHurdles (levelName + launchText),
 Niveaux,level.attractor,Strange Attractor,Attracteur étrange,Nom + titre de lancement,LevelCatalog : StrangeAttractor (levelName + launchText),
@@ -16,7 +16,7 @@ Niveaux,level.flower1.name,Flower Power I,Flower Power I,Nom dans la sélection 
 Niveaux,level.flower2.name,Flower Power II,Flower Power II,Nom dans la sélection de niveau,"LevelCatalog : Flower01 (levelName), 2e Flower du jeu",
 Niveaux,level.flower3.name,Flower Power III,Flower Power III,Nom dans la sélection de niveau,"LevelCatalog : Flower02 (levelName), 3e Flower du jeu",
 Niveaux,level.flower.launch,Flower Power !,Flower Power,Titre de lancement,"LevelCatalog : Flower01, Flower02, Flower03 (launchText)",Flower03 écrit sans « ! » : harmonisé ici
-Niveaux,level.tomato,TomaThrow,,Nom + titre de lancement,LevelCatalog : TomatoFest_01 (levelName + launchText),jeu de mots : à trouver
+Niveaux,level.tomato,TomaThrow,Tomatattaque !,Nom + titre de lancement,LevelCatalog : TomatoFest_01 (levelName + launchText),jeu de mots : à trouver
 Niveaux,level.lava1.name,Lava Train I,Magma Mia I,Nom dans la sélection de niveau,LevelCatalog : LavaTrain01 (levelName),
 Niveaux,level.lava2.name,Lava Train II,Magma Mia II,Nom dans la sélection de niveau,LevelCatalog : LavaTrain02 (levelName),
 Niveaux,level.lava3.name,Lava Train III,Magma Mia III,Nom dans la sélection de niveau,LevelCatalog : LavaTrain03 (levelName),
@@ -33,7 +33,7 @@ Niveaux,level.void.name,Void I,L'appel du vide,Nom dans la sélection de niveau,
 Niveaux,level.void.launch,Call of the Void,L'appel du vide,Titre de lancement + nom de niveau dans le menu multi,LevelCatalog : Casino (launchText) + MultiStart (Lvl003),
 Menus,menu.newgame,New Game,Nouvelle partie,Menu principal,MainMenu (New Game),
 Menus,menu.solo,Solo,Solo,Menu principal,MainMenu (SoloTxt),
-Menus,menu.multi,Multiplayer,Multijoueur,Menu principal,MainMenu (MultiTxt),
+Menus,menu.multi,Two-Player Versus,Versus deux joueurs,Menu principal,MainMenu (MultiTxt),"EN traduit par Claude, à relire (2026-12-04)"
 Menus,menu.quitgame,Quit Game,Quitter le jeu,Menu principal,MainMenu (QuitGameTxt),
 Menus,common.continue,Continue,Continuer,Menu principal + menu pause,"MainMenu (ContinueTxt), UI.prefab + UI_Multi.prefab (Continue, ContinueText)",
 Menus,common.options,Options,Options,Menu principal + menu pause,"MainMenu (OptionsTxt), UI.prefab + UI_Multi.prefab (Options)",
@@ -56,6 +56,7 @@ Options,options.audio,Audio,Audio,Options : ligne audio,OptionsPanelUI.cs,
 Options,options.language,Language     {0},Langue     {0},Options : choix de la langue,à créer,nouveau texte pour le choix de langue
 Options,options.lang.en,English,English,Options : valeur,à créer,nom de chaque langue écrit dans sa propre langue
 Options,options.lang.fr,Français,Français,Options : valeur,à créer,
+Options,options.resolution,Resolution     {0},Résolution     {0},Options : choix de la résolution,OptionsPanelUI.cs,phrase assemblée dans le code : {0} = largeur x hauteur (ex. 1920 x 1200)
 Jeu,hud.mash,Press [MashEscape] !,Appuyez sur [MashEscape] !,HUD : quand un ennemi vous attrape,UI.prefab + UI_Multi.prefab (MashText),
 Jeu,hud.climb,CLIMB:\nHold direction + [Interact],GRIMPER :\nMaintenir direction + [Interact],HUD : invite d'escalade,UI.prefab (ClimbPrompt),déjà en français dans le jeu
 Jeu,hud.stress,Stress  {0}%,Stress  {0} %,HUD : jauge de la sentinelle,CyclePressureGaugeUI.cs,phrase assemblée dans le code ; objet inactif dans le prefab : visible en jeu ?
@@ -95,27 +96,41 @@ Tutos,tuto.broomattack,Press [BroomAttack] to\nhit with the broom,Appuyez sur [B
 Tutos,trounormand.quit,Press A to quit,A pour quitter,TrouNormand : quitter un écran,TrouNormand (AnyButtonText),déjà en français dans le jeu ; objet inactif au départ
 Multi,multi.getready,Get ready,Préparez-vous,Avant le compte à rebours,MultiLevelStart.cs (+ 4 scènes multi),
 Multi,multi.victory,VICTORY,VICTOIRE,Fin de manche : gagnant,MultiRaceManager.cs + MultiCoinRaceManager.cs,
-Multi,multi.lose,YOU LOSE,PERDU,Fin de manche : perdant,MultiRaceManager.cs + MultiCoinRaceManager.cs,
+Multi,multi.lose,DEFEAT,DÉFAITE,Fin de manche : perdant,MultiRaceManager.cs + MultiCoinRaceManager.cs,
 Multi,multi.tie,TIE,ÉGALITÉ,Fin de manche : égalité,MultiRaceManager.cs + MultiCoinRaceManager.cs,écrit « EX AEQUO » dans le jeu
-Multi,multi.matchwon.left,LEFT WINS THE MATCH,LA GAUCHE GAGNE LE MATCH,Fin du match,MultiRaceManager.cs,aujourd'hui « LEFT » + « WINS THE MATCH » : deux phrases complètes
-Multi,multi.matchwon.right,RIGHT WINS THE MATCH,LA DROITE GAGNE LE MATCH,Fin du match,MultiRaceManager.cs,
+Multi,multi.matchwon.left,PLAYER 1 WINS THE MATCH,JOUEUR 1 GAGNE LE MATCH,Fin du match (score final ajouté dessous par le code),MultiRaceManager.cs + MultiCoinRaceManager.cs,
+Multi,multi.matchwon.right,PLAYER 2 WINS THE MATCH,JOUEUR 2 GAGNE LE MATCH,Fin du match (score final ajouté dessous par le code),MultiRaceManager.cs + MultiCoinRaceManager.cs,
+Multi,multi.matchdraw,DRAW GAME,MATCH NUL,Fin du match : match nul (les deux atteignent les manches à gagner sur une manche nulle),MultiCoinRaceManager.cs,
 Multi,multi.firstto,First to {0},Premier à {0},Menu multi : nombre de manches,MultiStartUI.cs + MultiStart (First to 5 / First to 10),« < … > » autour de la valeur personnalisée : ajouté par le code
 Multi,multi.minutes,{0} min,{0} min,Menu multi : durée,MultiStartUI.cs + MultiStart (1min / 3min / 5min),
 Multi,multi.custom,Custom,Personnalisé,Menu multi,MultiStartUI.cs + MultiStart (Custom),
+Multi,multi.roundlength,Round length,Durée d'une manche,Menu multi Coin Race : ligne durée (valeur réglée gauche/droite),MultiStartUI.cs,Libellé seul : points et valeur ajoutés par le code
+Multi,multi.roundcount,Rounds to win,Manches à gagner,Menu multi Coin Race : ligne manches à gagner (Race et Coin Race : premier à N),MultiStartUI.cs,Libellé seul : points et valeur ajoutés par le code
 Multi,multi.mode.coinrace,Coin Race,Course aux pièces,Menu multi : mode de jeu,MultiStart (Coin Race),
 Multi,multi.mode.reachdoor,Reach the Door,Atteindre la porte,Menu multi : mode de jeu,MultiStart (Reach the Door Versus),
 Multi,multi.level.lavalevel,Lava Pools,Bassins de lave,Menu multi : niveau (Coin Race),"MultiStart (Lvl001, menu Coin Race) → Level_CoinRace_Lava",
 Multi,multi.level.lavafloor,Lava Floor,Sol de lave,Menu multi : niveau,MultiStart (Lvl001),
-Multi,multi.level.slippery,Slippery Tricky,,Menu multi : niveau,MultiStart (Lvl002),jeu de mots : à trouver
+Multi,multi.level.slippery,Slippery Floor,Sol glissant,Menu multi : niveau,MultiStart (Lvl002),jeu de mots : à trouver
 Multi,multi.level.flowerlevel,Rotating Flowers,Fleurs tournantes,Menu multi : niveau (Coin Race),"MultiStart (Lvl002, menu Coin Race) → Level_CoinRace_Flower",
-Touches,input.leftShift,Left Shift,,Nom de touche clavier dans les textes [Action],InputPrompts.cs,remplace le nom donné par Unity ; FR à écrire (ex. Maj gauche ?)
+Touches,input.leftShift,Left Shift,Maj gauche,Nom de touche clavier dans les textes [Action],InputPrompts.cs,remplace le nom donné par Unity ; FR à écrire (ex. Maj gauche ?)
 Touches,input.scroll/y,Scroll Wheel,la molette,Nom de touche souris dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick/x,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,regarder (Look)
-Options,difficulty.easy.desc,- The sentinel kills in two hits,- La sentinelle tue en deux coups,Légende du choix de difficulté (Easy en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),
-Options,difficulty.normal.desc,- The sentinel kills in two hits\n- Enemies have twice the health,- La sentinelle tue en deux coups\n- Les ennemis ont deux fois plus de vie,Légende du choix de difficulté (Normal en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),
-Options,difficulty.hard.desc,- The sentinel kills in one hit\n- Enemies have twice the health,- La sentinelle tue en un coup\n- Les ennemis ont deux fois plus de vie,Légende du choix de difficulté (Hard en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),
+Options,difficulty.easy.desc,Enemy health is halved,La vie des ennemis est divisée par deux,Légende du choix de difficulté (Easy en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"EN traduit par Claude, à relire (2026-12-04)"
+Options,difficulty.normal.desc,,,Légende du choix de difficulté (Normal en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),vide : rien affiché en Normal (2026-12-04)
+Options,difficulty.hard.desc,The sentinel kills in one hit,La sentinelle tue en un coup,Légende du choix de difficulté (Hard en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"EN traduit par Claude, à relire (2026-12-04)"
 Tutos,tuto.toggle,Press [ToggleCameraView]\nto switch camera,Appuyez sur [ToggleCameraView]\npour changer de caméra,Panneau dans le niveau,StrangeAttractor (TMP_ToggleCamera),"texte de la scène : « Press B », mauvais bouton (Y à la manette)"
+Menus,menu.altenter,Alt + Enter to toggle display mode,Alt + Entrée pour basculer le mode d'affichage,Menu principal : rappel en bas de l'écran Solo / Versus,MainMenu (texte avec LocalizedText),"EN traduit par Claude, à relire (2026-12-05)"
+Fin de niveau,victory.clean,Supreme Cleaner!,Nettoyeur Suprême !,"Écran de victoire : titre, tous les ennemis nettoyés (avant Tous morts et Premier coup)",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.clean.sub,You swept the whole set clean!,Vous avez entièrement balayé le plateau !,"Écran de victoire : sous-texte (clignote), avec victory.clean",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.alldead,No mercy!,Sans pitié !,"Écran de victoire : titre, toutes les icônes d'ennemis au moins mortes (avant Premier coup)",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.alldead.sub,All enemies have been eliminated.,Tous les ennemis ont été éliminés.,"Écran de victoire : sous-texte (clignote), avec victory.alldead",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de partie,endrun.singlecycle,Levels cleared in a single cycle,Niveaux réussis en un cycle,Écran bilan : valeur « 5/22 »,EndRunSummaryUI.cs,"FR repris de la note F2 de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de partie,endrun.clean,Cleaning rate,Taux de nettoyage,"Écran bilan : valeur « 64 % » = ennemis nettoyés / tous les ennemis (nettoyés + tués + vivants), essai réussi de chaque niveau ; « - » sans ennemi",EndRunSummaryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de partie,endrun.escapes,Sentinel Escape,Taux d'esquive,"Écran bilan : valeur « 87 % » = tirs de sentinelle esquivés (couvert, bouclier humain, fin de phase) / (esquivés + reçus), tous les essais ; « - » sans tir",EndRunSummaryUI.cs,FR de l'utilisateur ; EN = titre de l'utilisateur ; remplace endrun.detections à l'écran
+Fin de niveau,victory.pioneer,Speedrunner!,Speedrunner !,"Écran de victoire : titre, niveau fini en un cycle alors que le catalogue ne le prévoit pas (case Single Cycle Possible décochée), à la place de victory.rocket",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.pioneer.sub,What's your secret?,Quel est votre secret ?,"Écran de victoire : sous-texte (clignote), avec victory.pioneer",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.skip,Hold [Interact] to skip,Maintenir [Interact] pour passer,"Après l'écran de victoire, centré en bas à la place du CommentPanel (niveaux cochés Passer dans le catalogue) : appui long, saute jusqu'au fondu au noir. [Interact] = X manette / E clavier",PostVictorySkipUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
 ,,,,,,
 Fin de niveau,level.showtime.exit,"Well done, you've got the idea.",Bravo ! Vous avez compris le jeu.,Porte de la TransitionRoom (texte de sortie),LevelCatalog : It's Show Time (exitText),"EN traduit par Claude, à relire"
 Fin de niveau,level.ice.exit,,,Porte de la TransitionRoom (texte de sortie),LevelCatalog : Ice (exitText),"EN traduit par Claude, à relire"
@@ -143,4 +158,8 @@ Fin de partie,endrun.firsttry,Levels cleared on the first try,Niveaux réussis d
 Fin de partie,endrun.detections,Sentinel detections,Nombre de détections sentinelle,"Écran bilan : ligne 2, total des détections (essai réussi de chaque niveau)",EndRunSummaryUI.cs,"EN proposé par Claude, à relire ; FR à écrire"
 Fin de partie,endrun.deaths,Deaths,Nombre de morts,"Écran bilan : ligne 3, vraies morts de toute la partie",EndRunSummaryUI.cs,"EN proposé par Claude, à relire ; FR à écrire"
 Fin de partie,endrun.holdquit,Hold {0} to quit,Maintenir {0} pour quitter,Écran bilan : appui long pour quitter (jauge de 2 s),EndRunSummaryUI.cs,"phrase assemblée dans le code : {0} = A (manette) ou input.enter (clavier) ; FR de l'utilisateur, EN proposé par Claude"
-Touches,input.enter,Enter,Entrée,"Nom de touche clavier (écran bilan, Maintenir {0} pour quitter)",EndRunSummaryUI.cs,FR à écrire (ex. Entrée ?)
+Touches,input.enter,Enter,Entrée,"Nom de touche clavier (écran bilan, Maintenir {0} pour quitter)",EndRunSummaryUI.cs,FR de l'utilisateur
+Fin de niveau,victory.rocket,What a rocket!,Quelle fusée !,"Écran de victoire : titre, niveau fini en un seul cycle de sentinelle (prioritaire)",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.rocket.sub,Cleared in a single cycle!,Niveau fini en un cycle !,"Écran de victoire : sous-texte (clignote), avec victory.rocket",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.late,About time!,Pas trop tôt !,"Écran de victoire : titre, plus de 5 essais",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"
+Fin de niveau,victory.late.sub,You failed {0} times before succeeding.,Vous avez échoué {0} fois avant de réussir.,"Écran de victoire : sous-texte (clignote), avec victory.late",VictoryUI.cs,"phrase assemblée dans le code : {0} = essais ratés (5 ou plus) ; FR de l'utilisateur, EN proposé par Claude"

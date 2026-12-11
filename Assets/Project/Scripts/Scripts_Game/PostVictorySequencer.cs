@@ -81,6 +81,21 @@ public class PostVictorySequencer : MonoBehaviour
     [HideInInspector] [SerializeField] private CinemachineCamera cm_transitionRoom;
     [SerializeField] private int cm_transitionRoomPriority = 20;
 
+    [Header("5a+ — Recadrage de CM_NormalMode (selon la position du joueur entre les portes)")]
+    [Tooltip("Nom de la vcam recadree (Group Framing + Hard Look At)")]
+    [SerializeField] private string normalCameraName = "CM_NormalMode";
+    [Tooltip("Center Offset Y du Group Framing a la porte de la TransitionRoom")]
+    [SerializeField] private float framingCenterOffsetY = 0f;
+    [Tooltip("Look At Offset Y du Hard Look At a la porte de la TransitionRoom")]
+    [SerializeField] private float lookAtOffsetY = 0.5f;
+    [Tooltip("Follow Offset Y du Cinemachine Follow a la porte de la TransitionRoom")]
+    [SerializeField] private float followOffsetY = 0f;
+    [Tooltip("Field Of View du Lens a la porte de la TransitionRoom")]
+    [SerializeField] private float lensFieldOfView = 40f;
+    [Tooltip("Le recadrage finit a cette distance (m) avant la porte de la TransitionRoom (negatif : apres)")]
+    [SerializeField] private float framingEndBeforeDoor = -1f;
+    private float _goalDoorWorldZ;
+
     [Header("6a — Porte TransitionRoom")]
     [HideInInspector] [SerializeField] private TransitionRoomDoor transitionRoomDoor;
 
@@ -171,6 +186,8 @@ public class PostVictorySequencer : MonoBehaviour
     {
         Debug.Log("[PostVictory] Sequence demarre.");
         StartCoroutine(SequenceCoroutine());
+        // "Maintenir [Interact] pour passer" (niveaux coches Passer dans le catalogue) : fondu au noir direct
+        PostVictorySkipUI.TryShow(transitionRoomDoor);
     }
 
     /// <summary>Appele par VictoryUI quand le fond couvre la scene (fin du VictoryScale).</summary>
@@ -326,6 +343,9 @@ public class PostVictorySequencer : MonoBehaviour
         yield return StartCoroutine(Step5a_GoalDoorDisappears());
 
         // --- 5b : lights out (placeholder lerp — sera remplace par flashs) ---
+        // --- 5a+ : recadrage de CM_NormalMode selon la position du joueur, en parallele de la suite ---
+        StartCoroutine(ShiftNormalCameraFraming());
+
         yield return StartCoroutine(Step5b_LightsOut());
 
         // --- 5c + 5d en parallele : vidage decor + lever du rideau ---
@@ -336,6 +356,8 @@ public class PostVictorySequencer : MonoBehaviour
             cm_transitionRoom.Priority = cm_transitionRoomPriority;
 
         // --- 5d+ : Volume off + objets du niveau caches ---
+        // Bouton Passer retire au depart de ce fondu : il ne reste plus qu'a marcher jusqu'a la TransitionRoom
+        PostVictorySkipUI.HideAll(0.4f);
         DisableLevelLights();
 
         // --- 6a : TransitionRoomDoor activee ---
@@ -353,6 +375,8 @@ public class PostVictorySequencer : MonoBehaviour
     {
         // Capturer le X avant destruction (reference pour DecorExit)
         _goalDoorWorldX = goalDoor != null ? goalDoor.transform.position.x : 0f;
+        _goalDoorWorldZ = goalDoor != null ? goalDoor.transform.position.z
+                        : (player != null ? player.transform.position.z : 0f);
 
         // Detruire la GoalDoor
         if (goalDoor != null)
@@ -537,6 +561,65 @@ public class PostVictorySequencer : MonoBehaviour
     // ============================================
     // ETAPE 5b — LIGHTS OUT (flashs saccades)
     // ============================================
+
+    // Group Framing Center Offset Y et Hard Look At Offset Y de CM_NormalMode : de leur valeur actuelle (joueur au Z
+    // de la GoalDoor) a framingCenterOffsetY / lookAtOffsetY (joueur au Z de la porte de la TransitionRoom).
+    // Suit la position : recule si le joueur recule. Tourne jusqu'au chargement du niveau suivant.
+    private IEnumerator ShiftNormalCameraFraming()
+    {
+        GameObject camGO = GameObject.Find(normalCameraName);
+        CinemachineGroupFraming framing = camGO != null ? camGO.GetComponent<CinemachineGroupFraming>() : null;
+        CinemachineHardLookAt lookAt = camGO != null ? camGO.GetComponent<CinemachineHardLookAt>() : null;
+        CinemachineFollow follow = camGO != null ? camGO.GetComponent<CinemachineFollow>() : null;
+        if (framing == null && lookAt == null && follow == null)
+        {
+            Debug.LogWarning($"[PostVictory] Recadrage : pas de '{normalCameraName}' actif avec Group Framing, Hard Look At ou Follow — etape skippee.");
+            yield break;
+        }
+        if (player == null || transitionRoomDoor == null)
+        {
+            Debug.LogWarning("[PostVictory] Recadrage : joueur ou porte de la TransitionRoom introuvable — etape skippee.");
+            yield break;
+        }
+
+        float startZ = _goalDoorWorldZ;
+        float endZ = transitionRoomDoor.transform.position.z - framingEndBeforeDoor;
+        float span = endZ - startZ;
+        Vector2 framingStart = framing != null ? framing.CenterOffset : Vector2.zero;
+        Vector3 lookAtStart = lookAt != null ? lookAt.LookAtOffset : Vector3.zero;
+        Vector3 followStart = follow != null ? follow.FollowOffset : Vector3.zero;
+        CinemachineCamera cm = camGO.GetComponent<CinemachineCamera>();
+        float fovStart = cm != null ? cm.Lens.FieldOfView : lensFieldOfView;
+        Debug.Log($"[PostVictory] Recadrage : Z {startZ:F1} -> {endZ:F1}, Center Offset Y {framingStart.y} -> {framingCenterOffsetY}, Look At Offset Y {lookAtStart.y} -> {lookAtOffsetY}, Follow Offset Y {followStart.y} -> {followOffsetY}, FOV {fovStart} -> {lensFieldOfView}.");
+
+        while (player != null && (framing != null || lookAt != null || follow != null))
+        {
+            float playerZ = player.transform.position.z;
+
+            float t = Mathf.Abs(span) > 0.01f ? Mathf.Clamp01((playerZ - startZ) / span) : 1f;
+            if (framing != null)
+                framing.CenterOffset = new Vector2(framingStart.x, Mathf.Lerp(framingStart.y, framingCenterOffsetY, t));
+            if (lookAt != null)
+            {
+                Vector3 o = lookAtStart;
+                o.y = Mathf.Lerp(lookAtStart.y, lookAtOffsetY, t);
+                lookAt.LookAtOffset = o;
+            }
+            if (follow != null)
+            {
+                Vector3 f = followStart;
+                f.y = Mathf.Lerp(followStart.y, followOffsetY, t);
+                follow.FollowOffset = f;
+            }
+            if (cm != null)
+            {
+                LensSettings lens = cm.Lens;
+                lens.FieldOfView = Mathf.Lerp(fovStart, lensFieldOfView, t);
+                cm.Lens = lens;
+            }
+            yield return null;
+        }
+    }
 
     private IEnumerator Step5b_LightsOut()
     {

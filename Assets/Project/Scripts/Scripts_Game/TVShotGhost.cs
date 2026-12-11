@@ -6,7 +6,8 @@ using UnityEngine.UI;
 // Remanence au tir de sentinelle : photo de l'ecran prise a l'instant du tir, posee par-dessus le jeu,
 // qui s'estompe en grossissant et en tournant un peu. Le jeu continue dessous.
 // Copie sur la carte graphique (CaptureScreenshotIntoRenderTexture) : pas de saccade.
-// La photo prend tout l'ecran, HUD et cadre compris (et les deux ecrans en multi). Elle est posee en PREMIER enfant
+// La photo prend tout l'ecran, HUD et cadre compris. En split-screen, seulement la moitie du joueur touche,
+// collee sur sa moitie et coupee au milieu (RectMask2D) quand elle grossit. Elle est posee en PREMIER enfant
 // du Canvas racine qui contient CadreTV : tout ce Canvas (cadre, HUD, fondu) passe devant, et le cadre de la photo,
 // qui grossit, part sous le vrai cadre. Independant de l'organisation sous CadreTV (anciennes scenes : cadre = enfant
 // VignetteTest). Sans CadreTV dans la scene : Canvas a part, au-dessus de tout.
@@ -20,6 +21,7 @@ public class TVShotGhost : MonoBehaviour
     private static TVShotGhost instance;
 
     private Canvas fallbackCanvas;
+    private RectTransform clip;  // cadre de la photo (RectMask2D) : tout l'ecran ou une moitie
     private RawImage image;      // vit dans la scene (sous le Canvas de l'UI) ou sous le Canvas de secours
     private RenderTexture rt;
     private Coroutine ghost;
@@ -40,7 +42,8 @@ public class TVShotGhost : MonoBehaviour
 
     // startAlpha : opacite de la photo au depart ; fade : duree du fondu (secondes reelles)
     // endScale : taille a la fin (1 = pas de grossissement) ; endRotation : rotation a la fin (degres)
-    public static void Play(float startAlpha, float fade, float endScale, float endRotation)
+    // side : moitie d'ecran du joueur touche (null = tout l'ecran ; ignore si l'ecran n'est pas partage)
+    public static void Play(float startAlpha, float fade, float endScale, float endRotation, PlayerScreenSide side = null)
     {
         if (instance == null)
         {
@@ -49,7 +52,7 @@ public class TVShotGhost : MonoBehaviour
             instance = go.AddComponent<TVShotGhost>();
         }
         if (instance.ghost != null) instance.StopCoroutine(instance.ghost);
-        instance.ghost = instance.StartCoroutine(instance.GhostCoroutine(startAlpha, fade, endScale, endRotation));
+        instance.ghost = instance.StartCoroutine(instance.GhostCoroutine(startAlpha, fade, endScale, endRotation, side));
     }
 
     void OnEnable()
@@ -77,12 +80,12 @@ public class TVShotGhost : MonoBehaviour
 
     void HideImage()
     {
-        if (image != null) image.gameObject.SetActive(false);
+        if (clip != null) clip.gameObject.SetActive(false);
         if (fallbackCanvas != null) fallbackCanvas.enabled = false;
     }
 
     // Place la photo en premier enfant du Canvas racine de CadreTV, ou sous le Canvas de secours
-    void PlaceImage()
+    void PlaceImage(Rect screenArea)
     {
         GameObject frame = GameObject.Find(FrameName);
         Canvas frameCanvas = frame != null ? frame.GetComponentInParent<Canvas>() : null;
@@ -107,19 +110,32 @@ public class TVShotGhost : MonoBehaviour
             parent = transform;
         }
 
-        if (image == null)
+        if (clip == null)
         {
+            GameObject clipGo = new GameObject("ShotGhostClip", typeof(RectTransform));
+            clip = clipGo.GetComponent<RectTransform>();
+            clipGo.AddComponent<RectMask2D>();
+
             GameObject imgGo = new GameObject("ShotGhostPhoto", typeof(RectTransform));
             image = imgGo.AddComponent<RawImage>();
             image.raycastTarget = false;
+            image.rectTransform.SetParent(clip, false);
         }
 
-        RectTransform r = image.rectTransform;
-        r.SetParent(parent, false);
+        clip.SetParent(parent, false);
         if (sibling >= 0)
-            r.SetSiblingIndex(sibling); // premier enfant : tout le reste du Canvas se dessine devant
+            clip.SetSiblingIndex(sibling); // premier enfant : tout le reste du Canvas se dessine devant
 
-        // Etiree sur le Canvas racine entier (meme taille que l'ecran capture)
+        // Cadre : tout le Canvas racine (meme taille que l'ecran capture) ou la moitie du joueur touche
+        clip.anchorMin = new Vector2(screenArea.xMin, screenArea.yMin);
+        clip.anchorMax = new Vector2(screenArea.xMax, screenArea.yMax);
+        clip.offsetMin = Vector2.zero;
+        clip.offsetMax = Vector2.zero;
+        clip.localScale = Vector3.one;
+        clip.localRotation = Quaternion.identity;
+
+        // Photo etiree sur son cadre
+        RectTransform r = image.rectTransform;
         r.anchorMin = Vector2.zero;
         r.anchorMax = Vector2.one;
         r.offsetMin = Vector2.zero;
@@ -127,10 +143,25 @@ public class TVShotGhost : MonoBehaviour
         r.pivot = new Vector2(0.5f, 0.5f);
         r.localScale = Vector3.one;
         r.localRotation = Quaternion.identity;
-        image.gameObject.SetActive(true);
+        clip.gameObject.SetActive(true);
     }
 
-    private IEnumerator GhostCoroutine(float startAlpha, float fade, float endScale, float endRotation)
+    // Zone d'ecran de la photo (0-1) : moitie du joueur touche si l'ecran est partage, sinon tout l'ecran
+    static Rect ScreenArea(PlayerScreenSide side)
+    {
+        if (side == null) return new Rect(0f, 0f, 1f, 1f);
+
+        bool split = false;
+        foreach (Camera cam in Camera.allCameras)
+        {
+            if (cam.cameraType == CameraType.Game && cam.rect.width < 0.99f) { split = true; break; }
+        }
+        if (!split) return new Rect(0f, 0f, 1f, 1f);
+
+        return side.side == PlayerScreenSide.Side.Left ? new Rect(0f, 0f, 0.5f, 1f) : new Rect(0.5f, 0f, 0.5f, 1f);
+    }
+
+    private IEnumerator GhostCoroutine(float startAlpha, float fade, float endScale, float endRotation, PlayerScreenSide side)
     {
         // Capture en fin d'image, une fois tout dessine (silhouette rouge du tir comprise), sans l'ancienne photo
         strength = 1f;
@@ -144,10 +175,13 @@ public class TVShotGhost : MonoBehaviour
         }
         ScreenCapture.CaptureScreenshotIntoRenderTexture(rt);
 
-        PlaceImage();
+        Rect area = ScreenArea(side);
+        PlaceImage(area);
         image.texture = rt;
-        // Selon la plateforme (DirectX), la capture arrive a l'envers
-        image.uvRect = SystemInfo.graphicsUVStartsAtTop ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f);
+        // Seulement la zone de l'ecran voulue ; selon la plateforme (DirectX), la capture arrive a l'envers
+        image.uvRect = SystemInfo.graphicsUVStartsAtTop
+            ? new Rect(area.x, 1f - area.y, area.width, -area.height)
+            : area;
 
         RectTransform r = image.rectTransform;
         Vector3 baseScale = r.localScale;

@@ -8,6 +8,14 @@ Quand le joueur atteint la GoalDoor, une séquence en plusieurs étapes se décl
 GoalDoor → VictoryScale → VictoryUI → Wipe → PostVictorySequencer
 ```
 
+> **Mise à jour du 2026-12-04 (prime sur le détail plus bas) :**
+> - **VictoryScale** : plus jamais sautable (`PlayerVictoryScale.allowSkip` décoché par défaut).
+> - **Caméras** : CM_Victory supprimée du prefab TRANSITIONROOM, CM_TransitionRoom décochée. CM_NormalMode reste en direct jusqu'au chargement (le TargetGroupProxy, figé en début de séquence, garde son bonus d'approche de porte).
+> - **Recadrage** (`PostVictorySequencer.ShiftNormalCameraFraming`, dès 5a) : selon le Z du joueur entre la GoalDoor et la porte de TransitionRoom (`framingEndBeforeDoor` = −1 : fin 1 m après), Group Framing Center Offset Y → 0, Hard Look At Offset Y → 0.5, Follow Offset Y → 0, FOV → 40. Valeurs par défaut dans le code : pour un réglage commun, changer le code, pas d'Apply du VictoryManager (il vide les objets de scène).
+> - **Approche de la porte** (`TargetGroupProxy`) : bonus de Y jusqu'à +10 ajouté au Y de MainSentinel sur les 10 derniers mètres avant GoalDoorNew.
+> - **Portes** : déplacement bloqué (`isFrozen`, autres commandes libres) jusqu'à la levée de la porte d'entrée, et dès la fermeture de la porte de TransitionRoom.
+> - Essais abandonnés : geler la caméra 1 m avant la porte (cibles retirées = écran noir, Brain coupé = saccade).
+
 ---
 
 ## Scripts impliqués
@@ -58,6 +66,18 @@ GoalDoor → VictoryScale → VictoryUI → Wipe → PostVictorySequencer
    - Quand le titre est arrivé : "Essais : X" slide depuis la droite → centre + son `essaisSlideSound`
 6. `timeScale = 0` — pause
 7. Attend un input (n'importe quelle touche)
+
+**Skip Texts** (case du `VictoryUI`, 2026-12-04) : après l'étape 3a, ni textes ni attente : le wipe (4) part tout de suite. Le VictoryScale et le ménage sous le fond restent. (La case `skipVictoryUI` du LevelManager saute tout l'écran, ménage compris : ne pas l'utiliser.)
+
+**Quand l'écran s'affiche** (2026-12-04, `VictoryUI.PickCase`) : sinon il est sauté comme avec Skip Texts.
+
+| Priorité | Condition | Titre (clé) | Sous-texte (clé, clignote) |
+|---|---|---|---|
+| 1 | `SentinelCycleManager.CycleCount == 1` (fini avant le premier Release) | `victory.rocket` | `victory.rocket.sub` |
+| 2 | premier essai | `victory.complete` (levelCompleteMessage) | `victory.firsttry` (firstTryMessage) |
+| 3 | essais > `lateAttemptsThreshold` (5) | `victory.late` | `victory.late.sub` ({0} = essais ratés) |
+
+Console : `[VictoryUI] Essais X, cycles Y -> ecran Z`.
 
 ### 4. Wipe (`VictoryUI.WipeCoroutine`)
 - `timeScale = 1`

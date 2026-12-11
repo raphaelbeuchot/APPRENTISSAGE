@@ -22,7 +22,7 @@ Rappels :
 - [x] Premier build complet (2026-11-16) : démo finie sans bug bloquant. Constats :
   - [x] « ??? » après le Trou normand : corrigé, testé le 2026-11-24 (voir `RAPPORT_PLAYTEST.md`).
   - [x] `NullReferenceException` dans `OpeningSequenceManager.FranchiSeuil` au début de la partie (`audioSource` ou `celluleGO` vide), sans effet visible. Lu dans `Player.log` (`%USERPROFILE%\AppData\LocalLow\DefaultCompany\APPRENTISSAGE\`). **Réglé le 2026-11-24** : `celluleGO` vide (obsolète), test de null ajouté.
-  - [ ] **Performances** : le jeu rame en plein écran, chute de framerate à l'alerte. Le portable du test n'a qu'une puce intégrée (Intel Iris Xe) et un écran 2880×1800 ; en fenêtré 1280×720 c'est mieux. Dans l'éditeur (Game view plus petite) : autour de 60 FPS, moins de 15 ms par image. Pistes non tranchées : limiter la résolution de rendu, VSync, mesures (affichage FPS dans le jeu, Profiler sur Development Build).
+  - [x] **Performances** : le jeu rame en plein écran, chute de framerate à l'alerte. Le portable du test n'a qu'une puce intégrée (Intel Iris Xe) et un écran 2880×1800 ; en fenêtré 1280×720 c'est mieux. Dans l'éditeur (Game view plus petite) : autour de 60 FPS, moins de 15 ms par image. Pistes non tranchées : limiter la résolution de rendu, VSync, mesures (affichage FPS dans le jeu, Profiler sur Development Build). **RÃ©glÃ© (2026-12-04, utilisateur)** : ligne RÃ©solution dans les Options, Full HD par dÃ©faut.
     - 2026-11-17, mesures `PerfRecorder` (F3, CSV dans le dossier de `Player.log` ; F5-F8 coupent ombres / post-process / lumières / ampoules) : **le test d'avant était sur batterie**. Sur secteur, éditeur, 1080p, Iris Xe, Level_HandleHurdles : ~97 FPS (10,3 ms), alerte comprise ; tout couper ne gagne que 6 %. Le jeu est sain ; causes probables : batterie + résolution native 2880×1800. Colonne GPU non fiable en éditeur.
     - [x] Build en plein écran sur secteur (2026-11-17) : les alertes n'ont plus d'incidence, mais ~40 FPS dans la start zone et partout. Development Build mesuré (2880×1659, Level_Ice) : GPU bloqué à ~22 ms, ombres et Volumes sans effet → **le coût est par pixel**.
     - Éditeur en Game view 2880×1800 (concorde avec le build : 45 FPS contre 42), HandleHurdles, coupures cumulées : rien 22,1 ms → SSAO coupée 19,8 (−2,3) → **TAA coupée 13,7 (−6,1)** → Render Scale 0,75 : 10,0 (plafond éditeur). Ordre des coûts : TAA, puis résolution, puis SSAO (renderer feature de `PC_Renderer`).
@@ -32,36 +32,38 @@ Rappels :
     - **Bilan Development Build du 2026-11-17 soir** (2880×1659, Go For a Spin, sons préchargés + shaders préchargés) : **72 FPS de moyenne** (41 dans le build d'avant), GPU 10-13 ms, **aucun à-coup aux trois alertes** (pire image 18 ms en partie, 42 ms une fois au démarrage du niveau). Préchargement des shaders au lancement du jeu : 434 variantes en 0,6 s ; seulement 8 préparées en cours de partie (Ice2, VictoryGhost, Lit), ~2 ms au total.
     - Outils de formes (meshes reconstruits au chargement) validés en build : démo finie sans défaut visuel, mémoire stable ~210 Mo d'un niveau à l'autre (`Player.log`, 4 chargements). Non mesuré : temps de reconstruction (caché par le chargement) ; longue session à vérifier dans les logs des testeurs.
     - Trou de 4 s sans image dans le CSV du Development Build (vers 78 s) : probablement un changement de fenêtre. À surveiller si ça se reproduit.
-    - [ ] Option Qualité dans le menu (Basse / Haute / Max), voulue par l'utilisateur : utile pour les machines modestes ou sur batterie. Contenu à définir.
+    - [x] Option Qualité dans le menu (Basse / Haute / Max), voulue par l'utilisateur : utile pour les machines modestes ou sur batterie. Contenu à définir. Remplacée par la ligne Résolution des Options (2026-12-04).
     - [ ] Petits à-coups : première alerte (préchauffage shader / matériau probable), ~20 Ko alloués par image (GC), à vérifier en Development Build.
 - [x] **Product Name propre à la démo** dans le profil, sinon la démo partage sa sauvegarde avec le jeu complet. **Fait le 2026-11-24** (override des Player Settings dans le profil, 347ba30b) :
-  - Company `deBrume` (nom de société envisagé, pas encore créée ; rien trouvé sous ce nom exact sur le web, voisin : Brume Studio, Belgique ; marques INPI / EUIPO pas vérifiées), Product `Grand Panoptique Demo`, Version `0.1.0`. Pas de numéro dans le Product Name : il changerait l'adresse de la sauvegarde à chaque version.
-  - Logs, notes F2 et relevés de perf du build démo : `%USERPROFILE%\AppData\LocalLow\deBrume\Grand Panoptique Demo\`.
+  - Company `Le Bon Temps`, Product `Panoptivision72 Demo` (mis à jour le 2026-12-03 ; avant : `deBrume` / `Grand Panoptique Demo`), Version `0.1.0`. Pas de numéro dans le Product Name : il changerait l'adresse de la sauvegarde à chaque version.
+  - Logs, notes F2 et relevés de perf du build démo : `%USERPROFILE%\AppData\LocalLow\Le Bon Temps\Panoptivision72 Demo\`.
   - L'override copie **tous** les Player Settings : icône, splash, résolution… se règlent désormais dans le profil pour la démo.
   - Ne plus changer Company / Product une fois le premier build envoyé (les testeurs perdraient leur sauvegarde).
-- [ ] **Noms retenus (2026-12-01)** : studio **Bon Temps**, jeu **Super Panopticon 1972**. À changer : l'écran titre, et la texture du titre sur le panneau d'affichage de Rush Hour IV. À voir : Company / Product ci-dessus (`deBrume`, `Grand Panoptique Demo`) à mettre à jour avant le premier envoi.
+- [ ] **Noms retenus** (2026-12-01, changés le 2026-12-03) : studio **Le Bon Temps**, jeu **Panoptivision72**. Company / Product du build profile mis à jour le 2026-12-03. À changer : l'écran titre, et la texture du titre sur le panneau d'affichage de Rush Hour IV.
 - [ ] **Sauvegarde par identifiant de scène** : **avant la démo publique**, pas nécessaire pour le playtest privé (décidé le 2026-11-26 : en privé, si l’ordre change entre deux builds, on demande aux testeurs de recommencer une partie). Voir `PASSAGE_EN_PRODUCTION.md`, ⏸.
-- [ ] **Liste des shaders à jour** juste avant le build : Project Settings > Graphics > onglet Built-In > Shader Loading → **Clear**, jouer chaque niveau de la démo (alerte, tir, mort, victoire, multi, boss), puis **Save to asset** sur `Assets/Settings/ShaderVariants_Demo` (déjà branché dans Preload Shaders, préparé au lancement du jeu). Save to asset remplace le fichier, on ne peut pas le compléter : tout rejouer d'un coup.
+- [x] **Liste des shaders à jour** (faite le 2026-12-03, 2783aa18 : 73 shaders, 249 entrées) juste avant le build : Project Settings > Graphics > onglet Built-In > Shader Loading → **Clear**, jouer chaque niveau de la démo (alerte, tir, mort, victoire, multi, boss), puis **Save to asset** sur `Assets/Settings/ShaderVariants_Demo` (déjà branché dans Preload Shaders, préparé au lancement du jeu). Save to asset remplace le fichier, on ne peut pas le compléter : tout rejouer d'un coup. Précision du 2026-12-03 : se faire détecter au moins une fois par niveau (le spot du joueur change l'éclairage des matériaux du niveau) ; une mort par type suffit (lave, acide, chute, sentinelle) ; en profiter pour regarder la disparition du décor à la victoire.
+  - ⚠️ 2026-12-03 : au lancement du build (17:08), Unity a vidé Preloaded Shaders (`{fileID: 0}`), cause inconnue ; le build parti ce jour-là n'avait donc probablement pas le préchargement. Remis à la main. **Vérifier la case juste après chaque lancement de build.**
 - [x] Sons (2026-11-17, 0870d6c1) : bruitages en Preload Audio Data (chargés avec la scène), musiques d'ambiance en Streaming. Un nouveau son importé doit avoir Preload Audio Data coché.
-- [ ] Development Build : **décoché** pour les testeurs (DevPanel et notes F2 disparaissent alors du build).
+- [ ] Development Build : **décoché** pour les testeurs (le DevPanel disparaît alors du build ; les notes F2 restent, voir plus bas).
 - [ ] Partie complète jouée **sur une autre machine** que celle du build, du menu au boss, puis une course multi.
 - [ ] Test avec les manettes que les testeurs auront probablement (Xbox, PlayStation), et au clavier si c'est prévu.
 - [x] **Écran titre** (fait le 2026-11-24, 0ef6920c) : panneau `TitleScreen` dans MainMenu, « Grand Panoptique » + « Demo v0.1.0 », une fois par lancement, un appui ouvre le menu (pas de fondu, pas de texte « appuyez »).
 - [x] ~~**Écran des commandes**~~ (noté le 2026-11-24) : remplacé le jour même par des textes de tuto qui affichent la touche du dernier appareil utilisé (manette Xbox / clavier) : `InputPrompts`, balises `[Action]` dans la Sheet VF (515ffe30, 887bc974). Restent : repositionner les textes dans les scènes (surtout TomatoFest), tester le Trou normand (GoWithTheFlow01 ok), FR de `input.leftShift`.
-- [ ] **Splash screen** (Player Settings du profil > Splash Image) : à regarder, garder ou couper le logo Unity, ajouter le sien.
+- [x] **Splash screen** (Player Settings du profil > Splash Image) : **gardé tel quel le 2026-12-05** (pas important). Possible plus tard : le couper (Unity 6 Personal le permet) ou mettre le logo Le Bon Temps.
+- [x] **Logs `[InputPrompts]` TEMPORAIRES** (InputPrompts.cs, CommentPanel.cs, 2026-12-05) : gardés en build pour retrouver le « E » affiché à la manette ; à retirer avant le build envoyé aux testeurs. -> retires le 2026-12-06
 
 ## 3. Version
 
 - [x] **Numéro de version visible** : sur l'écran titre, « Demo v » + version des Player Settings (`VersionLabel`), jamais faux (0ef6920c).
-- [ ] Noter ici, pour chaque build envoyé : version, date, commit. Usage : `majeur.mineur.correctif`, 0.x avant la sortie ; correction de bugs → 0.1.1, vraie passe de retouches → 0.2.0.
+- [x] Noter ici, pour chaque build envoyé : version, date, commit. Usage : `majeur.mineur.correctif`, 0.x avant la sortie ; correction de bugs → 0.1.1, vraie passe de retouches → 0.2.0.
 
 | Version | Date | Commit | Envoyé à | Remarques |
 |---|---|---|---|---|
-| | | | | |
+| 0.1.0 | 2026-12-08 | b526417f (tag v0.1.0) | envoyé le 2026-12-08 (Drive, testeurs pressentis) | Premier build testeurs : Development Build decoche, profil Demo Playtest. Refait le 2026-12-08 par-dessus celui du 2026-12-06 (3f28b444, jamais envoye) pour y mettre le multi (match Coin Race en manches, HUD qui bave, StartZone_Multi), meme numero de version |
 
 ## 4. Envoi
 
-- [ ] Canal d'envoi : *à choisir* (zip sur un Drive / page itch.io privée ou en accès restreint / autre).
+- [x] Canal d'envoi : **Google Drive** (décidé le 2026-12-08), zip partagé en Lecteur (téléchargement autorisé, réglage par défaut). Drive n'affiche pas l'intérieur d'un zip : dire aux testeurs d'utiliser le bouton Télécharger en haut à droite.
 - [ ] **Avertissement Windows SmartScreen** : un .exe non signé déclenche « Windows a protégé votre ordinateur ». Prévenir les testeurs (« Informations complémentaires » → « Exécuter quand même »).
 - [ ] Antivirus : un zip d'exe inconnu peut être bloqué. À vérifier sur une machine tierce.
 - [ ] Taille du zip, et configuration minimale constatée (machine la plus faible où ça tourne).
@@ -82,13 +84,17 @@ Rappels :
 - [ ] Format : *à choisir* (formulaire en ligne, message libre, appel, session filmée…).
 - [ ] Questions à poser : *à écrire* (ressenti général, niveaux préférés / détestés, moments de blocage, durée, bugs).
 - [ ] Où on range les retours reçus : `RAPPORT_PLAYTEST.md` pour ce qui touche un niveau, `CE_QUI_RESTE_A_FAIRE.md` pour le reste.
+- [ ] **Idée gardée (2026-12-03)** : F2 dans le build testeurs (`PlaytestNotes` compilé aussi avec `DEMO_BUILD`) + capture d'écran JPG réduite prise à l'appui, version dans l'en-tête. *Suggestions* : bouton « Ouvrir le dossier des notes » dans la pause, geste manette = capture seule. Fonctionne sur toute machine Windows (écriture dans `persistentDataPath`) ; point faible : le testeur doit renvoyer le dossier. Pas de go pour coder.
+  - [x] **Étape 1 faite le 2026-12-04** : `PlaytestNotes` compilé aussi avec `DEMO_BUILD`, F2 marche dans la démo sans Development Build ; testé en build (note écrite dans `%USERPROFILE%\AppData\LocalLow\Le Bon Temps\Panoptivision72 Demo\NOTES_PLAYTEST.md`). Reste à décider : retour des notes (fichier local + bouton « Ouvrir le dossier » recommandé, ou envoi en ligne), capture d'écran, ligne dans la pause.
+  - [x] **Étape 2 faite le 2026-12-04** : capture automatique à chaque F2 (prise avant l'affichage du champ, JPG 1280 de large, qualité 75, dans `Captures/` à côté des notes, lien `![](Captures/...)` dans la note ; rien d'écrit si la note est annulée ou vide) + bouton « Ouvrir le dossier des notes » sous le champ (Explorateur sur le dossier) ; en-tête neutre pour les testeurs. Testé éditeur + build (utilisateur). En éditeur, `Captures/` à la racine du repo, ignoré par git. Retour des notes décidé : fichier local, le testeur zippe le dossier ouvert par le bouton.
+  - Pour le message aux testeurs : « F2 pour laisser une note à tout moment (une capture est prise automatiquement). À la fin, F2 puis *Ouvrir le dossier des notes* : zippe ce dossier et renvoie-le-moi. »
 
 ## 7. Licences et crédits
 
 À vérifier même pour un playtest privé, et indispensable pour une démo publique.
 
 - [ ] Police KeeponTruckin : licence d'intégration dans un jeu (voir `VF_DEMO.md`, Font Bros contacté le 2026-11-14). **Décidé le 2026-11-23** : version avec accents trouvée par l’utilisateur, utilisée pour la démo de playtest fermé sans licence achetée ; achat (licence jeu) ensuite selon les retours.
-- [ ] Musiques et sons : origine et licence de chacun.
+- [ ] Musiques et sons : origine et licence de chacun. **Avant toute sortie publique** : samples de films / disques protégés et Suno à traiter, piste majeure = licence de musique d'illustration 70s (KPM, De Wolfe…). Détail dans `MUSIQUE_SAMPLES.md` (2026-12-06).
 - [ ] Assets achetés ou gratuits (modèles, textures, packages) : licences.
 - [ ] Écran ou fichier de crédits : *à décider*.
 
@@ -103,3 +109,4 @@ Rappels :
 - Sortie Steam : Steam Cloud synchronise des fichiers, pas le registre → passer la sauvegarde dans un fichier (`Application.persistentDataPath`). Peu de scripts concernés (`LevelProgressionManager`, `OptionsManager`, `CollectibleManager`, `LevelStatsTracker`…).
 - « Effacer la sauvegarde » façon reset d'Isaac : option à ajouter si voulue ; effacerait aussi la trace « jeu terminé en X » (`DIFFICULTE_ET_PARTIE.md`).
 - Les marques de fin de partie pourraient aussi devenir des succès Steam.
+- **macOS** (question d'un testeur, 2026-12-08) : réponse pour le playtest = **Windows seulement**. Obstacles à une version Mac : pas de Mac pour tester (build Mono possible depuis Windows avec le module Mac Build Support, IL2CPP demande un Mac) ; appli non signée bloquée par Gatekeeper (« endommagée », contournement `xattr -cr` ou clic droit > Ouvrir), notarisation propre = compte Apple Developer (~99 $/an) + un Mac ; **non vérifié** : Burst (BurstTriangulator) ne compilerait pas pour Mac depuis Windows, code alors sans Burst. *Suggestion* : build Mono expérimental seulement pour un testeur Mac motivé ; une vraie version Mac à l'heure d'une sortie publique (voir aussi Switch dans `PROJECTION_FEATURES.md`).

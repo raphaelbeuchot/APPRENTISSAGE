@@ -15,6 +15,8 @@ public class SentinelCycleManager : MonoBehaviour
     [SerializeField, Range(0.1f, 1f)] private float minCycleDurationMultiplier = 0.3f;
     [Tooltip("Coin Race : neutralise la pression basee sur la distance (sans porte, le calcul se replierait sur la distance a la sentinelle elle-meme, non voulu). Pression plate, duree de base constante. Faux = comportement inchange (solo et course).")]
     [SerializeField] private bool disableDistancePressure = false;
+    [Tooltip("Distance etalon de la pression (m, en Z) : pression 0 a cette distance + 3 m de la porte, max a 3 m de la porte. 0 = automatique (distance du joueur a la porte au demarrage du cycle). A remplir pour un niveau qui ne part pas loin de la porte (niveau a l'envers).")]
+    [SerializeField, Min(0f)] private float referenceDistance = 0f;
 
     private float initialPlayerSentinelDistance;
 
@@ -43,6 +45,8 @@ public class SentinelCycleManager : MonoBehaviour
     [Header("Audio")]
     private AudioSource audioSource;
     [SerializeField] private AudioClip greenLightMusicLoop;
+    [Tooltip("Coche : feux verts silencieux jusqu'a l'appel de EnableGreenLightMusic (ex. TriggerAction). Decoche : musique des le premier feu vert.")]
+    [SerializeField] private bool greenLightMusicAfterTrigger = false;
     [SerializeField] private AudioClip redLightMusicLoop;
     [SerializeField] private AudioClip alertSound;
     [SerializeField] private AudioClip alertIgnitionSound;
@@ -59,9 +63,15 @@ public class SentinelCycleManager : MonoBehaviour
 
     [Header("State")]
     public GameState currentState = GameState.GreenLight;
+    /// <summary>Cycles commences depuis le chargement de la scene (= l'essai en cours) : 1 au premier feu vert, +1 au debut de chaque Release. 1 = niveau fini en un cycle.</summary>
+    public int CycleCount { get; private set; }
     private float cycleTimer;
     private float targetDuration;
     private bool gameStarted = false;
+
+    [Header("Sentinelle rouge (essai, migration vers SentinelSettings prevue)")]
+    [Tooltip("Commence au rouge et y reste bloquee. Seul un interrupteur (RefillCycle) ouvre une fenetre : Release, vert, alerte, puis rouge bloque a nouveau.")]
+    public bool holdInRedLight = false;
 
     [Header("Tutorial Mode")]
     public bool isTutorialMode = false;
@@ -108,10 +118,7 @@ public class SentinelCycleManager : MonoBehaviour
             aerialLightOriginalIntensity = aerialLight.intensity;
         }
 
-        if (playerSpotLight != null)
-        {
-            playerSpotLight.enabled = false;
-        }
+        SetPlayerSpots(false);
 
         bool isRestart = PlayerPrefs.GetInt("AutoStartCountdown", 0) == 1;
         bool hasSeenTutorial = TutorialRedLightTrigger.hasSeenRedLightTutorial;
@@ -174,7 +181,7 @@ public class SentinelCycleManager : MonoBehaviour
                 }
                 StartNewCycle(GameState.Alert);
             }
-            else if (currentState == GameState.RedLight)
+            else if (currentState == GameState.RedLight && !holdInRedLight)
                 StartNewCycle(GameState.Release);
         }
     }
@@ -231,7 +238,8 @@ public class SentinelCycleManager : MonoBehaviour
         if (disableDistancePressure) return 0f;
 
         float distance = GetAverageDistanceToTarget();
-        return Mathf.Clamp01(1f - ((distance - 3f) / initialPlayerSentinelDistance));
+        float reference = referenceDistance > 0f ? referenceDistance : initialPlayerSentinelDistance;
+        return Mathf.Clamp01(1f - ((distance - 3f) / reference));
     }
 
     /// <summary>
@@ -315,6 +323,8 @@ public class SentinelCycleManager : MonoBehaviour
     public void StartNewCycle(GameState newState)
     {
         currentState = newState;
+        if (newState == GameState.Release || (newState == GameState.GreenLight && CycleCount == 0))
+            CycleCount++;
         cycleTimer = 0f;
         OnCycleChanged?.Invoke(newState);
 
@@ -333,21 +343,13 @@ public class SentinelCycleManager : MonoBehaviour
             targetDuration = GetDynamicGreenLightDuration();
             Debug.Log(string.Format("[CYCLE] GreenLight - Duree: {0:F1}s", targetDuration));
 
-            if (musicAudioSource != null && greenLightMusicLoop != null)
-            {
-                float combinedFactor = GetPressureFactor();
-                musicAudioSource.volume = musicVolume;
-                musicAudioSource.pitch = Mathf.Lerp(1f, maxMusicPitch, combinedFactor);
-                musicAudioSource.clip = greenLightMusicLoop;
-                musicAudioSource.Play();
-                Debug.Log($"[MUSIC] GreenLight - pitch: {musicAudioSource.pitch:F2}");
-            }
+            if (!greenLightMusicAfterTrigger)
+                PlayGreenLightMusic();
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.TurnOff();
 
-            if (playerSpotLight != null)
-                playerSpotLight.enabled = false;
+            SetPlayerSpots(false);
         }
         else if (newState == GameState.Alert)
         {
@@ -420,11 +422,7 @@ public class SentinelCycleManager : MonoBehaviour
 
             Debug.Log(string.Format("[CYCLE] RedLight - Duree: {0:F1}s", targetDuration));
 
-            if (playerSpotLight != null)
-            {
-                playerSpotLight.enabled = true;
-                Debug.Log($"[SPOT] ALLUME en RedLight - intensity: {playerSpotLight.intensity}, enabled: {playerSpotLight.enabled}");
-            }
+            SetPlayerSpots(true);
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.StartRedLightPattern();
@@ -462,8 +460,7 @@ public class SentinelCycleManager : MonoBehaviour
 
             Debug.Log(string.Format("[CYCLE] Release - Duree: {0:F1}s", targetDuration));
 
-            if (playerSpotLight != null)
-                playerSpotLight.enabled = false;
+            SetPlayerSpots(false);
 
             if (sentinelCentralLight != null)
                 sentinelCentralLight.TurnOff();
@@ -562,8 +559,26 @@ public class SentinelCycleManager : MonoBehaviour
             Debug.LogWarning("[CYCLE] References manquantes, utilise distance fallback 50m");
         }
 
-        StartNewCycle(GameState.GreenLight);
-        Debug.Log("[CYCLE] Demarrage du jeu !");
+        // Sentinelle rouge : demarre directement au rouge (bloque), sans vert ni alerte
+        StartNewCycle(holdInRedLight ? GameState.RedLight : GameState.GreenLight);
+        Debug.Log("[CYCLE] Demarrage du jeu !" + (holdInRedLight ? " (sentinelle rouge : bloquee au rouge)" : ""));
+    }
+
+    // Spot du joueur allume en RedLight, eteint sinon. Multi : le champ ne porte que le spot du J1 ;
+    // les autres joueurs ont le meme spot (meme prefab) : lumieres du meme nom placees dans un joueur.
+    // Recherche a chaque appel (rare : changements d'etat) pour attraper un joueur apparu en cours de partie.
+    protected void SetPlayerSpots(bool on)
+    {
+        if (playerSpotLight == null) return;
+        playerSpotLight.enabled = on;
+
+        string spotName = playerSpotLight.gameObject.name;
+        foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+        {
+            if (l == playerSpotLight || l.gameObject.name != spotName) continue;
+            if (l.GetComponentInParent<PlayerPhysicsMovement>() == null) continue;
+            l.enabled = on;
+        }
     }
 
     public bool IsInRedLight()
@@ -598,8 +613,7 @@ public class SentinelCycleManager : MonoBehaviour
         gameStarted = false;
 
         // Porte atteinte pendant un feu rouge : sans ca le spot reste allume sur le joueur pendant la victoire
-        if (playerSpotLight != null)
-            playerSpotLight.enabled = false;
+        SetPlayerSpots(false);
 
         if (alertCoroutine != null)
         {
@@ -632,6 +646,40 @@ public class SentinelCycleManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Interrupteur de LD (InteractSwitch.onPressed) : relance un Release, quel que soit l'etat
+    /// (vert, alerte, rouge, Release en cours : le Release repart du debut, non cumulatif), puis vert neuf.
+    /// Coupe d'abord ce que l'etat interrompu laisse tourner (alerte qui lancerait le rouge, vinyle, musique).
+    /// Chaque appui compte un cycle (le Release incremente CycleCount).
+    /// </summary>
+    public void RefillCycle()
+    {
+        if (!gameStarted) return;
+
+        if (alertCoroutine != null)
+        {
+            StopCoroutine(alertCoroutine);
+            alertCoroutine = null;
+        }
+        if (vinylCoroutine != null)
+        {
+            StopCoroutine(vinylCoroutine);
+            vinylCoroutine = null;
+        }
+        if (tempAlertAudioGO != null)
+        {
+            Destroy(tempAlertAudioGO);
+            tempAlertAudioGO = null;
+        }
+        if (musicAudioSource != null)
+            musicAudioSource.Stop();
+        if (audioSource != null)
+            audioSource.loop = false;
+
+        Debug.Log("[CYCLE] Interrupteur : Release relance (etat precedent : " + currentState + ")");
+        StartNewCycle(GameState.Release);
+    }
+
+    /// <summary>
     /// Arrete le cycle ET remet tous les CycleReactiveRenderer en etat GreenLight (neutre/victoire).
     /// Appeler depuis VictoryUI a la place de StopCycle().
     /// </summary>
@@ -641,6 +689,28 @@ public class SentinelCycleManager : MonoBehaviour
         // Reset visuel de tous les CycleReactiveRenderer (stop pulse + material GreenLight)
         OnCycleChanged?.Invoke(GameState.GreenLight);
         Debug.Log("[CYCLE] Visuel reset -> GreenLight (victoire)");
+    }
+
+    private void PlayGreenLightMusic()
+    {
+        if (musicAudioSource == null || greenLightMusicLoop == null) return;
+
+        float combinedFactor = GetPressureFactor();
+        musicAudioSource.volume = musicVolume;
+        musicAudioSource.pitch = Mathf.Lerp(1f, maxMusicPitch, combinedFactor);
+        musicAudioSource.clip = greenLightMusicLoop;
+        musicAudioSource.Play();
+        Debug.Log($"[MUSIC] GreenLight - pitch: {musicAudioSource.pitch:F2}");
+    }
+
+    // Lance la musique du feu vert quand greenLightMusicAfterTrigger est coche (ex. TriggerAction : On Object Enter).
+    // En plein feu vert : tout de suite ; sinon au prochain feu vert. Ensuite, musique a chaque feu vert comme d'habitude.
+    public void EnableGreenLightMusic()
+    {
+        if (!greenLightMusicAfterTrigger) return;
+        greenLightMusicAfterTrigger = false;
+        if (gameStarted && currentState == GameState.GreenLight)
+            PlayGreenLightMusic();
     }
 
     public void PauseMusic()

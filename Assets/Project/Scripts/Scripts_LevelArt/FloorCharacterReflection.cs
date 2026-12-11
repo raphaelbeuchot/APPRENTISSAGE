@@ -168,7 +168,8 @@ public class FloorCharacterReflection : MonoBehaviour
         if (rt != null) { rt.Release(); Destroy(rt); }
         RenderTextureFormat format = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.R8)
             ? RenderTextureFormat.R8 : RenderTextureFormat.ARGB32;
-        rt = new RenderTexture(w, h, 0, format) { name = "FloorReflection_" + cam.name };
+        // Masque de silhouette, pas une couleur : Linear evite le R8_SRGB non supporte (repli en RGBA 32 bits)
+        rt = new RenderTexture(w, h, 0, format, RenderTextureReadWrite.Linear) { name = "FloorReflection_" + cam.name };
         rt.Create();
         textures[cam] = rt;
         return rt;
