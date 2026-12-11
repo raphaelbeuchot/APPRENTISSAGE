@@ -263,3 +263,9 @@
 - [x] **Level_TrafficJam_04** — 2026-12-05 21:19 — pos (84.7, -0.4, 76.7) — (build demo)
   nombre de detction sentinelle on s'en fout, par contre le nombre de fois ou y a survecu est plus interessant. une sorte de pourcnetage de survie aux detections. on peut rajouter dans cette page le nombre de niveaux reussis en un cycle, ainsi que ceux ou on a eu propre comme un sou neuf. -> fait le 2026-12-05 (bcaa34ac) : bilan = premier coup, un cycle, propre comme un sou neuf (niveaux avec ennemis), Sentinel Escape en %, morts ; ecrans de victoire Nettoyeur Supreme et Balai mortel
   ![](Captures/capture_2026-12-05_21-19-04.jpg)
+- [x] **Level_Pit'em All** — 2026-12-11 22:12 — pos (5.5, 0.0, 7.8)
+  si je broomattack un ennemi et que qd i lest retourné je ne sui splus visible, alors il doit aller vers le lieu de l'impact -> fait le 2026-12-11 : chasse directe de celui qui a frappe a la fin de la rotation (CE_QUI_RESTE, IA agressivite max)
+  ![](Captures/capture_2026-12-11_22-12-16.jpg)
+- [x] **Level_Pit'em All** — 2026-12-11 22:15 — pos (1.8, 0.1, 7.0)
+  apres un coup raté, remttre l'ennemi en chase non ? -> fait le 2026-12-11 : reprise immediate de la poursuite, plus de pause ni d oubli (CE_QUI_RESTE, IA agressivite max)
+  ![](Captures/capture_2026-12-11_22-15-58.jpg)

@@ -48,6 +48,8 @@ public class EnemyAI_AStar : MonoBehaviour
     [HideInInspector] public bool hasPendingKnockback = false;
     // Incremente a chaque coup de balai : seul le dernier KnockdownTarget rend la main a l'IA
     [HideInInspector] public int broomKnockdownToken = 0;
+    // Joueur qui a frappe : pris en chasse a la fin de la rotation vers l'impact
+    Transform impactAttacker;
 
 
 
@@ -155,6 +157,7 @@ public class EnemyAI_AStar : MonoBehaviour
         isLookingAround = false;
         isTemporarilyPushed = false;
         isRotatingToImpact = false;
+        impactAttacker = null;
         hasPendingKnockback = false;
         pendingKnockbackDir = Vector3.zero;
 
@@ -1151,6 +1154,7 @@ public class EnemyAI_AStar : MonoBehaviour
         {
             isRotatingToImpact = false;
             currentState = State.Idle;
+            ChaseImpactAttacker();
             return;
         }
         if (impactDirection.magnitude > 0.1f)
@@ -1160,8 +1164,47 @@ public class EnemyAI_AStar : MonoBehaviour
         }
     }
 
-    public void StartRotationToImpact(Vector3 impactDir, float duration)
+    // Fin de la rotation vers l'impact : l'ennemi prend en chasse celui qui l'a frappe, meme
+    // sans le voir. Au tour de detection suivant, s'il ne le voit pas, il bascule sur la
+    // derniere position connue (puis regarde autour et abandonne), comme une poursuite normale.
+    void ChaseImpactAttacker()
     {
+        Transform attacker = impactAttacker;
+        impactAttacker = null;
+        if (attacker == null || isBlinder || isDead) return;
+
+        PlayerHealth attackerHealth = attacker.GetComponentInParent<PlayerHealth>();
+        if (attackerHealth == null || attackerHealth.IsDead() || attackerHealth.IgnoredByEnemies) return;
+
+        targetHuman = attackerHealth.transform;
+        lastSeenTargetRb = attackerHealth.GetComponent<Rigidbody>();
+        lastKnownPlayerPosition = targetHuman.position;
+        isGoingToLastKnownPosition = false;
+        wasChasing = true;
+        lostTargetTime = -999f;
+        hasCalculatedAnticipatedPosition = false;
+        lastPathDestination = Vector3.positiveInfinity;
+
+        if (isOnIslandPlatform)
+            currentState = State.OnIslandPlatform;
+        else
+            currentState = State.Chasing;
+    }
+
+    // Apres une attaque ratee : reprend tout de suite, sans oublier la poursuite en cours
+    // (s'il ne voit plus sa cible, il va a la derniere position connue).
+    public void ResumeChaseAfterMiss()
+    {
+        if (isDead) return;
+        lastPathDestination = Vector3.positiveInfinity;
+        DetectHumans();
+        if (isOnIslandPlatform)
+            currentState = State.OnIslandPlatform;
+    }
+
+    public void StartRotationToImpact(Vector3 impactDir, float duration, Transform attacker = null)
+    {
+        impactAttacker = attacker;
         impactDirection = impactDir;
         impactDirection.y = 0;
         impactDirection.Normalize();
@@ -1172,6 +1215,7 @@ public class EnemyAI_AStar : MonoBehaviour
 
     public void CancelRotationToImpact()
     {
+        impactAttacker = null;
         if (isRotatingToImpact)
         {
             isRotatingToImpact = false;

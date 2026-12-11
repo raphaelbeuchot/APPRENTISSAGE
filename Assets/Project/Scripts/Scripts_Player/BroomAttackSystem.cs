@@ -607,7 +607,7 @@ public class BroomAttackSystem : MonoBehaviour
             if (healthForRotation.stats != null && !zombieForRotation.isOnRotatingPlatform)
             {
                 Vector3 impactDirection = -knockbackDirection;
-                zombieForRotation.StartRotationToImpact(impactDirection, healthForRotation.stats.rotationToImpactDuration);
+                zombieForRotation.StartRotationToImpact(impactDirection, healthForRotation.stats.rotationToImpactDuration, transform);
                 Debug.Log($"[BROOM] Started rotation to impact for {target.name}");
             }
         }

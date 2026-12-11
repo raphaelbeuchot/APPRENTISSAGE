@@ -332,7 +332,10 @@ public class GrabAttack : MonoBehaviour, IAttackBehavior
         {
             if (animator != null)
                 animator.SetTrigger("WindupFailTrigger");
-            StartCoroutine(LockInIdleCoroutine(1.5f));
+            // Test agressivite max (2026-12-11) : plus de pause de 1.5 s ni d'oubli de la poursuite
+            // apres un grab rate. Ancien : StartCoroutine(LockInIdleCoroutine(1.5f));
+            if (enemy != null)
+                enemy.ResumeChaseAfterMiss();
             yield break;
         }
 
