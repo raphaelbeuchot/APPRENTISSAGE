@@ -46,6 +46,8 @@ public class EnemyAI_AStar : MonoBehaviour
     [HideInInspector] public bool isInStandupPhase = false;
     [HideInInspector] public Vector3 pendingKnockbackDir = Vector3.zero;
     [HideInInspector] public bool hasPendingKnockback = false;
+    // Incremente a chaque coup de balai : seul le dernier KnockdownTarget rend la main a l'IA
+    [HideInInspector] public int broomKnockdownToken = 0;
 
 
 
@@ -887,6 +889,10 @@ public class EnemyAI_AStar : MonoBehaviour
             aiPath.destination = transform.position;
             aiPath.canMove = false;
         }
+
+        // Pendant un recul (balai, sentinelle, bourrade...) on arrete le pathfinding mais on
+        // laisse la vitesse : sinon n'importe quel appel ici fige l'ennemi en plein recul.
+        if (health != null && health.isInKnockback) return;
 
         if (!isAttractedByBrightEyes)
             rb.linearVelocity = new Vector3(0, rb.linearVelocity.y, 0);

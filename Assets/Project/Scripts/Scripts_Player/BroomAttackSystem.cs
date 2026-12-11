@@ -580,6 +580,10 @@ public class BroomAttackSystem : MonoBehaviour
             && !zombieAI_AStar.isInPitMode
             && !zombieAI_AStar.isOnRotatingPlatform;
 
+        // Coups enchaines : la minuterie d'un coup precedent ne doit pas rallumer l'IA
+        // (et lancer la rotation vers l'impact) pendant le recul du coup suivant.
+        int token = zombieAI_AStar != null ? ++zombieAI_AStar.broomKnockdownToken : 0;
+
         if (shouldDisableAI)
         {
             Pathfinding.AIPath aiPath = target.GetComponent<Pathfinding.AIPath>();
@@ -591,6 +595,9 @@ public class BroomAttackSystem : MonoBehaviour
         }
 
         yield return new WaitForSeconds(2f);
+
+        if (zombieAI_AStar != null && zombieAI_AStar.broomKnockdownToken != token)
+            yield break;
 
         EnemyAI_AStar zombieForRotation = target.GetComponent<EnemyAI_AStar>();
         EnemyHealth healthForRotation = target.GetComponent<EnemyHealth>();
