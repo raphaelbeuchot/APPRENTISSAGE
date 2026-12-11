@@ -179,42 +179,49 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Acid_01.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power II)", priority = 20)]
+    [MenuItem("Scene/Solo/Level_DeathRow2 (Sentinel Master)", priority = 20)]
+    private static void Open_Solo_Level_DeathRow2__Sentinel_Master_()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathRow2.unity");
+    }
+
+    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power II)", priority = 21)]
     private static void Open_Solo_Level_Flower01__Flower_Power_II_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower01.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Pit'em All (Pit'em All)", priority = 21)]
+    [MenuItem("Scene/Solo/Level_Pit'em All (Pit'em All)", priority = 22)]
     private static void Open_Solo_Level_Pit_em_All__Pit_em_All_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Pit'em All.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_WesternCanyon (Western Canyon)", priority = 22)]
+    [MenuItem("Scene/Solo/Level_WesternCanyon (Western Canyon)", priority = 23)]
     private static void Open_Solo_Level_WesternCanyon__Western_Canyon_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_WesternCanyon.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_LavaTrain03 (Lava Train III)", priority = 23)]
+    [MenuItem("Scene/Solo/Level_LavaTrain03 (Lava Train III)", priority = 24)]
     private static void Open_Solo_Level_LavaTrain03__Lava_Train_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_LavaTrain03.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 24)]
+    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 25)]
     private static void Open_Solo_Level_Flower02__Flower_Power_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower02.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Epervier02 (Bowling III)", priority = 25)]
+    [MenuItem("Scene/Solo/Level_Epervier02 (Bowling III)", priority = 26)]
     private static void Open_Solo_Level_Epervier02__Bowling_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -231,14 +238,14 @@ internal static class SceneMenuItems
 #endif
     }
 
-    [MenuItem("Scene/Solo/Level_Casino (Void I)", priority = 26)]
+    [MenuItem("Scene/Solo/Level_Casino (Void I)", priority = 27)]
     private static void Open_Solo_Level_Casino__Void_I_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Casino.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_MeetTheEnemies (Meet the Staff)", priority = 27)]
+    [MenuItem("Scene/Solo/Level_MeetTheEnemies (Meet the Staff)", priority = 28)]
     private static void Open_Solo_Level_MeetTheEnemies__Meet_the_Staff_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -255,7 +262,7 @@ internal static class SceneMenuItems
 #endif
     }
 
-    [MenuItem("Scene/Solo/Level_Epervier01 (Bowling II)", priority = 28)]
+    [MenuItem("Scene/Solo/Level_Epervier01 (Bowling II)", priority = 29)]
     private static void Open_Solo_Level_Epervier01__Bowling_II_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -272,130 +279,123 @@ internal static class SceneMenuItems
 #endif
     }
 
-    [MenuItem("Scene/Solo/Level_TrafficJam_04 (Rush Hour IV)", priority = 29)]
+    [MenuItem("Scene/Solo/Level_TrafficJam_04 (Rush Hour IV)", priority = 30)]
     private static void Open_Solo_Level_TrafficJam_04__Rush_Hour_IV_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_TrafficJam_04.unity");
     }
 
-    [MenuItem("Scene/Multi/Race/Level_Race_Lava", priority = 30)]
+    [MenuItem("Scene/Multi/Race/Level_Race_Lava", priority = 31)]
     private static void Open_Multi_Race_Level_Race_Lava()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Race_Lava.unity");
     }
 
-    [MenuItem("Scene/Multi/Race/Level_Race_Slippery", priority = 31)]
+    [MenuItem("Scene/Multi/Race/Level_Race_Slippery", priority = 32)]
     private static void Open_Multi_Race_Level_Race_Slippery()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Race_Slippery.unity");
     }
 
-    [MenuItem("Scene/Multi/Race/Level_Race_Void", priority = 32)]
+    [MenuItem("Scene/Multi/Race/Level_Race_Void", priority = 33)]
     private static void Open_Multi_Race_Level_Race_Void()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Race_Void.unity");
     }
 
-    [MenuItem("Scene/Multi/Coin Race/Level_CoinRace_Lava", priority = 33)]
+    [MenuItem("Scene/Multi/Coin Race/Level_CoinRace_Lava", priority = 34)]
     private static void Open_Multi_Coin_Race_Level_CoinRace_Lava()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_CoinRace_Lava.unity");
     }
 
-    [MenuItem("Scene/Multi/Coin Race/Level_CoinRace_Flower", priority = 34)]
+    [MenuItem("Scene/Multi/Coin Race/Level_CoinRace_Flower", priority = 35)]
     private static void Open_Multi_Coin_Race_Level_CoinRace_Flower()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_CoinRace_Flower.unity");
     }
 
-    [MenuItem("Scene/Start Menus/MainMenu", priority = 35)]
+    [MenuItem("Scene/Start Menus/MainMenu", priority = 36)]
     private static void Open_Start_Menus_MainMenu()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/MainMenu.unity");
     }
 
-    [MenuItem("Scene/Start Menus/MultiStart", priority = 36)]
+    [MenuItem("Scene/Start Menus/MultiStart", priority = 37)]
     private static void Open_Start_Menus_MultiStart()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/MultiStart.unity");
     }
 
-    [MenuItem("Scene/Start Menus/LoadingScreen", priority = 37)]
+    [MenuItem("Scene/Start Menus/LoadingScreen", priority = 38)]
     private static void Open_Start_Menus_LoadingScreen()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/LoadingScreen.unity");
     }
 
-    [MenuItem("Scene/Other Menus/LevelSelect", priority = 38)]
+    [MenuItem("Scene/Other Menus/LevelSelect", priority = 39)]
     private static void Open_Other_Menus_LevelSelect()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/LevelSelect.unity");
     }
 
-    [MenuItem("Scene/Other Menus/WheelOfFortune", priority = 39)]
+    [MenuItem("Scene/Other Menus/WheelOfFortune", priority = 40)]
     private static void Open_Other_Menus_WheelOfFortune()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/WheelOfFortune.unity");
     }
 
-    [MenuItem("Scene/Out of Campaign/Level_TutoNew", priority = 40)]
+    [MenuItem("Scene/Out of Campaign/Level_TutoNew", priority = 41)]
     private static void Open_Out_of_Campaign_Level_TutoNew()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_TutoNew.unity");
     }
 
-    [MenuItem("Scene/Out of Campaign/Level_TutoNew02", priority = 41)]
+    [MenuItem("Scene/Out of Campaign/Level_TutoNew02", priority = 42)]
     private static void Open_Out_of_Campaign_Level_TutoNew02()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_TutoNew02.unity");
     }
 
-    [MenuItem("Scene/Out of Campaign/Level_PotPourri", priority = 42)]
+    [MenuItem("Scene/Out of Campaign/Level_PotPourri", priority = 43)]
     private static void Open_Out_of_Campaign_Level_PotPourri()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_PotPourri.unity");
     }
 
-    [MenuItem("Scene/Out of Campaign/Level_Manage the Staff", priority = 43)]
+    [MenuItem("Scene/Out of Campaign/Level_Manage the Staff", priority = 44)]
     private static void Open_Out_of_Campaign_Level_Manage_the_Staff()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Manage the Staff.unity");
     }
 
-    [MenuItem("Scene/Other/Levels/Level_001", priority = 44)]
+    [MenuItem("Scene/Other/Levels/Level_001", priority = 45)]
     private static void Open_Other_Levels_Level_001()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Levels/Level_001.unity");
     }
 
-    [MenuItem("Scene/Other/Levels/Level_008", priority = 45)]
+    [MenuItem("Scene/Other/Levels/Level_008", priority = 46)]
     private static void Open_Other_Levels_Level_008()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Levels/Level_008.unity");
-    }
-
-    [MenuItem("Scene/Other/Level_DeathRow2", priority = 46)]
-    private static void Open_Other_Level_DeathRow2()
-    {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathRow2.unity");
     }
 
     [MenuItem("Scene/Other/Level_Multi_Test", priority = 47)]
