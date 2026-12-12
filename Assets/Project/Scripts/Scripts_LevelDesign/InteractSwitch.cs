@@ -21,6 +21,9 @@ public class InteractSwitch : MonoBehaviour
     [Header("Enfoncement a l'appui (0 = aucun) : descend puis remonte")]
     [SerializeField] private float pressDistance = 0.1f;
     [SerializeField] private float pressDuration = 0.15f;
+    [Tooltip("Coche : descend de Press Distance en Press Duration et reste en bas (comme le pupitre de lancement), " +
+             "puis remonte a Unlock().")]
+    [SerializeField] private bool stayPressed = false;
 
     [Header("Son a l'appui (vide = rien)")]
     [SerializeField] private AudioClip pressSound;
@@ -69,7 +72,9 @@ public class InteractSwitch : MonoBehaviour
         if (pressDistance > 0f)
         {
             if (pressRoutine != null) StopCoroutine(pressRoutine);
-            pressRoutine = StartCoroutine(PressCoroutine());
+            pressRoutine = StartCoroutine(stayPressed
+                ? MoveCoroutine(restLocalPos + Vector3.down * pressDistance)
+                : PressCoroutine());
         }
 
         if (pressSound != null)
@@ -99,6 +104,26 @@ public class InteractSwitch : MonoBehaviour
     {
         IsLocked = false;
         bubble.enabled = true;
+
+        // Reste enfonce : il remonte, puisqu'il redevient utilisable
+        if (stayPressed && transform.localPosition != restLocalPos)
+        {
+            if (pressRoutine != null) StopCoroutine(pressRoutine);
+            pressRoutine = StartCoroutine(MoveCoroutine(restLocalPos));
+        }
+    }
+
+    // Glisse jusqu'a une position locale en Press Duration, et y reste.
+    private IEnumerator MoveCoroutine(Vector3 target)
+    {
+        Vector3 from = transform.localPosition;
+        for (float t = 0f; t < pressDuration; t += Time.deltaTime)
+        {
+            transform.localPosition = Vector3.Lerp(from, target, t / pressDuration);
+            yield return null;
+        }
+        transform.localPosition = target;
+        pressRoutine = null;
     }
 
     private IEnumerator PressCoroutine()
