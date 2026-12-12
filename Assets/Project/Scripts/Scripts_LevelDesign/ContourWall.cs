@@ -353,8 +353,10 @@ public class ContourWall : MonoBehaviour
         cuts.Add(b);
     }
 
-    // Coupe a la distance u du Depart, interpolee entre les deux coupes qui l'encadrent.
-    static Station Interpolate(List<Station> stations, float u)
+    // Coupe a la distance u du Depart, entre les deux coupes qui l'encadrent. La coupe est d'equerre avec ce
+    // segment : melanger les onglets des deux bouts la faisait pencher (coins vifs : 45 degres a un bout, -45 a
+    // l'autre, droite seulement au milieu du cote), d'ou des portes coupees en biais.
+    Station Interpolate(List<Station> stations, float u)
     {
         if (u <= stations[0].u) return stations[0];
         for (int j = 0; j < stations.Count - 1; j++)
@@ -363,10 +365,26 @@ public class ContourWall : MonoBehaviour
             if (u > b.u || b.u - a.u < 1e-6f) continue;
             float t = (u - a.u) / (b.u - a.u);
             Vector3 n = Vector3.Lerp(a.normal, b.normal, t);
+            Vector3 miter = Vector3.Lerp(a.miter, b.miter, t);
+            Vector3 basePoint = Vector3.Lerp(a.basePoint, b.basePoint, t);
+
+            // Normale exterieure du segment, unitaire : les faces du mur sont paralleles au segment, a la bonne
+            // distance (les onglets des bouts sont sur ces memes paralleles), donc un point du milieu decale
+            // le long de cette normale tombe pile sur chaque face.
+            Vector3 segNormal = Vector3.Cross(lastAxis, b.basePoint - a.basePoint);
+            if (segNormal.sqrMagnitude > 1e-12f)
+            {
+                segNormal.Normalize();
+                if (Vector3.Dot(segNormal, a.miter + b.miter) < 0f) segNormal = -segNormal;
+                Vector3 mid = basePoint + miter * outward;
+                basePoint = mid - segNormal * outward;
+                miter = segNormal;
+            }
+
             return new Station
             {
-                basePoint = Vector3.Lerp(a.basePoint, b.basePoint, t),
-                miter = Vector3.Lerp(a.miter, b.miter, t),
+                basePoint = basePoint,
+                miter = miter,
                 normal = n.sqrMagnitude > 1e-8f ? n.normalized : a.normal,
                 u = u
             };
