@@ -89,7 +89,7 @@ Portes, fenêtres et niches dans des murs, sans ProBuilder (« détestable sur l
 - Contexte perf : voir `CE_QUI_RESTE_A_FAIRE.md` (pas de bake, mesh reconstruit au chargement comme les autres outils).
 - Non tranché : arche (haut en demi-cercle).
 
-## TrackGenerator — piste pour chariots (codé le 2026-12-12, à tester)
+## TrackGenerator — piste pour chariots (validé le 2026-12-12, ccc504bd)
 
 `TrackGenerator.cs` + `Editor/TrackGeneratorEditor.cs`. Né de Level_DeathKart : dessiner la piste plutôt que la spline (outil Spline de Unity peu ergonomique pour des rectangles arrondis). **Une pièce = un parcours.**
 
@@ -99,6 +99,7 @@ Portes, fenêtres et niches dans des murs, sans ProBuilder (« détestable sur l
 - **Spline générée** (SplineContainer du même GO), sur le dessus de la dalle : à glisser dans RoamingPlatform, ne pas l'éditer à la main.
 - **Collider** (case) : décochée, le MeshCollider est retiré, la dalle n'est qu'un support de construction LD (chariot au-dessus du vide).
 - Rien n'est créé en enfant : Ctrl+Z sur un réglage suffit.
+- **Chariot calé aux bouts** : marges Start Margin / End Margin sur RoamingPlatform (mode lancement), demi-longueur du chariot si pivot au centre.
 - Plus tard, si besoin : pièces enchaînées (circuit assemblé), bords de piste.
 
 ## EdgeLights et Barrière : Ctrl+Z et suppression (noté le 2026-12-12)
