@@ -8,7 +8,7 @@ using UnityEngine.Splines;
 // Fluidite : deplacement au pas de la physique (FixedUpdate), Rigidbody kinematic en Interpolate.
 // Mode "Attend un lancement" : immobile jusqu a Launch() (ex. InteractSwitch dans le chariot),
 // puis aller simple jusqu au bout de la spline, avec acceleration et freinage, et On Arrived.
-// En edition : posee en direct sur la spline au Starting Progress.
+// En edition : posee en direct sur la spline au Starting Progress (mode lancement : au depart, Start Margin compris).
 [ExecuteAlways]
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(AnimatedPlatform))]
@@ -24,12 +24,16 @@ public class RoamingPlatform : MonoBehaviour
     [SerializeField] private bool reverseDirection = false;
 
     [Header("Lancement")]
-    [Tooltip("Coche : immobile au Starting Progress jusqu a Launch(), puis aller simple jusqu au bout (debut si Reverse Direction). Use Ping Pong est alors ignore.")]
+    [Tooltip("Coche : immobile au bout de depart (decale de Start Margin) jusqu a Launch(), puis aller simple jusqu a l autre bout (decale de End Margin). Reverse Direction : de la fin vers le debut. Use Ping Pong et Starting Progress sont alors ignores.")]
     [SerializeField] private bool waitForLaunch = false;
     [Tooltip("Temps pour atteindre Move Speed apres le lancement (secondes). 0 = depart sec.")]
     [SerializeField, Min(0f)] private float accelerationTime = 1f;
     [Tooltip("Temps de freinage avant l arrivee (secondes). 0 = arret sec.")]
     [SerializeField, Min(0f)] private float decelerationTime = 1f;
+    [Tooltip("Ecart entre le debut de la spline et le pivot du chariot au depart (metres). Ex. demi-longueur du chariot pour qu il ne depasse pas du bout de la piste.")]
+    [SerializeField, Min(0f)] private float startMargin = 0f;
+    [Tooltip("Ecart entre le pivot du chariot et la fin de la spline a l arrivee (metres).")]
+    [SerializeField, Min(0f)] private float endMargin = 0f;
     [Tooltip("Delai entre l'arret au bout et On Arrived (secondes). La sentinelle juge le mouvement d'un scan a l'autre (0.2 s) : sans delai, la fin du freinage compte encore comme un mouvement.")]
     [SerializeField, Min(0f)] private float arrivedDelay = 0.5f;
     [Tooltip("Appele une fois au bout du trajet, apres Arrived Delay.")]
@@ -81,7 +85,7 @@ public class RoamingPlatform : MonoBehaviour
         }
 
         splineLength = splineContainer.CalculateLength();
-        currentProgress = startingProgress;
+        currentProgress = InitialProgress(splineLength);
 
         GetPose(currentProgress, out Vector3 position, out Quaternion rotation);
         transform.SetPositionAndRotation(position, rotation);
@@ -119,6 +123,21 @@ public class RoamingPlatform : MonoBehaviour
         rb.MoveRotation(rotation);
     }
 
+    // Point de depart : Starting Progress, ou en mode lancement le bout de depart decale de Start Margin.
+    private float InitialProgress(float length)
+    {
+        if (!waitForLaunch) return startingProgress;
+        float m = length > 0.001f ? Mathf.Clamp01(startMargin / length) : 0f;
+        return reverseDirection ? 1f - m : m;
+    }
+
+    // Point d arrivee du mode lancement : le bout d arrivee decale de End Margin.
+    private float LaunchTarget(float length)
+    {
+        float m = length > 0.001f ? Mathf.Clamp01(endMargin / length) : 0f;
+        return reverseDirection ? m : 1f - m;
+    }
+
     // Lance l'aller simple (mode Wait For Launch). Ignore si deja parti ou arrive.
     public void Launch()
     {
@@ -133,7 +152,7 @@ public class RoamingPlatform : MonoBehaviour
         if (!launched || arrived) return;
 
         float dt = Time.fixedDeltaTime;
-        float target = reverseDirection ? 0f : 1f;
+        float target = LaunchTarget(splineLength);
         float remaining = Mathf.Abs(target - currentProgress) * splineLength;
 
         float speed = accelerationTime > 0f
@@ -237,7 +256,7 @@ public class RoamingPlatform : MonoBehaviour
         // Prefab ouvert en mode Prefab sans sa spline : rien a faire
         if (splineContainer.Spline.Count < 2) return;
 
-        GetPose(startingProgress, out Vector3 position, out Quaternion rotation);
+        GetPose(InitialProgress(splineContainer.CalculateLength()), out Vector3 position, out Quaternion rotation);
         transform.SetPositionAndRotation(position, rotation);
         lastSnapPosition = transform.position;
         lastSnapRotation = transform.rotation;

@@ -89,6 +89,22 @@ Portes, fenêtres et niches dans des murs, sans ProBuilder (« détestable sur l
 - Contexte perf : voir `CE_QUI_RESTE_A_FAIRE.md` (pas de bake, mesh reconstruit au chargement comme les autres outils).
 - Non tranché : arche (haut en demi-cercle).
 
+## TrackGenerator — piste pour chariots (codé le 2026-12-12, à tester)
+
+`TrackGenerator.cs` + `Editor/TrackGeneratorEditor.cs`. Né de Level_DeathKart : dessiner la piste plutôt que la spline (outil Spline de Unity peu ergonomique pour des rectangles arrondis). **Une pièce = un parcours.**
+
+- **Formes** : ligne droite (longueur) ; angle droit (longueur 1, longueur 2, virage gauche/droite, rayon) ; U (branche de départ, branche d'arrivée, écartement entre les axes, virage, rayon du fond). Inspector : seulement les réglages de la forme choisie.
+- **Section** : largeur, épaisseur. Dessous au pivot, Départ au pivot, cap +Z local.
+- **Mesures sur la ligne du milieu** ; longueurs jusqu'au coin théorique (changer le rayon ne change pas l'encombrement). Rayon 0 = coin vif (le chariot pivote d'un coup), plafonné aux longueurs (et à la moitié de l'écartement pour le U). Rayon < demi-largeur : bord intérieur en coin vif.
+- **Spline générée** (SplineContainer du même GO), sur le dessus de la dalle : à glisser dans RoamingPlatform, ne pas l'éditer à la main.
+- **Collider** (case) : décochée, le MeshCollider est retiré, la dalle n'est qu'un support de construction LD (chariot au-dessus du vide).
+- Rien n'est créé en enfant : Ctrl+Z sur un réglage suffit.
+- Plus tard, si besoin : pièces enchaînées (circuit assemblé), bords de piste.
+
+## EdgeLights et Barrière : Ctrl+Z et suppression (noté le 2026-12-12)
+
+L'utilisateur trouve ces deux outils peu convaincants côté **Ctrl+Z** et **suppression de ce qu'ils ont créé**. Piste qu'il propose : un bouton **« Delete »** (supprimer tout ce que l'outil a posé). À reprendre après TrackGenerator.
+
 ## Autres idées d'outils (non tranchées)
 
 - **Tour** : profil révolu autour d'un axe (colonnes, balustres, vases), angle partiel. L'utilisateur voudrait **dessiner le profil** (silhouette éditable dans la scène) plutôt que régler une courbe ; ce profil dessiné pourrait aussi servir à RoundedBlock.
