@@ -30,7 +30,7 @@ public class TrackGenerator : MonoBehaviour
 
     [Tooltip("Largeur de la dalle (metres).")]
     [Min(0.1f)] public float width = 2f;
-    [Tooltip("Epaisseur de la dalle (metres). Le dessous est au pivot, la spline court sur le dessus.")]
+    [Tooltip("Epaisseur de la dalle (metres). La spline court sur le dessus.")]
     [Min(0.01f)] public float thickness = 0.3f;
 
     [Tooltip("Ligne droite : longueur.")]
@@ -51,6 +51,20 @@ public class TrackGenerator : MonoBehaviour
     [Tooltip("Decoche : pas de collider, la dalle n'est qu'un support de construction LD.")]
     public bool generateCollider = true;
 
+    [Tooltip("Hauteur du dessus de la piste au Depart, en coordonnees monde (Y). Deplacer le GO en hauteur ne change rien : " +
+             "la piste reste a ces hauteurs. Les longueurs restent mesurees a plat, l'epaisseur reste verticale.")]
+    public float startHeight = 0f;
+    [Tooltip("Hauteur du dessus de la piste a l'Arrivee, en coordonnees monde (Y).")]
+    public float endHeight = 0f;
+    // Premiere construction : hauteurs reprises de la position du GO (dessus = pivot + epaisseur), pour ne rien deplacer.
+    [SerializeField, HideInInspector] bool heightsInitialized = false;
+    [Tooltip("0 = pente constante sur toute la longueur. 1 = en S : la pente demarre et finit a plat " +
+             "(le milieu est alors 1.5 fois plus raide que la pente moyenne). Comme l'adoucissement de Ramp.")]
+    [Range(0f, 1f)] public float smoothing = 0f;
+
+    // Pas maxi entre deux coupes sur les lignes droites quand la pente est adoucie (le S doit etre suivi).
+    const float slopeStep = 0.5f;
+
     [System.NonSerialized] Mesh generatedMesh;
 
     struct Station
@@ -65,6 +79,7 @@ public class TrackGenerator : MonoBehaviour
     struct Knot
     {
         public Vector2 p, tin, tout;
+        public float u;        // distance le long du milieu (a plat)
     }
 
     readonly List<Vector2> corners = new List<Vector2>();
@@ -75,6 +90,16 @@ public class TrackGenerator : MonoBehaviour
     {
         Rebuild();
     }
+
+#if UNITY_EDITOR
+    // GO deplace dans l'editeur : la piste garde ses hauteurs monde, on la reconstruit.
+    void Update()
+    {
+        if (Application.isPlaying || !transform.hasChanged) return;
+        transform.hasChanged = false;
+        Rebuild();
+    }
+#endif
 
     void OnDestroy()
     {
@@ -121,8 +146,15 @@ public class TrackGenerator : MonoBehaviour
         MeshFilter mf = GetComponent<MeshFilter>();
         if (mf == null) return;
 
+        if (!heightsInitialized)
+        {
+            startHeight = endHeight = transform.position.y + thickness;
+            heightsInitialized = true;
+        }
+
         float r = BuildCorners();
         BuildStations(r);
+        SubdivideForSlope();
         BuildKnots(r);
 
         // Apres un rechargement du code, la reference est perdue mais le mesh existe encore (DontSave) :
@@ -280,6 +312,57 @@ public class TrackGenerator : MonoBehaviour
         stations.Add(st);
     }
 
+    // Pente adoucie : le S doit etre suivi aussi sur les lignes droites (sinon une seule coupe a chaque bout).
+    void SubdivideForSlope()
+    {
+        if (Mathf.Abs(endHeight - startHeight) < 1e-4f || smoothing < 1e-4f || stations.Count < 2) return;
+        List<Station> fine = new List<Station> { stations[0] };
+        for (int i = 1; i < stations.Count; i++)
+        {
+            Station a = stations[i - 1], b = stations[i];
+            int steps = Mathf.CeilToInt((b.u - a.u) / slopeStep);
+            for (int j = 1; j < steps; j++)
+            {
+                float t = (float)j / steps;
+                fine.Add(new Station
+                {
+                    p = Vector2.Lerp(a.p, b.p, t),
+                    left = Vector2.Lerp(a.left, b.left, t),
+                    right = Vector2.Lerp(a.right, b.right, t),
+                    n = b.n,
+                    u = Mathf.Lerp(a.u, b.u, t)
+                });
+            }
+            fine.Add(b);
+        }
+        stations.Clear();
+        stations.AddRange(fine);
+    }
+
+    // ============================================
+    // DENIVELE : hauteur (et pente) a la distance u du Depart, sur une longueur totale
+    // ============================================
+
+    // Hauteurs monde ramenees dans le repere du GO : dessous de la dalle au Depart, puis montee jusqu'a l'Arrivee.
+    float LocalBase() => (startHeight - thickness - transform.position.y) / ScaleY;
+    float LocalRise() => (endHeight - startHeight) / ScaleY;
+    float ScaleY => Mathf.Abs(transform.lossyScale.y) > 1e-4f ? transform.lossyScale.y : 1f;
+
+    float HeightAt(float u, float total)
+    {
+        if (total < 1e-4f) return LocalBase();
+        float t = Mathf.Clamp01(u / total);
+        return LocalBase() + LocalRise() * Mathf.Lerp(t, t * t * (3f - 2f * t), smoothing);
+    }
+
+    // Derivee de HeightAt par metre parcouru a plat
+    float SlopeAt(float u, float total)
+    {
+        if (total < 1e-4f) return 0f;
+        float t = Mathf.Clamp01(u / total);
+        return LocalRise() / total * ((1f - smoothing) + smoothing * 6f * t * (1f - t));
+    }
+
     // ============================================
     // SPLINE du trajet (au milieu du dessus)
     // ============================================
@@ -311,7 +394,7 @@ public class TrackGenerator : MonoBehaviour
             Knot a = knots[knots.Count - 1];
             a.tout = dIn * k;
             knots[knots.Count - 1] = a;
-            knots.Add(new Knot { p = t1, tin = -dOut * k });
+            knots.Add(new Knot { p = t1, tin = -dOut * k, u = a.u + r * theta });
         }
 
         Vector2 end = corners[corners.Count - 1];
@@ -326,7 +409,7 @@ public class TrackGenerator : MonoBehaviour
         if (len < 1e-4f) return;
         a.tout = dir * (len / 3f);
         knots[knots.Count - 1] = a;
-        knots.Add(new Knot { p = p, tin = -dir * (len / 3f) });
+        knots.Add(new Knot { p = p, tin = -dir * (len / 3f), u = a.u + len });
     }
 
     void WriteSpline()
@@ -336,22 +419,35 @@ public class TrackGenerator : MonoBehaviour
         Spline spline = container.Spline;
         if (spline == null) return;
 
-        float y = thickness;
-        bool same = spline.Count == knots.Count && !spline.Closed;
-        for (int i = 0; same && i < knots.Count; i++)
+        // Hauteur de chaque noeud sur le dessus de la dalle ; poignees inclinees selon la pente au noeud
+        // (une cubique par troncon : exacte pour la pente constante comme pour le S sur les lignes droites).
+        float total = knots[knots.Count - 1].u;
+        int count = knots.Count;
+        float3[] pos = new float3[count], tin = new float3[count], tout = new float3[count];
+        for (int i = 0; i < count; i++)
+        {
+            Knot kn = knots[i];
+            float slope = SlopeAt(kn.u, total);
+            pos[i] = To3(kn.p, thickness + HeightAt(kn.u, total));
+            tin[i] = To3(kn.tin, -kn.tin.magnitude * slope);
+            tout[i] = To3(kn.tout, kn.tout.magnitude * slope);
+        }
+
+        bool same = spline.Count == count && !spline.Closed;
+        for (int i = 0; same && i < count; i++)
         {
             BezierKnot b = spline[i];
-            same = math.distance(b.Position, To3(knots[i].p, y)) < 1e-4f
-                && math.distance(b.TangentIn, To3(knots[i].tin, 0f)) < 1e-4f
-                && math.distance(b.TangentOut, To3(knots[i].tout, 0f)) < 1e-4f;
+            same = math.distance(b.Position, pos[i]) < 1e-4f
+                && math.distance(b.TangentIn, tin[i]) < 1e-4f
+                && math.distance(b.TangentOut, tout[i]) < 1e-4f;
         }
         // Inchange : on ne reecrit pas (evite de salir la scene et de relancer ce qui suit la spline)
         if (same) return;
 
         spline.Clear();
         spline.Closed = false;
-        foreach (Knot kn in knots)
-            spline.Add(new BezierKnot(To3(kn.p, y), To3(kn.tin, 0f), To3(kn.tout, 0f), quaternion.identity), TangentMode.Broken);
+        for (int i = 0; i < count; i++)
+            spline.Add(new BezierKnot(pos[i], tin[i], tout[i], quaternion.identity), TangentMode.Broken);
     }
 
     static float3 To3(Vector2 v, float y) => new float3(v.x, y, v.y);
@@ -370,17 +466,22 @@ public class TrackGenerator : MonoBehaviour
         List<Vector2> uvs = new List<Vector2>();
         List<int> tris = new List<int>();
         float h = thickness, hw = width * 0.5f;
+        float total = stations[stations.Count - 1].u;
 
-        // 8 sommets par coupe : dessus G/D, dessous G/D, tranche gauche haut/bas, tranche droite haut/bas
+        // 8 sommets par coupe : dessus G/D, dessous G/D, tranche gauche haut/bas, tranche droite haut/bas.
+        // Denivele : toute la coupe monte de HeightAt ; dessus et dessous penchent avec la pente, les tranches restent verticales.
         foreach (Station st in stations)
         {
-            Vector3 l = new Vector3(st.left.x, 0f, st.left.y), r = new Vector3(st.right.x, 0f, st.right.y);
+            Vector3 lift = Vector3.up * HeightAt(st.u, total);
+            Vector3 l = new Vector3(st.left.x, 0f, st.left.y) + lift, r = new Vector3(st.right.x, 0f, st.right.y) + lift;
             Vector3 up = Vector3.up * h;
             Vector3 n = new Vector3(st.n.x, 0f, st.n.y);
-            Add(verts, normals, uvs, l + up, Vector3.up, new Vector2(-hw, st.u));
-            Add(verts, normals, uvs, r + up, Vector3.up, new Vector2(hw, st.u));
-            Add(verts, normals, uvs, l, Vector3.down, new Vector2(-hw, st.u));
-            Add(verts, normals, uvs, r, Vector3.down, new Vector2(hw, st.u));
+            Vector3 dir = new Vector3(-st.n.y, 0f, st.n.x);
+            Vector3 topN = (Vector3.up - dir * SlopeAt(st.u, total)).normalized;
+            Add(verts, normals, uvs, l + up, topN, new Vector2(-hw, st.u));
+            Add(verts, normals, uvs, r + up, topN, new Vector2(hw, st.u));
+            Add(verts, normals, uvs, l, -topN, new Vector2(-hw, st.u));
+            Add(verts, normals, uvs, r, -topN, new Vector2(hw, st.u));
             Add(verts, normals, uvs, l + up, -n, new Vector2(st.u, h));
             Add(verts, normals, uvs, l, -n, new Vector2(st.u, 0f));
             Add(verts, normals, uvs, r + up, n, new Vector2(st.u, h));
@@ -417,7 +518,8 @@ public class TrackGenerator : MonoBehaviour
     {
         Vector2 d = new Vector2(-st.n.y, st.n.x); // sens de la marche (Right inverse)
         Vector3 n = new Vector3(d.x, 0f, d.y) * facing;
-        Vector3 l = new Vector3(st.left.x, 0f, st.left.y), r = new Vector3(st.right.x, 0f, st.right.y);
+        Vector3 lift = Vector3.up * HeightAt(st.u, stations[stations.Count - 1].u);
+        Vector3 l = new Vector3(st.left.x, 0f, st.left.y) + lift, r = new Vector3(st.right.x, 0f, st.right.y) + lift;
         Vector3 up = Vector3.up * thickness;
         float hw = width * 0.5f;
         int s = verts.Count;

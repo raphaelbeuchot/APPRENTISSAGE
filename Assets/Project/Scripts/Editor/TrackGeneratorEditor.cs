@@ -43,6 +43,12 @@ public class TrackGeneratorEditor : Editor
         }
 
         EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Denivele", EditorStyles.boldLabel);
+        Field("startHeight", "Hauteur du depart (monde)");
+        Field("endHeight", "Hauteur de l'arrivee (monde)");
+        Field("smoothing", "Adoucissement");
+
+        EditorGUILayout.Space();
         Field("generateCollider", "Collider");
 
         serializedObject.ApplyModifiedProperties();

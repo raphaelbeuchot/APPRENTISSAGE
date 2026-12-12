@@ -46,6 +46,8 @@ public class RoamingPlatform : MonoBehaviour
     [SerializeField] private Vector3 positionOffset = Vector3.zero;
     [Tooltip("Rotation ajoutee apres l'orientation dans le sens de la marche (degres).")]
     [SerializeField] private Vector3 rotationOffset = Vector3.zero;
+    [Tooltip("Coche : la plateforme penche avec la pente de la spline (montee, descente). Decoche : toujours a plat.")]
+    [SerializeField] private bool followSlope = false;
 
     private Rigidbody rb;
     private float currentProgress;
@@ -194,7 +196,7 @@ public class RoamingPlatform : MonoBehaviour
     {
         position = splineContainer.EvaluatePosition(progress);
         Vector3 tangent = (Vector3)splineContainer.EvaluateTangent(progress);
-        tangent.y = 0f;
+        if (!followSlope || Mathf.Abs(tangent.normalized.y) > 0.99f) tangent.y = 0f;
         Quaternion heading = tangent.sqrMagnitude > 0.000001f
             ? Quaternion.LookRotation(tangent.normalized)
             : transform.rotation * Quaternion.Inverse(Quaternion.Euler(rotationOffset));
