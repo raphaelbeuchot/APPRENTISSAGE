@@ -30,7 +30,9 @@ public class RoamingPlatform : MonoBehaviour
     [SerializeField, Min(0f)] private float accelerationTime = 1f;
     [Tooltip("Temps de freinage avant l arrivee (secondes). 0 = arret sec.")]
     [SerializeField, Min(0f)] private float decelerationTime = 1f;
-    [Tooltip("Appele une fois au bout du trajet.")]
+    [Tooltip("Delai entre l'arret au bout et On Arrived (secondes). La sentinelle juge le mouvement d'un scan a l'autre (0.2 s) : sans delai, la fin du freinage compte encore comme un mouvement.")]
+    [SerializeField, Min(0f)] private float arrivedDelay = 0.5f;
+    [Tooltip("Appele une fois au bout du trajet, apres Arrived Delay.")]
     [SerializeField] private UnityEvent onArrived;
 
     [Header("Placement")]
@@ -159,7 +161,13 @@ public class RoamingPlatform : MonoBehaviour
         rb.MovePosition(position);
         rb.MoveRotation(rotation);
 
-        if (arrived) onArrived?.Invoke();
+        if (arrived) StartCoroutine(InvokeArrivedAfterDelay());
+    }
+
+    private System.Collections.IEnumerator InvokeArrivedAfterDelay()
+    {
+        if (arrivedDelay > 0f) yield return new WaitForSeconds(arrivedDelay);
+        onArrived?.Invoke();
     }
 
     // Pose sur la spline : point, cap de la marche (tangente a plat), puis offsets
