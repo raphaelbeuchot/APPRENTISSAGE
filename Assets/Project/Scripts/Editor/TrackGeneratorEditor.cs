@@ -50,6 +50,7 @@ public class TrackGeneratorEditor : Editor
 
         EditorGUILayout.Space();
         Field("generateCollider", "Collider");
+        Field("separateMaterials", "Materiaux separes");
 
         serializedObject.ApplyModifiedProperties();
     }

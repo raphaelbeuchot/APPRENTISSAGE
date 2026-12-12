@@ -51,6 +51,10 @@ public class TrackGenerator : MonoBehaviour
     [Tooltip("Decoche : pas de collider, la dalle n'est qu'un support de construction LD.")]
     public bool generateCollider = true;
 
+    [Tooltip("Decoche : un seul materiau. Coche : un materiau par partie sur le MeshRenderer, " +
+             "element 0 = dessus (surface de roulement), 1 = tranches, dessous et bouts.")]
+    public bool separateMaterials = false;
+
     [Tooltip("Hauteur du dessus de la piste au Depart, en coordonnees monde (Y). Deplacer le GO en hauteur ne change rien : " +
              "la piste reste a ces hauteurs. Les longueurs restent mesurees a plat, l'epaisseur reste verticale.")]
     public float startHeight = 0f;
@@ -170,6 +174,7 @@ public class TrackGenerator : MonoBehaviour
         }
         BuildMesh(generatedMesh);
         mf.sharedMesh = generatedMesh;
+        MatchMaterialCount();
 
         MeshCollider mc = GetComponent<MeshCollider>();
         if (mc != null)
@@ -180,6 +185,22 @@ public class TrackGenerator : MonoBehaviour
         }
 
         WriteSpline();
+    }
+
+    // Autant de materiaux que de sous-meshes : un materiau en trop serait redessine par-dessus le dernier
+    // sous-mesh, un materiau manquant laisserait une partie invisible (on recopie alors le dernier present).
+    void MatchMaterialCount()
+    {
+        MeshRenderer mr = GetComponent<MeshRenderer>();
+        if (mr == null) return;
+        Material[] mats = mr.sharedMaterials;
+        int wanted = separateMaterials ? 2 : 1;
+        if (mats.Length == wanted || mats.Length == 0) return;
+
+        Material[] fixedMats = new Material[wanted];
+        for (int i = 0; i < wanted; i++)
+            fixedMats[i] = i < mats.Length ? mats[i] : mats[mats.Length - 1];
+        mr.sharedMaterials = fixedMats;
     }
 
     // Le scan A* du lancement peut passer avant cette reconstruction : on rescanne la zone de la piste.
@@ -464,7 +485,8 @@ public class TrackGenerator : MonoBehaviour
         List<Vector3> verts = new List<Vector3>();
         List<Vector3> normals = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
-        List<int> tris = new List<int>();
+        List<int> tris = new List<int>();      // dessus
+        List<int> edgeTris = new List<int>();  // tranches, dessous, bouts
         float h = thickness, hw = width * 0.5f;
         float total = stations[stations.Count - 1].u;
 
@@ -497,18 +519,29 @@ public class TrackGenerator : MonoBehaviour
             int a = i * 8, b = a + 8;
             Vector3 n = new Vector3(sa.n.x + sb.n.x, 0f, sa.n.y + sb.n.y).normalized;
             Quad(verts, tris, a + 0, b + 0, b + 1, a + 1, Vector3.up);
-            Quad(verts, tris, a + 2, a + 3, b + 3, b + 2, Vector3.down);
-            Quad(verts, tris, a + 4, a + 5, b + 5, b + 4, -n);
-            Quad(verts, tris, a + 6, b + 6, b + 7, a + 7, n);
+            Quad(verts, edgeTris, a + 2, a + 3, b + 3, b + 2, Vector3.down);
+            Quad(verts, edgeTris, a + 4, a + 5, b + 5, b + 4, -n);
+            Quad(verts, edgeTris, a + 6, b + 6, b + 7, a + 7, n);
         }
 
-        Cap(verts, normals, uvs, tris, stations[0], -1f);
-        Cap(verts, normals, uvs, tris, stations[stations.Count - 1], 1f);
+        Cap(verts, normals, uvs, edgeTris, stations[0], -1f);
+        Cap(verts, normals, uvs, edgeTris, stations[stations.Count - 1], 1f);
 
         mesh.SetVertices(verts);
         mesh.SetNormals(normals);
         mesh.SetUVs(0, uvs);
-        mesh.SetTriangles(tris, 0);
+        if (separateMaterials)
+        {
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(tris, 0);
+            mesh.SetTriangles(edgeTris, 1);
+        }
+        else
+        {
+            mesh.subMeshCount = 1;
+            tris.AddRange(edgeTris);
+            mesh.SetTriangles(tris, 0);
+        }
         mesh.RecalculateTangents();
         mesh.RecalculateBounds();
     }
