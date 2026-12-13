@@ -16,6 +16,8 @@ using UnityEngine.Splines;
 // Comme les autres outils de formes, le mesh n'est pas sauvegarde : il est reconstruit au chargement.
 //
 // UV0 : en metres. Dessus / dessous : u = travers, v = longueur le long du trace. Tranches : u = longueur, v = hauteur.
+// UV1 (4 composantes, pour un shader de contour) : dessus = (travers, demi-largeur, longueur parcourue, longueur totale).
+// Distance au bord du dessus = min(y - |x|, z, w - z). Autres faces : valeurs tres loin de tout bord.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
@@ -477,6 +479,8 @@ public class TrackGenerator : MonoBehaviour
     // MESH : dalle extrudee le long des coupes
     // ============================================
 
+    readonly List<Vector4> uv1s = new List<Vector4>();
+
     void BuildMesh(Mesh mesh)
     {
         mesh.Clear();
@@ -485,6 +489,7 @@ public class TrackGenerator : MonoBehaviour
         List<Vector3> verts = new List<Vector3>();
         List<Vector3> normals = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
+        uv1s.Clear();
         List<int> tris = new List<int>();      // dessus
         List<int> edgeTris = new List<int>();  // tranches, dessous, bouts
         float h = thickness, hw = width * 0.5f;
@@ -500,14 +505,14 @@ public class TrackGenerator : MonoBehaviour
             Vector3 n = new Vector3(st.n.x, 0f, st.n.y);
             Vector3 dir = new Vector3(-st.n.y, 0f, st.n.x);
             Vector3 topN = (Vector3.up - dir * SlopeAt(st.u, total)).normalized;
-            Add(verts, normals, uvs, l + up, topN, new Vector2(-hw, st.u));
-            Add(verts, normals, uvs, r + up, topN, new Vector2(hw, st.u));
-            Add(verts, normals, uvs, l, -topN, new Vector2(-hw, st.u));
-            Add(verts, normals, uvs, r, -topN, new Vector2(hw, st.u));
-            Add(verts, normals, uvs, l + up, -n, new Vector2(st.u, h));
-            Add(verts, normals, uvs, l, -n, new Vector2(st.u, 0f));
-            Add(verts, normals, uvs, r + up, n, new Vector2(st.u, h));
-            Add(verts, normals, uvs, r, n, new Vector2(st.u, 0f));
+            Add(verts, normals, uvs, l + up, topN, new Vector2(-hw, st.u), new Vector4(-hw, hw, st.u, total));
+            Add(verts, normals, uvs, r + up, topN, new Vector2(hw, st.u), new Vector4(hw, hw, st.u, total));
+            Add(verts, normals, uvs, l, -topN, new Vector2(-hw, st.u), Far);
+            Add(verts, normals, uvs, r, -topN, new Vector2(hw, st.u), Far);
+            Add(verts, normals, uvs, l + up, -n, new Vector2(st.u, h), Far);
+            Add(verts, normals, uvs, l, -n, new Vector2(st.u, 0f), Far);
+            Add(verts, normals, uvs, r + up, n, new Vector2(st.u, h), Far);
+            Add(verts, normals, uvs, r, n, new Vector2(st.u, 0f), Far);
         }
 
         for (int i = 0; i < stations.Count - 1; i++)
@@ -530,6 +535,7 @@ public class TrackGenerator : MonoBehaviour
         mesh.SetVertices(verts);
         mesh.SetNormals(normals);
         mesh.SetUVs(0, uvs);
+        mesh.SetUVs(1, uv1s);
         if (separateMaterials)
         {
             mesh.subMeshCount = 2;
@@ -556,18 +562,22 @@ public class TrackGenerator : MonoBehaviour
         Vector3 up = Vector3.up * thickness;
         float hw = width * 0.5f;
         int s = verts.Count;
-        Add(verts, normals, uvs, l, n, new Vector2(-hw, 0f));
-        Add(verts, normals, uvs, r, n, new Vector2(hw, 0f));
-        Add(verts, normals, uvs, r + up, n, new Vector2(hw, thickness));
-        Add(verts, normals, uvs, l + up, n, new Vector2(-hw, thickness));
+        Add(verts, normals, uvs, l, n, new Vector2(-hw, 0f), Far);
+        Add(verts, normals, uvs, r, n, new Vector2(hw, 0f), Far);
+        Add(verts, normals, uvs, r + up, n, new Vector2(hw, thickness), Far);
+        Add(verts, normals, uvs, l + up, n, new Vector2(-hw, thickness), Far);
         Quad(verts, tris, s, s + 1, s + 2, s + 3, n);
     }
 
-    static void Add(List<Vector3> verts, List<Vector3> normals, List<Vector2> uvs, Vector3 p, Vector3 n, Vector2 uv)
+    // UV1 des faces autres que le dessus : tres loin de tout bord, le lisere ne s'y affiche pas
+    static readonly Vector4 Far = new Vector4(0f, 1000f, 1000f, 2000f);
+
+    void Add(List<Vector3> verts, List<Vector3> normals, List<Vector2> uvs, Vector3 p, Vector3 n, Vector2 uv, Vector4 uv1)
     {
         verts.Add(p);
         normals.Add(n);
         uvs.Add(uv);
+        uv1s.Add(uv1);
     }
 
     // Quad p0-p1-p2-p3, retourne si besoin pour faire face a la normale attendue
