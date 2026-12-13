@@ -31,9 +31,8 @@ public class Ramp : MonoBehaviour
     [Header("Pente")]
     [Tooltip("Hauteur de la boite englobante de la rampe.")]
     [Min(0.01f)] public float height = 1f;
-    [Tooltip("Denivele de la surface de marche, entre le pied et le haut du dessus. Calcule depuis la hauteur : " +
-             "ne pas modifier.")]
-    public float rise = 1f;
+    [Tooltip("Denivele de la surface de marche, entre le pied et le haut du dessus. Calcule depuis la hauteur.")]
+    [Computed] public float rise = 1f;
     [Tooltip("Longueur : on regle la longueur, l'angle est calcule. Angle : l'inverse. Ignore en virage " +
              "(longueur et angle decoulent du virage et du rayon).")]
     public SizeMode sizeBy = SizeMode.Longueur;
