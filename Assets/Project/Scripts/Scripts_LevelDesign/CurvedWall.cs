@@ -58,6 +58,9 @@ public class CurvedWall : MonoBehaviour
     [Tooltip("Decoche : un seul materiau. Coche : un materiau par partie sur le MeshRenderer, " +
              "element 0 = faces interieure et exterieure, 1 = dessus, dessous, arrondis et bouts.")]
     public bool separateMaterials = false;
+    [Tooltip("Avec Materiaux separes : un materiau de plus pour la face exterieure. Element 0 = face interieure seule, " +
+             "1 = dessus, dessous, arrondis et bouts (inchange), 2 = face exterieure (reprend d'abord le materiau 0).")]
+    public bool separateFaces = false;
 
     [System.NonSerialized] Mesh generatedMesh;
 
@@ -138,12 +141,13 @@ public class CurvedWall : MonoBehaviour
         MeshRenderer mr = GetComponent<MeshRenderer>();
         if (mr == null) return;
         Material[] mats = mr.sharedMaterials;
-        int wanted = separateMaterials ? 2 : 1;
+        int wanted = separateMaterials ? (separateFaces ? 3 : 2) : 1;
         if (mats.Length == wanted || mats.Length == 0) return;
 
+        // Element manquant : recopie du dernier present, sauf la face exterieure (2) qui reprend celui des faces (0)
         Material[] fixedMats = new Material[wanted];
         for (int i = 0; i < wanted; i++)
-            fixedMats[i] = i < mats.Length ? mats[i] : mats[mats.Length - 1];
+            fixedMats[i] = i < mats.Length ? mats[i] : (i == 2 ? mats[0] : mats[mats.Length - 1]);
         mr.sharedMaterials = fixedMats;
     }
 
@@ -395,6 +399,7 @@ public class CurvedWall : MonoBehaviour
         List<Vector2> uv2 = new List<Vector2>();
         List<int> faceTris = new List<int>();
         List<int> edgeTris = new List<int>();
+        List<int> outerTris = new List<int>(); // face exterieure, si Faces separees
 
         // --- Pourtour : une copie de la section par station, reliees point a point
         foreach (ArcStation st in stations)
@@ -432,7 +437,10 @@ public class CurvedWall : MonoBehaviour
                 int c = b + ringCount;
                 int d = a + ringCount;
                 Vector3 outward = (normals[a] + normals[b] + normals[c] + normals[d]).normalized;
-                AddQuad(verts, i == outerFace || i == innerFace ? faceTris : edgeTris, a, b, c, d, outward);
+                List<int> target = i == innerFace ? faceTris
+                    : i == outerFace ? (separateMaterials && separateFaces ? outerTris : faceTris)
+                    : edgeTris;
+                AddQuad(verts, target, a, b, c, d, outward);
             }
         }
 
@@ -470,9 +478,10 @@ public class CurvedWall : MonoBehaviour
         mesh.SetUVs(2, uv2);
         if (separateMaterials)
         {
-            mesh.subMeshCount = 2;
+            mesh.subMeshCount = separateFaces ? 3 : 2;
             mesh.SetTriangles(faceTris, 0);
             mesh.SetTriangles(edgeTris, 1);
+            if (separateFaces) mesh.SetTriangles(outerTris, 2);
         }
         else
         {

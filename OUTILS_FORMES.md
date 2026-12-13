@@ -31,7 +31,7 @@ Principes communs :
 - **Arc** : angle (boutons 90 / 180 / 270 / 360 ; 360 = anneau fermé), rayon intérieur (l'épaisseur s'ajoute vers l'extérieur), facettes par quart de tour.
 - **Section** : coins arrondis liés ou par coin — A bas intérieur, B bas extérieur, C haut extérieur, D haut intérieur (lettres sur le bout de départ).
 - **Arêtes des bouts** : DC (haut du bout) et AB (bas du bout), en biseau ou arrondi, sur les deux bouts / départ / arrivée. Taille mesurée au milieu de l'épaisseur, bornée automatiquement.
-- **Matériaux séparés** : 0 = faces intérieure et extérieure, 1 = dessus, dessous, arrondis et bouts.
+- **Matériaux séparés** : 0 = faces intérieure et extérieure, 1 = dessus, dessous, arrondis et bouts. Option **Faces séparées** (2026-12-13) : 2 = face extérieure, 0 ne garde que l'intérieure (ordre choisi pour ne pas décaler les murs existants).
 - Limite connue : texture en miroir horizontal sur la face intérieure (invisible en aplats).
 
 ---
