@@ -2306,6 +2306,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -3280,6 +3281,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!23 &103795562
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8478,6 +8480,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -8808,6 +8811,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!1 &286120547
 GameObject:
   m_ObjectHideFlags: 0
@@ -9595,9 +9599,19 @@ MonoBehaviour:
   moveSpeed: 1.25
   usePingPong: 1
   reverseDirection: 0
+  waitForLaunch: 0
+  accelerationTime: 1
+  decelerationTime: 1
+  startMargin: 0
+  endMargin: 0
+  arrivedDelay: 0.5
+  onArrived:
+    m_PersistentCalls:
+      m_Calls: []
   startingProgress: 1
   positionOffset: {x: 0, y: 0, z: 0}
   rotationOffset: {x: 0, y: 0, z: 0}
+  followSlope: 0
 --- !u!114 &301766543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11264,6 +11278,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -11633,6 +11648,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!23 &354176684
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -12328,6 +12344,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!64 &365544831
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -14975,6 +14992,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 1
+  separateFaces: 0
 --- !u!23 &437610631
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -16357,6 +16375,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -20230,6 +20249,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -21647,6 +21667,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!64 &650097753
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -27743,6 +27764,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 0
+  separateFaces: 0
 --- !u!64 &815601939
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -38650,6 +38672,7 @@ MonoBehaviour:
   isInStandupPhase: 0
   pendingKnockbackDir: {x: 0, y: 0, z: 0}
   hasPendingKnockback: 0
+  broomKnockdownToken: 0
   isInPitMode: 0
   isOnRotatingPlatform: 0
   isOnIslandPlatform: 0
@@ -39836,6 +39859,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -44074,6 +44098,7 @@ MonoBehaviour:
   endShape: 0
   endSides: 0
   separateMaterials: 1
+  separateFaces: 0
 --- !u!23 &1294428136
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -44555,6 +44580,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -49294,6 +49320,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -50228,6 +50255,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -53161,6 +53189,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -61491,6 +61520,7 @@ MonoBehaviour:
   isInStandupPhase: 0
   pendingKnockbackDir: {x: 0, y: 0, z: 0}
   hasPendingKnockback: 0
+  broomKnockdownToken: 0
   isInPitMode: 0
   isOnRotatingPlatform: 0
   isOnIslandPlatform: 0
@@ -63963,7 +63993,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: d65e948b25b17774583ec24916fcf93a, type: 2}
-  - {fileID: 2100000, guid: 8296e145bd5a955479c8f1858522834a, type: 2}
+  - {fileID: 2100000, guid: 094c9e1a9ad5e1b44972bbd3aad52f15, type: 2}
   - {fileID: 2100000, guid: af1b543c1a17c6d498902f29742baca4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -65069,6 +65099,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -67558,6 +67589,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
@@ -70096,6 +70128,7 @@ MonoBehaviour:
   lockAfterPress: 0
   pressDistance: 0.1
   pressDuration: 0.15
+  stayPressed: 0
   pressSound: {fileID: 8300000, guid: 62f4ad0c7ae6fe943969201fd267ad42, type: 3}
   pressVolume: 0.5
   onPressed:
