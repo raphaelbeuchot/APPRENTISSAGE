@@ -1186,7 +1186,7 @@ public class PlayerPhysicsMovement : MonoBehaviour
     {
         if (isDashing) return false;
         // Le lunge est un vrai saut : pas de relance en l'air (double saut), sauf coyote time apres un bord
-        if (Time.time - lastSupportTime > stats.dashCoyoteTime) return false;
+        if (Time.time - lastSupportTime > stats.dashCoyoteTime && !IsAboveRisingPlatform()) return false;
         if (isClimbing) return false;
         if (isCrouching) return false;
         if (grabState != GrabState.None) return false;
@@ -1197,6 +1197,24 @@ public class PlayerPhysicsMovement : MonoBehaviour
         if (pitInteractable != null && pitInteractable.IsInAnyWater()) return false;
 
         return true;
+    }
+
+    // RisingPlatform deplace son transform hors physique : en descente, la capsule decroche de quelques
+    // millimetres a chaque pas et perd ses contacts (plus d'appui -> lunge refuse). Juste au-dessus
+    // d'une RisingPlatform, on compte donc l'appui par un rayon court, tous layers (2026-12-14).
+    private const float risingPlatformSupportGap = 0.08f;
+
+    bool IsAboveRisingPlatform()
+    {
+        Vector3 rayStart = transform.position + Vector3.up * 0.1f;
+        RaycastHit[] hits = Physics.RaycastAll(rayStart, Vector3.down, 0.1f + risingPlatformSupportGap,
+            ~0, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.GetComponentInParent<RisingPlatform>() != null)
+                return true;
+        }
+        return false;
     }
 
     // Multi : declenchee par BroomAttackSystem quand ce joueur n'a pas de balai (bouton d'attaque
