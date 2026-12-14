@@ -276,3 +276,8 @@
 - Écran de victoire (félicitations, titres, enchaînement) : GAME DESIGN, « Victory — textes adaptatifs »
 - Pause sous l'écran de victoire, Échap et plein écran, « Press X » trop bas : BUGS
 - Son selon la caméra et pas le perso, désactiver le balai maintenu (LT) : POLISH
+
+## Session du 2026-12-14 (build v0.1.0 téléchargé)
+
+### Strange Attractor (`Level_StrangeAttractor`)
+- [ ] Impossible de sauter (lunge) depuis la plateforme qui monte et descend (GO `Sculpture`, `RisingPlatform`). Pas un layer : l'appui du saut se lit sur les contacts de n'importe quel collider (`OnCollisionStay`, normale vers le haut, coyote 0,1 s). Piste : `RisingPlatform` déplace son transform dans `Update` (pas de Rigidbody cinématique, le joueur n'est pas porté, seuls les ennemis le sont) ; en descente (0,75 à 1 m/s), le perso perd le contact à chaque pas physique. À préciser : le saut ne part pas du tout, ou part mais n'atteint pas la cible ? et à quel moment du cycle ?
