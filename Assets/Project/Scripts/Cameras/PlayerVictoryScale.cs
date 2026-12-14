@@ -9,6 +9,8 @@ public class PlayerVictoryScale : MonoBehaviour
     [SerializeField] private int waveCount = 10;
     [SerializeField] private float delayBetweenWaves = 0.8f;
     [SerializeField] private Color[] colors = new Color[10];
+    [Tooltip("Epaisseur gardee dans l'axe de la camera (1 = statuette 3D, petit = image plate)")]
+    [SerializeField] private float ghostDepthFlatten = 0.01f;
 
     [Header("Skip")]
     [Tooltip("Decoche : le VictoryScale se joue toujours en entier (decide le 2026-12-04)")]
@@ -87,6 +89,8 @@ public class PlayerVictoryScale : MonoBehaviour
 
         bakedMesh = new Mesh();
         playerMeshRenderer.BakeMesh(bakedMesh);
+        // Centre de mise a l'echelle des fantomes = centre des bounds, recalcules sur la pose figee
+        bakedMesh.RecalculateBounds();
         cachedSpawnPos = playerMeshRenderer.transform.position;
         playerMeshRenderer.enabled = false;
         SetWeaponsVisible(false);
@@ -160,7 +164,10 @@ public class PlayerVictoryScale : MonoBehaviour
 
         GameObject ghost = new GameObject("VictoryGhost_" + index);
         ghost.transform.position = cachedSpawnPos + meshCenter;
-        ghost.transform.localScale = new Vector3(scale, scale, scale);
+        // Aplati sur Y local : avec la rotation de VictoryGhostBillboard, c'est l'axe de visee de la camera.
+        // Sinon l'epaisseur du perso (x512) pointe vers la camera et la perspective etire le fantome d'un
+        // seul cote, la partie derriere la camera etant coupee (bug du 2026-12-14).
+        ghost.transform.localScale = new Vector3(scale, scale * ghostDepthFlatten, scale);
 
         GameObject meshGO = new GameObject("Mesh");
         meshGO.transform.SetParent(ghost.transform);

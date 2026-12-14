@@ -16,8 +16,10 @@ public class VictoryGhostBillboard : MonoBehaviour
             mainCamera = Camera.main;
             return;
         }
+        // Direction complete (hauteur comprise) : le fantome s'incline vers la camera, vu de face comme par une
+        // camera a sa hauteur, sans la plongee de la camera de jeu (2026-12-14). Avant : y = 0, rotation verticale seule.
         Vector3 dirToCamera = transform.position - mainCamera.transform.position;
-        dirToCamera.y = 0f;
+        if (dirToCamera.sqrMagnitude < 0.0001f) return;
         transform.rotation = Quaternion.LookRotation(dirToCamera.normalized, Vector3.up) * Quaternion.Euler(180f, 0f, 0f) * Quaternion.Euler(90f, 0f, 0f);
     }
 }
