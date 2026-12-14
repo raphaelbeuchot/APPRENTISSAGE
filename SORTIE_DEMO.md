@@ -60,6 +60,7 @@ Rappels :
 | Version | Date | Commit | Envoyé à | Remarques |
 |---|---|---|---|---|
 | 0.1.0 | 2026-12-08 | b526417f (tag v0.1.0) | envoyé le 2026-12-08 (Drive, testeurs pressentis) | Premier build testeurs : Development Build decoche, profil Demo Playtest. Refait le 2026-12-08 par-dessus celui du 2026-12-06 (3f28b444, jamais envoye) pour y mettre le multi (match Coin Race en manches, HUD qui bave, StartZone_Multi), meme numero de version |
+| 0.1.1 | à faire | | | Contenu prévu (2026-12-14) : IA ennemis plus agressive (8598e0f1 : chasse de l'attaquant après un coup de balai, reprise immédiate après une attaque ratée), recul au balai plus figé (0c196461), réglages prefabs zombies (1b460711, b7df96a8), lunge depuis une RisingPlatform (4638f60e), VictoryScale redressé et aplati (c04a7bbe). Premier envoi via itch |
 
 ## 4. Envoi
 
