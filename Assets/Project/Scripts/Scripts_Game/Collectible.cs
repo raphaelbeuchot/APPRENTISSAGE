@@ -1,7 +1,11 @@
 using UnityEngine;
+
+// Secret a ramasser (boite de cereales...). Compte pour la partie seulement si le joueur atteint la porte
+// (CollectibleManager.ConfirmRunCollectibles) ; mort avant = perdu.
+// L'identifiant est genere tout seul a la sauvegarde de la scene (Editor/CollectibleIdAssigner) : ne pas le taper.
 public class Collectible : MonoBehaviour
 {
-    [Header("Identifiant unique - ex: L1_Star_01")]
+    [Tooltip("Genere tout seul a la sauvegarde de la scene, unique dans la scene (une copie Ctrl+D se refait le sien)")]
     public string collectibleID;
     [Header("Feedback")]
     public AudioClip collectSound;
@@ -10,42 +14,31 @@ public class Collectible : MonoBehaviour
     public float rotationSpeed = 90f;
     [Header("References")]
     public ParticleSystem idleParticles;
-    [HideInInspector]
-    public GoalDoorNew goalDoor;
     private bool collected = false;
+
     void Start()
     {
         if (string.IsNullOrEmpty(collectibleID))
-        {
-            Debug.LogWarning("[Collectible] ID vide sur " + gameObject.name + " !");
-            return;
-        }
-        // Désactivé temporairement : si la clé a été collectée en run précédente,
-        // elle serait détruite avant que GoalDoorNew puisse s'injecter dedans.
-        // À revoir quand on gère la persistance des clés de porte.
-        //if (CollectibleManager.GetOrCreate().IsPermanentlyCollected(collectibleID))
-        //{
-        //    Destroy(transform.parent.gameObject);
-        //    return;
-        //}
+            Debug.LogWarning("[Collectible] ID vide sur " + gameObject.name + " : sauvegarder la scene pour le generer.");
     }
+
     void Update()
     {
         transform.Rotate(0f, rotationSpeed * Time.deltaTime, 0f);
     }
+
     void OnTriggerEnter(Collider other)
     {
         if (collected) return;
         if (other.gameObject.layer != LayerMask.NameToLayer("Human")) return;
         Collect();
     }
+
     void Collect()
     {
         collected = true;
         CollectibleManager.GetOrCreate().CollectThisRun(collectibleID);
         CollectibleManager.GetOrCreate().PlayCollectSound(collectSound);
-        if (goalDoor != null)
-            goalDoor.UnlockWithKey();
         if (idleParticles != null)
             idleParticles.Stop();
         if (collectParticlesPrefab != null)

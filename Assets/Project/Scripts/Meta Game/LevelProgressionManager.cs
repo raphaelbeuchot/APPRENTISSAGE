@@ -386,8 +386,8 @@ public class LevelProgressionManager : MonoBehaviour
         DevFlags.UsedThisSession = false;
         Save(force: true);
         Debug.Log("[LevelProgression] Progression reinitalisee.");
-        if (CollectibleManager.Instance != null)
-            CollectibleManager.Instance.ResetAllCollectibles();
+        // GetOrCreate : le manager n'existe qu'apres un premier ramassage ; sans lui, la sauvegarde gardait les secrets de l'ancienne partie
+        CollectibleManager.GetOrCreate().ResetAllCollectibles();
         if (CleaningCreditManager.Instance != null)
             CleaningCreditManager.Instance.ResetCredits();
         foreach (var level in levels)
