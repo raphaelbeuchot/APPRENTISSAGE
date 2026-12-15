@@ -108,7 +108,7 @@ Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) �
 | Niveaux réussis du premier coup | 16/22 | `RunFirstTry` / `RunLevelsDone` |
 | Nombre de détections sentinelle | total | détections de l'essai réussi de chaque niveau (`RunDetections`) |
 | Nombre de morts | total | vraies morts de la partie (`RunDeaths`, compté dès `OnDying`) |
-| Secrets trouvés (**à faire**, 2026-12-15) | 3/10 | collectibles secrets (boîtes de céréales). Non tranché : trouvés **pendant cette partie** ou **depuis toujours** (`CollectibleManager` garde les permanents, toutes parties confondues) |
+| Secrets trouvés (**à faire**, 2026-12-15) | 3/10 | collectibles secrets (boîtes de céréales). **Décidé le 2026-12-15 : par partie**, New Game remet la liste à zéro. Déjà le cas dans le code (`ResetProgression` → `CollectibleManager.ResetAllCollectibles`), à vérifier : l'appel est sauté si `CollectibleManager.Instance` n'existe pas encore (créé à la demande) au moment du New Game |
 | Maintenir A pour quitter | | `endrun.holdquit` ({0} = A manette, `input.enter` « Entrée » au clavier) |
 
 - Code : `EndRunSummaryUI` (Boss/) construit l'écran par le code, rien à poser dans la scène ; police KeeponTruckin, libellés orange FFA802, valeurs blanches. Posé dans le **CanvasBave** (bave TV, cadre TV par-dessus) avec son propre fond noir ; `BossEndRun` efface alors son image noire. Sans CanvasBave : Canvas Overlay de secours.
