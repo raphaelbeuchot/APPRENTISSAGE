@@ -120,6 +120,11 @@ public class EndRunSummaryUI : MonoBehaviour
         AddLine(column, Loc.Get("endrun.clean"), cleanRate);
         AddLine(column, Loc.Get("endrun.escapes"), escapeRate);
         AddLine(column, Loc.Get("endrun.deaths"), deaths.ToString());
+        // Secrets valides a la porte pendant cette partie (remis a zero a New Game) / total du jeu (Analyser les scenes).
+        // Aucun secret pose dans le jeu -> pas de ligne (pas de "0/0")
+        int secretsTotal = run != null ? run.TotalSecrets : 0;
+        if (secretsTotal > 0)
+            AddLine(column, Loc.Get("endrun.secrets"), CollectibleManager.GetOrCreate().GetPermanentCount() + "/" + secretsTotal);
 
         // Espace puis "Maintenir A pour quitter" : texte de base, qui se remplit de la couleur de remplissage
         // de gauche a droite pendant l'appui long (SetHoldProgress)

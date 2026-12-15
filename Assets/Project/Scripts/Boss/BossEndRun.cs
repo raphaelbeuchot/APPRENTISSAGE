@@ -114,6 +114,8 @@ public class BossEndRun : MonoBehaviour
     private void RecordVictory()
     {
         if (LevelStatsTracker.Instance != null) LevelStatsTracker.Instance.OnLevelCompleted();
+        // Secrets ramasses dans le boss : valides par la victoire (pas de porte ici), avant le bilan qui les compte
+        if (CollectibleManager.Instance != null) CollectibleManager.Instance.ConfirmRunCollectibles();
         if (LevelProgressionManager.Instance != null)
             LevelProgressionManager.Instance.CompleteLevel(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
