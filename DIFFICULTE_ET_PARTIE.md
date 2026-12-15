@@ -108,7 +108,7 @@ Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) �
 | Niveaux réussis du premier coup | 16/22 | `RunFirstTry` / `RunLevelsDone` |
 | Nombre de détections sentinelle | total | détections de l'essai réussi de chaque niveau (`RunDetections`) |
 | Nombre de morts | total | vraies morts de la partie (`RunDeaths`, compté dès `OnDying`) |
-| Secrets trouvés (**à faire**, 2026-12-15) | 3/10 | collectibles secrets (boîtes de céréales). **Décidé le 2026-12-15 : par partie**, New Game remet la liste à zéro. Déjà le cas dans le code (`ResetProgression` → `CollectibleManager.ResetAllCollectibles`), à vérifier : l'appel est sauté si `CollectibleManager.Instance` n'existe pas encore (créé à la demande) au moment du New Game. Confirmé « pour commencer » après discussion : friction connue (un secret raté = refaire toute la partie, on ne rejoue pas un niveau seul en cours de partie). Piste pour plus tard si ça gêne : voie double, collection gardée pour toujours + bilan qui compte cette partie seulement |
+| Secrets trouvés (**fait** le 2026-12-15, ligne cachée si aucun secret dans le jeu) | 37/200 | `CollectibleManager.GetPermanentCount()` / `TotalSecrets` (total du jeu, plus par niveau : voir `CE_QUI_RESTE_A_FAIRE.md`). Collectibles secrets (boîtes de céréales). **Décidé le 2026-12-15 : par partie**, New Game remet la liste à zéro. Déjà le cas dans le code (`ResetProgression` → `CollectibleManager.ResetAllCollectibles`), à vérifier : l'appel est sauté si `CollectibleManager.Instance` n'existe pas encore (créé à la demande) au moment du New Game. Confirmé « pour commencer » après discussion : friction connue (un secret raté = refaire toute la partie, on ne rejoue pas un niveau seul en cours de partie). Piste pour plus tard si ça gêne : voie double, collection gardée pour toujours + bilan qui compte cette partie seulement |
 | Maintenir A pour quitter | | `endrun.holdquit` ({0} = A manette, `input.enter` « Entrée » au clavier) |
 
 - Code : `EndRunSummaryUI` (Boss/) construit l'écran par le code, rien à poser dans la scène ; police KeeponTruckin, libellés orange FFA802, valeurs blanches. Posé dans le **CanvasBave** (bave TV, cadre TV par-dessus) avec son propre fond noir ; `BossEndRun` efface alors son image noire. Sans CanvasBave : Canvas Overlay de secours.
@@ -116,7 +116,7 @@ Déroulé : fin du boss → écran noir (2 s sans appui possible, comme avant) �
 - Compteurs dans `LevelProgressionManager` (sauvegardés, remis à zéro à New Game, seulement pendant une vraie partie lancée depuis MainMenu ; un niveau rejoué en cours de partie n'est pas recompté).
 - Essais (`LevelStatsTracker`) : PlayerPrefs garde maintenant les essais **ratés** ; une mort ou « Recommencer le niveau » (pause) en ajoute un, au plus un par chargement ; quitter puis Continuer ne compte plus. Survivor et « First try ! » suivent la même règle.
 - Textes : Sheet, `endrun.*` et `input.enter`, FR de l'utilisateur.
-- Pas encore : étoiles, secrets, messages personnalisés, fiche participant.
+- Pas encore : étoiles, messages personnalisés, fiche participant.
 - Tester sans jouer toute la partie : jouer quelques niveaux depuis MainMenu, puis lancer la scène du boss directement : le manager recharge les compteurs sauvegardés (le boss lui-même n'est pas compté).
 
 ## Suite
