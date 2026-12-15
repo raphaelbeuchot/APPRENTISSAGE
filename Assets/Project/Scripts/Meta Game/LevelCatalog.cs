@@ -58,7 +58,9 @@ public class LevelCatalogEntry
     [Tooltip("Rempli automatiquement depuis la scene (utilise en jeu)")]
     public string scenePath;
 
-    public string[] collectibleIDs;
+    // Secrets (Collectible actifs) poses dans la scene, compte par "Analyser les scenes" : seule valeur observee lue en jeu
+    // (total "Secrets trouves" du bilan). A relancer apres avoir pose ou retire des boites.
+    [HideInInspector] public int secretCount;
 }
 
 // Ordre de la campagne solo : une ligne par niveau, la scene par reference (plus de numero de Build Settings).

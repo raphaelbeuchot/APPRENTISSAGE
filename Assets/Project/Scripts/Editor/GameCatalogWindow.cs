@@ -155,7 +155,7 @@ public class GameCatalogWindow : EditorWindow
         for (int i = 0; i < ObservedChecks.Count; i++)
             CatalogChecks.DrawHeaderCell(new Rect(x + i * ObservedColumnWidth, rect.y, ObservedColumnWidth, rect.height), ObservedChecks[i], centeredLabel);
         x += ObservedChecks.Count * ObservedColumnWidth;
-        EditorGUI.LabelField(new Rect(x, rect.y, CollectiblesWidth, rect.height), "Collectibles", centeredLabel);
+        EditorGUI.LabelField(new Rect(x, rect.y, CollectiblesWidth, rect.height), new GUIContent("Secrets", "Collectible actifs dans la scene (bouton Analyser les scenes) : total lu par le bilan de fin"), centeredLabel);
     }
 
     private float ElementHeight(int index)
@@ -165,7 +165,6 @@ public class GameCatalogWindow : EditorWindow
         if (entry.isExpanded)
         {
             height += 2f * (Line + Gap);
-            height += EditorGUI.GetPropertyHeight(entry.FindPropertyRelative("collectibleIDs"), true) + Gap;
         }
         return height;
     }
@@ -174,7 +173,6 @@ public class GameCatalogWindow : EditorWindow
     {
         SerializedProperty entry = list.serializedProperty.GetArrayElementAtIndex(index);
         SerializedProperty scene = entry.FindPropertyRelative("scene");
-        SerializedProperty collectibles = entry.FindPropertyRelative("collectibleIDs");
 
         float levelWidth = rect.width - ColumnsWidth;
         float y = rect.y + 3f;
@@ -196,7 +194,8 @@ public class GameCatalogWindow : EditorWindow
         for (int i = 0; i < ObservedChecks.Count; i++)
             CatalogChecks.DrawCell(new Rect(x + i * ObservedColumnWidth, columnsY, ObservedColumnWidth, Line), catalogEntry, ObservedChecks[i]);
         x += ObservedChecks.Count * ObservedColumnWidth;
-        EditorGUI.LabelField(new Rect(x, columnsY, CollectiblesWidth, Line), collectibles.arraySize > 0 ? collectibles.arraySize.ToString() : "-", centeredLabel);
+        int secrets = catalogEntry != null ? catalogEntry.secretCount : 0;
+        EditorGUI.LabelField(new Rect(x, columnsY, CollectiblesWidth, Line), secrets > 0 ? secrets.ToString() : "-", centeredLabel);
 
         // Lignes 2-4 : appellation
         y += Line + Gap;
@@ -217,9 +216,6 @@ public class GameCatalogWindow : EditorWindow
         y += Line + Gap;
         using (new EditorGUI.DisabledScope(true))
             DrawField(new Rect(rect.x + 26f, y, levelWidth - 30f, Line), "Chemin", entry.FindPropertyRelative("scenePath"));
-        y += Line + Gap;
-        float h = EditorGUI.GetPropertyHeight(collectibles, true);
-        EditorGUI.PropertyField(new Rect(rect.x + 26f, y, levelWidth - 30f, h), collectibles, new GUIContent("Collectibles"), true);
     }
 
     // Case Balai = loadout de depart. Avec un socle de Prise dans la scene (derniere analyse) :

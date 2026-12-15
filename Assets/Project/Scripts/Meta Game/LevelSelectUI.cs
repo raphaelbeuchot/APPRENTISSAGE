@@ -167,11 +167,7 @@ public class LevelSelectUI : MonoBehaviour
             bool isUnlocked = LevelProgressionManager.Instance.IsUnlocked(data.sceneIndex);
             bool isCompleted = LevelProgressionManager.Instance.IsCompleted(data.sceneIndex);
 
-            int collected = LevelProgressionManager.Instance.GetCollectedCountForLevel(data.sceneIndex);
-            int total = LevelProgressionManager.Instance.GetTotalCollectiblesForLevel(data.sceneIndex);
-            bool hasAllCollectibles = total > 0 && collected >= total;
-
-            string displayName = isUnlocked ? Loc.Text(data.levelName) + (hasAllCollectibles ? " *" : "") : "???";
+            string displayName = isUnlocked ? Loc.Text(data.levelName) : "???";
             SetEntryVisual(nameText, displayName, isSelected, isUnlocked, isCompleted);
         }
     }

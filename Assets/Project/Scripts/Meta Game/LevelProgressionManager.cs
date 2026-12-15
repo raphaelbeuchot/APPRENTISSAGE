@@ -7,7 +7,7 @@ public class LevelData
 {
     public string levelName;
     public int sceneIndex;
-    public string[] collectibleIDs;
+    public int secretCount;          // LevelCatalog (Analyser les scenes) : Collectible actifs de la scene
     public bool singleCyclePossible; // LevelCatalog : compte au denominateur de "en un cycle" du bilan
 }
 
@@ -160,7 +160,7 @@ public class LevelProgressionManager : MonoBehaviour
             {
                 levelName = string.IsNullOrEmpty(entry.levelName) ? System.IO.Path.GetFileNameWithoutExtension(entry.scenePath) : entry.levelName,
                 sceneIndex = buildIndex,
-                collectibleIDs = entry.collectibleIDs,
+                secretCount = entry.secretCount,
                 singleCyclePossible = entry.singleCyclePossible
             });
         }
@@ -396,29 +396,15 @@ public class LevelProgressionManager : MonoBehaviour
         lastUnlockedLevelIndex = -1;
     }
 
-    public int GetCollectedCountForLevel(int sceneIndex)
+    // Secrets du jeu entier (niveaux de la campagne, demo seulement en build DEMO_BUILD) : denominateur de "Secrets trouves"
+    public int TotalSecrets
     {
-        int idx = GetLevelIndex(sceneIndex);
-        if (idx == -1) return 0;
-        LevelData data = levels[idx];
-        if (data.collectibleIDs == null || data.collectibleIDs.Length == 0) return 0;
-
-        int count = 0;
-        foreach (string id in data.collectibleIDs)
+        get
         {
-            if (!string.IsNullOrEmpty(id) && CollectibleManager.Instance != null && CollectibleManager.Instance.IsPermanentlyCollected(id))
-                count++;
+            int total = 0;
+            foreach (LevelData data in levels) total += data.secretCount;
+            return total;
         }
-        return count;
-    }
-
-    public int GetTotalCollectiblesForLevel(int sceneIndex)
-    {
-        int idx = GetLevelIndex(sceneIndex);
-        if (idx == -1) return 0;
-        LevelData data = levels[idx];
-        if (data.collectibleIDs == null) return 0;
-        return data.collectibleIDs.Length;
     }
 
     public List<LevelData> GetAllLevels()

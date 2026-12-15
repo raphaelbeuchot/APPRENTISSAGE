@@ -11,7 +11,7 @@ using System.Linq;
 
 // Verifications "observees" des catalogues (Game Catalog, LD Catalog) : une colonne = une ligne dans All.
 // "Analyser les scenes" ouvre chaque scene de la campagne en arriere-plan (sans la modifier) et range les
-// resultats dans le LevelCatalog (champs editeur seulement). La verite reste le contenu de la scene.
+// resultats dans le LevelCatalog (champs editeur seulement, sauf secretCount, lu en jeu par le bilan). La verite reste le contenu de la scene.
 // Present = l'objet qui porte le composant est actif (lui et ses parents) ET le composant est active.
 internal enum CheckStatus { Absent = 0, Warning = 1, Ok = 2 }
 
@@ -306,6 +306,8 @@ internal static class CatalogChecks
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
         Undo.RecordObject(catalog, "Analyser les scenes");
+        // Secrets : identifiant -> scenes ou il apparait (doublon entre scenes = un seul compte en jeu)
+        var secretScenes = new Dictionary<string, List<string>>();
         try
         {
             for (int i = 0; i < catalog.levels.Count; i++)
@@ -330,6 +332,23 @@ internal static class CatalogChecks
                         Debug.Log("[Catalog] " + entry.scene.name + " : " + check.Label + (result.Status == CheckStatus.Warning ? " (A COMPLETER)" : "") + " <- " + result.Detail);
                 }
 
+                // Secrets : Collectible actifs (lui, ses parents et le composant) ; total lu en jeu par le bilan
+                List<Collectible> secrets = scan.Components.OfType<Collectible>().ToList();
+                entry.secretCount = secrets.Count;
+                foreach (Collectible c in secrets)
+                {
+                    if (string.IsNullOrEmpty(c.collectibleID))
+                    {
+                        Debug.LogWarning("[Catalog] " + entry.scene.name + " : secret sans identifiant (" + Describe(c.gameObject, null, 1) + ") : ouvrir la scene, la modifier et la sauvegarder.");
+                        continue;
+                    }
+                    if (!secretScenes.TryGetValue(c.collectibleID, out List<string> where))
+                        secretScenes[c.collectibleID] = where = new List<string>();
+                    where.Add(entry.scene.name + " / " + Describe(c.gameObject, null, 1));
+                }
+                if (secrets.Count > 0)
+                    Debug.Log("[Catalog] " + entry.scene.name + " : " + secrets.Count + " secret(s)");
+
                 if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
             }
         }
@@ -338,9 +357,13 @@ internal static class CatalogChecks
             EditorUtility.ClearProgressBar();
         }
 
+        foreach (var pair in secretScenes.Where(p => p.Value.Count > 1))
+            Debug.LogWarning("[Catalog] Secret en double (un seul compte en jeu), identifiant " + pair.Key + " : " + string.Join(" ; ", pair.Value)
+                             + ". Supprimer l'identifiant de l'une des boites puis sauvegarder sa scene : un nouveau sera genere.");
+
         catalog.lastAnalysis = DateTime.Now.ToString("dd/MM/yyyy 'a' HH:mm");
         EditorUtility.SetDirty(catalog);
-        Debug.Log("[Catalog] Scenes analysees (" + catalog.levels.Count + " niveaux).");
+        Debug.Log("[Catalog] Scenes analysees (" + catalog.levels.Count + " niveaux), " + catalog.levels.Sum(e => e != null ? e.secretCount : 0) + " secret(s) au total.");
     }
 
     // --- Affichage partage par les fenetres ---
