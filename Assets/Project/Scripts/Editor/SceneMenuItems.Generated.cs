@@ -158,77 +158,70 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_LavaTrain02.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_DeathKart (Metro City Lights)", priority = 17)]
-    private static void Open_Solo_Level_DeathKart__Metro_City_Lights_()
-    {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathKart.unity");
-    }
-
-    [MenuItem("Scene/Solo/Level_DeathRow2 (Sentinel Master)", priority = 18)]
-    private static void Open_Solo_Level_DeathRow2__Sentinel_Master_()
-    {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathRow2.unity");
-    }
-
-    [MenuItem("Scene/Solo/Level_TrouNormand (TrouNormand)", priority = 19)]
+    [MenuItem("Scene/Solo/Level_TrouNormand (TrouNormand)", priority = 17)]
     private static void Open_Solo_Level_TrouNormand__TrouNormand_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_TrouNormand.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Acid_02 (Heart goes Broom)", priority = 20)]
+    [MenuItem("Scene/Solo/Level_Acid_02 (Heart goes Broom)", priority = 18)]
     private static void Open_Solo_Level_Acid_02__Heart_goes_Broom_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Acid_02.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Acid_01 (AcidFloor I)", priority = 21)]
+    [MenuItem("Scene/Solo/Level_Acid_01 (AcidFloor I)", priority = 19)]
     private static void Open_Solo_Level_Acid_01__AcidFloor_I_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Acid_01.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power II)", priority = 22)]
+    [MenuItem("Scene/Solo/Level_Flower01 (Flower Power II)", priority = 20)]
     private static void Open_Solo_Level_Flower01__Flower_Power_II_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower01.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Pit'em All (Pit'em All)", priority = 23)]
+    [MenuItem("Scene/Solo/Level_Pit'em All (Pit'em All)", priority = 21)]
     private static void Open_Solo_Level_Pit_em_All__Pit_em_All_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Pit'em All.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_WesternCanyon (Western Canyon)", priority = 24)]
+    [MenuItem("Scene/Solo/Level_WesternCanyon (Western Canyon)", priority = 22)]
     private static void Open_Solo_Level_WesternCanyon__Western_Canyon_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_WesternCanyon.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_LavaTrain03 (Lava Train III)", priority = 25)]
+    [MenuItem("Scene/Solo/Level_LavaTrain03 (Lava Train III)", priority = 23)]
     private static void Open_Solo_Level_LavaTrain03__Lava_Train_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_LavaTrain03.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 26)]
+    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 24)]
     private static void Open_Solo_Level_Flower02__Flower_Power_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower02.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Epervier02 (Bowling III)", priority = 27)]
+    [MenuItem("Scene/Solo/Level_DeathKart (Metro City Lights)", priority = 25)]
+    private static void Open_Solo_Level_DeathKart__Metro_City_Lights_()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathKart.unity");
+    }
+
+    [MenuItem("Scene/Solo/Level_Epervier02 (Bowling III)", priority = 26)]
     private static void Open_Solo_Level_Epervier02__Bowling_III_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -245,14 +238,14 @@ internal static class SceneMenuItems
 #endif
     }
 
-    [MenuItem("Scene/Solo/Level_Casino (Void I)", priority = 28)]
+    [MenuItem("Scene/Solo/Level_Casino (Void I)", priority = 27)]
     private static void Open_Solo_Level_Casino__Void_I_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Casino.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_MeetTheEnemies (Meet the Staff)", priority = 29)]
+    [MenuItem("Scene/Solo/Level_MeetTheEnemies (Meet the Staff)", priority = 28)]
     private static void Open_Solo_Level_MeetTheEnemies__Meet_the_Staff_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -269,7 +262,7 @@ internal static class SceneMenuItems
 #endif
     }
 
-    [MenuItem("Scene/Solo/Level_Epervier01 (Bowling II)", priority = 30)]
+    [MenuItem("Scene/Solo/Level_Epervier01 (Bowling II)", priority = 29)]
     private static void Open_Solo_Level_Epervier01__Bowling_II_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -284,6 +277,13 @@ internal static class SceneMenuItems
 #else
         return true;
 #endif
+    }
+
+    [MenuItem("Scene/Solo/Level_DeathRow2 (Sentinel Master)", priority = 30)]
+    private static void Open_Solo_Level_DeathRow2__Sentinel_Master_()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_DeathRow2.unity");
     }
 
     [MenuItem("Scene/Solo/Level_TrafficJam_04 (Rush Hour IV)", priority = 31)]
