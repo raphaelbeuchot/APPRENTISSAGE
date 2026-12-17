@@ -46,6 +46,12 @@ public class LevelStatsTracker : MonoBehaviour
         PlayerPrefs.DeleteKey(AttemptKeyFor(buildIndex));
     }
 
+    /// <summary>Essais rates du niveau en cours (lisible des Awake, sans attendre l'Instance) : HintReveal.</summary>
+    public static int FailedAttemptsInActiveScene()
+    {
+        return PlayerPrefs.GetInt(AttemptKeyFor(SceneManager.GetActiveScene().buildIndex), 0);
+    }
+
     /// <summary>DevPanel : la tentative en cours redevient la premiere (pour tester "First try !").</summary>
     public void SetCurrentRunAsFirstAttempt()
     {
