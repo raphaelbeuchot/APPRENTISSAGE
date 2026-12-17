@@ -281,8 +281,8 @@
 - [ ] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
   idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis
   ![](Captures/capture_2026-12-17_20-50-31.jpg)
-- [ ] **Level_DeathRow2** — 2026-12-17 21:09 — pos (16.1, -0.8, 42.4)
-  manque le skip possible apres victory
+- [x] **Level_DeathRow2** — 2026-12-17 21:09 — pos (16.1, -0.8, 42.4)
+  manque le skip possible apres victory -> 2026-12-17 : voulu, dernière porte avant le boss, on voit toute l'animation (case Passer du catalogue laissée décochée)
   ![](Captures/capture_2026-12-17_21-09-39.jpg)
 - [ ] **Level_TrafficJam_04** — 2026-12-17 21:10 — pos (3.4, 0.0, -10.5)
   dans le niveau juste avant, transiton room : mettre un etete de mort au dessu sde la porte ?
