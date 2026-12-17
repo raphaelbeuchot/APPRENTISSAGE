@@ -55,6 +55,9 @@ public class EnemyAI_AStar : MonoBehaviour
 
     [Header("Pit Mode")]
     [HideInInspector] public bool isInPitMode = false;
+    [Tooltip("Multiplicateur de vitesse dans une fosse (deplacement direct, hors grille A*). " +
+             "1 = meme vitesse qu'au sol (etait x2 jusqu'au 2026-12-17 : trop rapide)")]
+    [Min(0f)] [SerializeField] private float pitSpeedMultiplier = 1f;
 
     [Header("Rotating Platform Mode")]
     [HideInInspector] public bool isOnRotatingPlatform = false;
@@ -877,7 +880,7 @@ public class EnemyAI_AStar : MonoBehaviour
         }
 
         bool isChasing = (currentState == State.Chasing || currentState == State.Attacking);
-        float pitMoveSpeed = (isChasing ? stats.chaseSpeed : stats.walkSpeed) * 2f;
+        float pitMoveSpeed = (isChasing ? stats.chaseSpeed : stats.walkSpeed) * pitSpeedMultiplier;
         Vector3 moveDirection = transform.forward * pitMoveSpeed;
         rb.linearVelocity = new Vector3(moveDirection.x, rb.linearVelocity.y, moveDirection.z);
     }
