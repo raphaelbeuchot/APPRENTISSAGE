@@ -73,6 +73,7 @@ public class Pyramid : MonoBehaviour
         {
             mc.sharedMesh = null;
             mc.sharedMesh = generatedMesh;
+            ShapePathfinding.Refresh(mc);
         }
     }
 

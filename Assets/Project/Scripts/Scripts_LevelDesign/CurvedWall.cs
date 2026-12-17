@@ -132,6 +132,7 @@ public class CurvedWall : MonoBehaviour
         {
             mc.sharedMesh = null; // force la mise a jour du collider
             mc.sharedMesh = generatedMesh;
+            ShapePathfinding.Refresh(mc);
         }
     }
 
