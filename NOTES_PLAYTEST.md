@@ -275,3 +275,15 @@
 - [x] **Level_TrafficJam_04** — 2026-12-17 14:59 — pos (84.6, -0.4, 76.7)
   desactiver le switch de la porte, il s'active qd on est sur l'ecran de bilan de fin ! -> 2026-12-17 : commandes du jeu verrouillees quand le perso est fige sous le noir (BossEndRun), teste
   ![](Captures/capture_2026-12-17_14-59-37.jpg)
+- [ ] **Level_Acid_01** — 2026-12-17 20:49 — pos (4.1, 3.9, 7.2)
+  degarde profondeur pour les socles
+  ![](Captures/capture_2026-12-17_20-49-57.jpg)
+- [ ] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
+  idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis
+  ![](Captures/capture_2026-12-17_20-50-31.jpg)
+- [ ] **Level_DeathRow2** — 2026-12-17 21:09 — pos (16.1, -0.8, 42.4)
+  manque le skip possible apres victory
+  ![](Captures/capture_2026-12-17_21-09-39.jpg)
+- [ ] **Level_TrafficJam_04** — 2026-12-17 21:10 — pos (3.4, 0.0, -10.5)
+  dans le niveau juste avant, transiton room : mettre un etete de mort au dessu sde la porte ?
+  ![](Captures/capture_2026-12-17_21-10-09.jpg)
