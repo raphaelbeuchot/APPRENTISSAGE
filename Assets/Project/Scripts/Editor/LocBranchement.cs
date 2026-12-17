@@ -45,7 +45,7 @@ public static class LocBranchement
     private static readonly string[] CodeKeyPrefixes =
     {
         "options.", "loading", "levelselect.", "victory.", "gameover.", "countdown.",
-        "comment.cleanedup", "comment.spicandspan", "hud.stress",
+        "comment.cleanedup", "comment.spicandspan", "comment.secret", "hud.stress",
         "multi.getready", "multi.victory", "multi.lose", "multi.tie", "multi.matchwon",
         "multi.firstto", "multi.minutes", "multi.custom",
         "player.", "opening.", "lavatrain.", "pupitre.", "broompedestal.", "transition.",
@@ -63,6 +63,15 @@ public static class LocBranchement
     {
         // CommentPanel.Show() ecrit le message : "Nettoyage !" n'est que le texte de depart
         "Assets/Project/Prefabs/UI_Prefabs/CommentManager.prefab|CommentManager/Nettoyage",
+        // Difficulte : textes ecrits par SoloPanelUI / MultiStartUI (leur texte de depart ressemble a une autre cle)
+        "Assets/Project/Scenes/MainMenu.unity|Canvas/SoloPanel/Legend",
+        "Assets/Project/Scenes/MainMenu.unity|Canvas/SoloPanel/Difficulte/Easy",
+        "Assets/Project/Scenes/MainMenu.unity|Canvas/SoloPanel/Difficulte/Normal",
+        "Assets/Project/Scenes/MainMenu.unity|Canvas/SoloPanel/Difficulte/Hard",
+        "Assets/Project/Scenes/MultiStart.unity|Canvas/DifficultyLegend",
+        "Assets/Project/Scenes/MultiStart.unity|Canvas/difficultyRoot/easy",
+        "Assets/Project/Scenes/MultiStart.unity|Canvas/difficultyRoot/normal",
+        "Assets/Project/Scenes/MultiStart.unity|Canvas/difficultyRoot/hard",
     };
 
     [MenuItem("Game Catalog/Localisation/Analyser les textes (ne modifie rien)")]

@@ -39,6 +39,7 @@ public class Collectible : MonoBehaviour
         collected = true;
         CollectibleManager.GetOrCreate().CollectThisRun(collectibleID);
         CollectibleManager.GetOrCreate().PlayCollectSound(collectSound);
+        CommentPanel.Show("comment.secret");
         if (idleParticles != null)
             idleParticles.Stop();
         if (collectParticlesPrefab != null)
