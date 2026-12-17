@@ -272,6 +272,6 @@
 - [ ] **Level_TrafficJam_04** — 2026-12-17 14:58 — pos (20.6, -0.4, 72.6)
   deplacer le coin, il est ds l'ancien emplacement
   ![](Captures/capture_2026-12-17_14-58-24.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-17 14:59 — pos (84.6, -0.4, 76.7)
-  desactiver le switch de la porte, il s'active qd on est sur l'ecran de bilan de fin ! -> 2026-12-17 : commandes du jeu verrouillees quand le perso est fige sous le noir (BossEndRun), a tester
+- [x] **Level_TrafficJam_04** — 2026-12-17 14:59 — pos (84.6, -0.4, 76.7)
+  desactiver le switch de la porte, il s'active qd on est sur l'ecran de bilan de fin ! -> 2026-12-17 : commandes du jeu verrouillees quand le perso est fige sous le noir (BossEndRun), teste
   ![](Captures/capture_2026-12-17_14-59-37.jpg)

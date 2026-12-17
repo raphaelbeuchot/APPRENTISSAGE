@@ -147,7 +147,10 @@ public class BossEndRun : MonoBehaviour
         SetFadeAlpha(1f);
         if (steps != null) steps.volume = 0f;
 
-        // 2. Perso fige (plus de course, ni chute ni depart) ; le stick sert au menu
+        // 2. Perso fige (plus de course, ni chute ni depart) ; le stick sert au menu.
+        // Commandes du jeu verrouillees : sinon le A maintenu sur le bilan active l'interrupteur de la porte
+        // finale, a portee (note F2 du 2026-12-17). Le bilan lit Input directement, il n'est pas concerne.
+        if (PlayerInputManager.Instance != null) PlayerInputManager.Instance.IsLocked = true;
         playing = false;
         if (player != null)
         {
