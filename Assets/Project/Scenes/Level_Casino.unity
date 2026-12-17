@@ -173,14 +173,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8eb2889815838c44a9c5f590aa82dfc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoundedBlock
-  size: {x: 0.25, y: 0.25, z: 6}
+  size: {x: 0.25, y: 0.25, z: 6.05}
   profileFace: 0
   linkCorners: 0
   radius: 0.25
   radiusA: 0
   radiusB: 0
-  radiusC: 0.5
-  radiusD: 0.5
+  radiusC: 0
+  radiusD: 0
   cornerSegments: 4
   roundTop: 0
   roundBottom: 0
@@ -265,7 +265,7 @@ Transform:
   m_GameObject: {fileID: 6358953}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4, y: -0.25, z: 16.6875}
+  m_LocalPosition: {x: 4, y: -0.25, z: 16.7125}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -695,7 +695,7 @@ MonoBehaviour:
   linkMargins: 0
   margin: 0.125
   marginLeft: 0.125
-  marginRight: 0.125
+  marginRight: 0.25
   marginBottom: 0.25
   marginTop: 0.125
   customHoleCorners: 1
@@ -11538,7 +11538,7 @@ MonoBehaviour:
   linkMargins: 0
   margin: 0.125
   marginLeft: 0.1
-  marginRight: 0.05
+  marginRight: 0
   marginBottom: 0.125
   marginTop: 0.125
   customHoleCorners: 1
@@ -15139,12 +15139,12 @@ MonoBehaviour:
   bulgePosition: 0.5
   heightSegments: 8
   hole: 1
-  linkMargins: 1
+  linkMargins: 0
   margin: 0.125
-  marginLeft: 0.3
-  marginRight: 0.3
-  marginBottom: 0.3
-  marginTop: 0.3
+  marginLeft: 0.125
+  marginRight: 0.25
+  marginBottom: 0.125
+  marginTop: 0.125
   customHoleCorners: 1
   holeRadius: 0.25
   separateMaterials: 1
@@ -15527,7 +15527,7 @@ MonoBehaviour:
   hole: 1
   linkMargins: 0
   margin: 0.125
-  marginLeft: 0.125
+  marginLeft: 0.25
   marginRight: 0.25
   marginBottom: 0.125
   marginTop: 0.25
@@ -32533,6 +32533,8 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  ghostDepthFlatten: 0.01
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &1871075828
 MonoBehaviour:
@@ -37790,6 +37792,22 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7278036589142002011, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7393856716106443104, guid: 4d19d98467aff354da8990f2e9cc18ba, type: 3}
       propertyPath: cycleManager
       value: 
@@ -38068,6 +38086,9 @@ MonoBehaviour:
   zOffsetMultiplier: 2
   maxZTravelForZOffset: 5
   offsetYdeBase: -10
+  doorApproachEnabled: 1
+  doorApproachDistance: 10
+  doorMaxYOffset: 10
 --- !u!1 &1371746067884942949
 GameObject:
   m_ObjectHideFlags: 0
@@ -38737,11 +38758,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2524169749564301319, guid: 896cd6adee73581489086091a7fc9059, type: 3}
       propertyPath: showNavGraphs
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2524169749564301319, guid: 896cd6adee73581489086091a7fc9059, type: 3}
       propertyPath: data.dataString
-      value: UEsDBBQAAAgIAAAIIexmu8eRtwIAAPcFAAALACQAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQF1VE1P20AQ/SvRnguKDYbSW5uE0AMQESoODYfFO45X2exa+0ESEP+9M+tNbIIqRbLz5s3Mmy+/M6ldA6U3dmqluDUC2I8Bo3f2bdAZb2DLl0bP5RvsOU9S+JpIPHIeuJcG8YzcnFmDt7L8qZeKyEMEg5aVseuJWMLIOO8QrrhygCZrPHlrhN4HbJscdun5Rs/BB76VoD3YjnV+xMqKSAu6VHzdgCC5HftsH/T75WlL1FhK4gxP84IyGKWkS1KY3zWx1BFvXMBCkCAkx9KiiBz/1iCXtU9/Ds73VeXAJ2GW78bSYofaqOyXadu25m7VinvlKkAUeHURdbVRb78Q8qK1V9asb/aZsyFl8bUsVw98V3Lne53tw+NOeha7tOFqxV8UPNWg78zUmqAFGr0N5Boc5ONeqEN1oxrKVcdrxR6Bofk6y6yb5Uesfzv30HR1nOYd+seBmysT259CkiUhVxQSLE7vN9YTV8elRIiSRvR/5Mv+jiXDtbTOoynpSShxZzgjEKBLSI0/IYImeS8mWIrFJlErNSP4kbEabD9FA5orv5thSH+8BUe2/3tdc7q3JC/Z9md05BLhjj8cHplmZnOYtsX9dXGp929/n2kKrjabW3D1ffBK6n4Sstxhi0dG63Z73ZGV/ObBVrzs+3nY+mBhzD2P+VAQ7pjo+2I7o4sOStE6xxKiJiyBfs/U4ppjYhVhdmd0PL9Pz1jAMkjx+UpYURVl/nJ+UeY5z4dn5ydFXubikufFVSayrMhYvCKpseFczdqOpTnhgulu5zRezP57OJha3sTLFZZvpvJtbVzHlLoy89IC6Ps2wqFYsJgEPzJiIiSWOQfvpY6ryd4XTJlyBWJxCLSInZ1sveWLLsqCNfLVeEIWbBS/ggtG8OEocXtfJWwo+adgoHB2IB6lgjVvyDT8YB//AFBLAwQUAAAICAAACCHsvNvrDWwAAAB3AAAACQAkAG1ldGEuanNvbgoAIAAAAAAAAQAYAACAPtXesZ0BAIA+1d6xnQEAgD7V3rGdAatWKkstKs7Mz1OyUjDVM9Ez1VFQSi9KLMgoBgoYgjilmSkgdrSSaZppslGSiVmykVGikYGxia6pUbJRinmikamlYYqhoamhUixQfUllQapfYm4qRE9AYklGWmZeSmZeup57UWaKO8hopdhaAFBLAQItABQAAAgIAAAIIexmu8eRtwIAAPcFAAALACQAAAAAAAAAAAAAAAAAAABncmFwaDAuanNvbgoAIAAAAAAAAQAYAACAPtXesZ0BAIA+1d6xnQEAgD7V3rGdAVBLAQItABQAAAgIAAAIIey82+sNbAAAAHcAAAAJACQAAAAAAAAAAAAAAAQDAABtZXRhLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQFQSwUGAAAAAAIAAgC4AAAAuwMAAAAA
+      value: UEsDBBQAAAgIAAAIIewblo3dxQIAAAgGAAALACQAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQF1VMtu4jAU/RXk9RSRQPqY3QxQOou2aOioi0kXbnxDLIwd+VGgFf8+145JUqqRkBLOPee+bz4Il6aGwiq90JzdKwbk+4D4d/Jt0BnvYE/XSq74O5w4z5zZypNo4PymlivEEy8zagtW8+KHXAtPHiHoJC+V3s7ZGqbKWINwSYUBNGllvVoi9DEg+yg4xOe7fw6O+FaAtKA71niYZlk2yZJJpF8kw6ssSpJ0eBlUThaCbmtgPvtO3IrG1+gmMCWWFkkjxHxEJQQ3MTViD3UofUpr47AwJDBOsdSQVIp/K+DrysY/rfixLA3YWI6mhxnX2LHGK/mpmjZuqdk02b1R4Xyc8eimqaDxev+FkGaNvdRqe9dGHl6HHtiKF5vf9FBQY3u97sOzLvkkNGpHxYa+CniuQD6ohVZOMjRa7bzUGUhnPVdtfdMKik3Ha9I9A139dbpJN91j6MB+ZaFuK0mGaYf+MWBWQoUBRJfeEpEb7xI0zu8X1hOWycRAiPocUf9E1/2ti4Zbro1FU8wnop67xCkBA1lAbP2FJ0if3qty2vsi85Crb4azU6Ul6H6IGiQV9rBEl/Z8D85s/1fdUn+BMb1oOx3WmSTAHX80OjMt1a6dtsYNNmGtT29/X/wUTKV292CqR2cFl/0g3vKALZ4qKZv9NWdWr1s5XdKiNyYLe+s0zKilIRzmgyvG+lLsZlBIJ4Tf51BBSAkr8L8X3+GKYlwRYPKgZLi/T8+Q/9px9vlMSFZmRfo6uSzSlKaj8eQiS4uUXdE0u0lYkmQJCWfEJfabimXTsDgm3C/Z1SLxYE4fyMFC0zqcLtN0t+DvW2U6JpelWhUaQD42HtpiQWMQ/MqwOeNY5gqs5TJsJvnIiVDFBljeOspDY+d7q2neeclJzd+U9UhOpuGzmBMPtzeJy/vGYeeDf3IGAkcH7IkL2NLam0ZHcvwHUEsDBBQAAAgIAAAIIey82+sNbAAAAHcAAAAJACQAbWV0YS5qc29uCgAgAAAAAAABABgAAIA+1d6xnQEAgD7V3rGdAQCAPtXesZ0Bq1YqSy0qzszPU7JSMNUz0TPVUVBKL0osyCgGChiCOKWZKSB2tJJpmmmyUZKJWbKRUaKRgbGJrqlRslGKeaKRqaVhiqGhqaFSLFB9SWVBql9ibipET0BiSUZaZl5KZl66nntRZoo7yGil2FoAUEsBAi0AFAAACAgAAAgh7BuWjd3FAgAACAYAAAsAJAAAAAAAAAAAAAAAAAAAAGdyYXBoMC5qc29uCgAgAAAAAAABABgAAIA+1d6xnQEAgD7V3rGdAQCAPtXesZ0BUEsBAi0AFAAACAgAAAgh7Lzb6w1sAAAAdwAAAAkAJAAAAAAAAAAAAAAAEgMAAG1ldGEuanNvbgoAIAAAAAAAAQAYAACAPtXesZ0BAIA+1d6xnQEAgD7V3rGdAVBLBQYAAAAAAgACALgAAADJAwAAAAA=
       objectReference: {fileID: 0}
     - target: {fileID: 2828638657880458537, guid: 896cd6adee73581489086091a7fc9059, type: 3}
       propertyPath: m_Name
