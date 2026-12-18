@@ -229,6 +229,13 @@
 
 ---
 
+## 🔮 POUR LE JEU D'APRÈS
+
+*(noté le 2026-12-18 : idées gardées pour un jeu suivant, pas pour celui-ci)*
+
+- [ ] ⚪ **Switches qui font tourner des plateformes** (Acid_01, note F2 du 2026-12-17) : attirer les ennemis sur une plateforme, puis actionner un switch qui la fait tourner.
+- [ ] ⚪ **Base de gameplay** : garder la sentinelle et son cycle green / red ; y ajouter un système de switches et un bouclier qu'on ramasse et qui s'use tir après tir.
+
 ## 💡 BACKLOG / IDÉES VAGUES
 
 *(pas encore décidé, "un jour peut-être")*
@@ -238,5 +245,4 @@
 - [ ] 🟡 **Ennemi qui se balade dans les fosses d'eau** (idée ancienne, notée le 2026-10-15) — façon *Les Dents de la mer* : un ennemi qui patrouille dans les pits remplis d'eau (aileron visible ?). Les fosses d'eau et la nage existent déjà (`PitContentType` catégorie Water, `swimSpeedMultiplier`). Biome possible : la plage (voir `STRUCTURE_CAMPAGNE.md`).
 - [ ] ⚪ **Marquee lights des cercles concentriques façon PressureGauge** (piste du 2026-10-25, à explorer) : faire réagir les marquee lights des `ConcentricCirclesSpawner` pour qu'elles reproduisent plus ou moins ce qu'affiche la PressureGauge (lien visuel entre le décor et la jauge). Voir `MARQUEE_LIGHTS.md`.
 - [ ] 🟡 **Outils de formes** (idée du 2026-10-17, en cours) — composants éditeur de formes de décor / LD sans logiciel 3D. Faits : `RoundedBlock` (pavé arrondi, trou, évasement / galbe / ventre) et `CurvedWall` (mur courbe, arêtes des bouts), `BallStack`, `PerforatedWall` (mur à ouvertures : niches, trames, palette de fonds). **À poursuivre sur `PerforatedWall`** (noté le 2026-10-29) : grille de choix du fond case par case (ex. fenêtres-niches allumées en émissif). En réflexion : raccorder deux murs (« Mur suivant »), puis outil Tour à profil dessiné, balayage sur spline. Tout est dans `OUTILS_FORMES.md`.
-- [ ] ⚪ **Switches qui font tourner des plateformes** (idée du 2026-12-17, Acid_01, note F2) : attirer les ennemis sur une plateforme, puis actionner un switch qui la fait tourner.
 - [ ] ...

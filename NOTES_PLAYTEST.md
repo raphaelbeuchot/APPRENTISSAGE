@@ -279,7 +279,7 @@
   degarde profondeur pour les socles -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-17_20-49-57.jpg)
 - [x] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
-  idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis -> range dans CE_QUI_RESTE_A_FAIRE.md (backlog)
+  idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis -> range dans CE_QUI_RESTE_A_FAIRE.md (pour le jeu d'après)
   ![](Captures/capture_2026-12-17_20-50-31.jpg)
 - [x] **Level_DeathRow2** — 2026-12-17 21:09 — pos (16.1, -0.8, 42.4)
   manque le skip possible apres victory -> 2026-12-17 : voulu, dernière porte avant le boss, on voit toute l'animation (case Passer du catalogue laissée décochée)
