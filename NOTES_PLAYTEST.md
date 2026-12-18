@@ -276,7 +276,7 @@
   desactiver le switch de la porte, il s'active qd on est sur l'ecran de bilan de fin ! -> 2026-12-17 : commandes du jeu verrouillees quand le perso est fige sous le noir (BossEndRun), teste
   ![](Captures/capture_2026-12-17_14-59-37.jpg)
 - [x] **Level_Acid_01** — 2026-12-17 20:49 — pos (4.1, 3.9, 7.2)
-  degarde profondeur pour les socles -> range dans EFFETS_PROFONDEUR.md (pied des socles)
+  degarde profondeur pour les socles -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-17_20-49-57.jpg)
 - [x] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
   idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis -> range dans CE_QUI_RESTE_A_FAIRE.md (backlog)
