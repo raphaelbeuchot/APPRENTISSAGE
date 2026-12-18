@@ -49,9 +49,9 @@ Options,options.timer,Timer display     {0},Affichage du chrono     {0},Options 
 Options,options.difficulty,Difficulty     {0},Difficulté     {0},Options : ligne difficulté,OptionsPanelUI.cs,phrase assemblée dans le code : {0} = Easy / Normal
 Options,options.on,On,Oui,Options : valeur,OptionsPanelUI.cs,
 Options,options.off,Off,Non,Options : valeur,OptionsPanelUI.cs,
-Options,options.easy,Easy,Facile,"Choix de difficulté (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",
-Options,options.normal,Normal,Normal,"Choix de difficulté (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",
-Options,options.hard,Hard,Difficile,"Choix de difficulté (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",à côté de options.easy / options.normal
+Options,options.easy,Normal,Normal,"Choix de difficulté, 1er choix (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",renommé le 2026-12-18 (ex Easy / Facile)
+Options,options.normal,Hard,Difficile,"Choix de difficulté, 2e choix (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",renommé le 2026-12-18 (ex Normal)
+Options,options.hard,Very Hard,Très difficile,"Choix de difficulté, 3e choix (Solo > New Game, MultiStart)","SoloPanelUI.cs, MultiStartUI.cs",renommé le 2026-12-18 (ex Hard / Difficile)
 Options,options.volume,Volume     {0}%,Volume     {0}%,Options : ligne du volume général,OptionsPanelUI.cs,"phrase assemblée dans le code : {0} = 0 à 100, par crans de 10"
 Options,options.audio,Audio,Audio,Options : ligne audio,OptionsPanelUI.cs,
 Options,options.language,Language     {0},Langue     {0},Options : choix de la langue,à créer,nouveau texte pour le choix de langue
@@ -117,9 +117,9 @@ Touches,input.leftShift,Left Shift,Maj gauche,Nom de touche clavier dans les tex
 Touches,input.scroll/y,Scroll Wheel,la molette,Nom de touche souris dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick/x,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,changer de cible (SwitchTarget)
 Touches,input.rightStick,Right Stick,le stick droit,Nom de commande manette dans les textes [Action],InputPrompts.cs,regarder (Look)
-Options,difficulty.easy.desc,Enemy health is halved,La vie des ennemis est divisée par deux,Légende du choix de difficulté (Easy en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"EN traduit par Claude, à relire (2026-12-04)"
-Options,difficulty.normal.desc,,,Légende du choix de difficulté (Normal en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),vide : rien affiché en Normal (2026-12-04)
-Options,difficulty.hard.desc,The sentinel kills in one hit,La sentinelle tue en un coup,Légende du choix de difficulté (Hard en surbrillance),SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"EN traduit par Claude, à relire (2026-12-04)"
+Options,difficulty.easy.desc,,,"Légende du choix de difficulté (1er choix, Normal, en surbrillance)",SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),vide : rien affiché (2026-12-18)
+Options,difficulty.normal.desc,Enemy health is doubled,La vie des ennemis est doublée,"Légende du choix de difficulté (2e choix, Difficile, en surbrillance)",SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"2026-12-18 ; EN proposé par Claude, à relire"
+Options,difficulty.hard.desc,"Enemy health is doubled, the sentinel kills in one hit","La vie des ennemis est doublée, la sentinelle tue en un coup","Légende du choix de difficulté (3e choix, Très difficile, en surbrillance)",SoloPanelUI.cs + MultiStartUI.cs (difficultyLegend),"2026-12-18 ; EN proposé par Claude, à relire"
 Tutos,tuto.toggle,Press [ToggleCameraView]\nto switch camera,Appuyez sur [ToggleCameraView]\npour changer de caméra,Panneau dans le niveau,StrangeAttractor (TMP_ToggleCamera),"texte de la scène : « Press B », mauvais bouton (Y à la manette)"
 Menus,menu.altenter,Alt + Enter to toggle display mode,Alt + Entrée pour basculer le mode d'affichage,Menu principal : rappel en bas de l'écran Solo / Versus,MainMenu (texte avec LocalizedText),"EN traduit par Claude, à relire (2026-12-05)"
 Fin de niveau,victory.clean,Supreme Cleaner!,Nettoyeur Suprême !,"Écran de victoire : titre, tous les ennemis nettoyés (avant Tous morts et Premier coup)",VictoryUI.cs,"FR de l'utilisateur ; EN proposé par Claude, à relire"

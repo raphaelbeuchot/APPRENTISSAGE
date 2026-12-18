@@ -207,8 +207,8 @@ internal static class SceneMenuItems
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_LavaTrain03.unity");
     }
 
-    [MenuItem("Scene/Solo/Level_Flower02 (Flower Power III)", priority = 24)]
-    private static void Open_Solo_Level_Flower02__Flower_Power_III_()
+    [MenuItem("Scene/Solo/Level_Flower02 (Boom Ball)", priority = 24)]
+    private static void Open_Solo_Level_Flower02__Boom_Ball_()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Level_Flower02.unity");

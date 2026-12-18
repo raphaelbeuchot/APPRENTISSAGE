@@ -208,7 +208,7 @@ public class SoloPanelUI : MonoBehaviour
         }
 
         ShowDifficultyChoice(true);
-        currentSelection = (int)OptionsManager.Difficulty.Superbanco;
+        currentSelection = (int)OptionsManager.Difficulty.Banco;
     }
 
     void ShowDifficultyChoice(bool show)

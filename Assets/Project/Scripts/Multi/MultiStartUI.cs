@@ -104,8 +104,8 @@ public class MultiStartUI : MonoBehaviour
     private int chosenDurationSeconds = 120;
     private int chosenCoinTarget = 5;
     private int coinLevelSelection = 0;
-    // Index = valeur de OptionsManager.Difficulty ; pas retenu d'un match a l'autre, Normal a chaque fois
-    private int difficultySelection = (int)OptionsManager.Difficulty.Superbanco;
+    // Index = valeur de OptionsManager.Difficulty ; pas retenu d'un match a l'autre, premier choix (gauche) a chaque fois
+    private int difficultySelection = (int)OptionsManager.Difficulty.Banco;
     private bool difficultyChosen = false;
 
     private float navigationCooldown = 0f;
@@ -251,7 +251,7 @@ public class MultiStartUI : MonoBehaviour
             currentStep = chosenMode == GameMode.Race ? Step.Level : Step.CoinLevel;
             return;
         }
-        difficultySelection = (int)OptionsManager.Difficulty.Superbanco;
+        difficultySelection = (int)OptionsManager.Difficulty.Banco;
         currentStep = Step.Difficulty;
     }
 
