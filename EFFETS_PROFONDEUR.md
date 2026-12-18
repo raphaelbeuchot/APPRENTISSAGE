@@ -43,6 +43,7 @@ Recette validée le 2026-11-28 (`Motif_Grille_deluxe`, puis `Liquid_Deluxe`) : S
 - **Lave, acide, slime** : liseré incandescent ou croûte au bord.
 - **Zone de danger ou de scan** : cylindre ou cube transparent dont on ne voit que les lignes où il coupe le décor ; dessine la zone au sol et sur les murs sans décal.
 - **Onde de choc au sol** : anneau qui ne s'allume que là où il touche le décor.
+- **Pied des socles** (demande du 2026-12-17, Acid_01, note F2) : dégradé selon la profondeur là où le socle entre dans le sol ou l'acide, pour casser la coupure nette.
 
 ### Épaisseur (opacité selon le volume traversé)
 - **Eau qui s'assombrit avec la profondeur** : claire près du bord, plus opaque au fond (faisable dans `Liquid_Deluxe` en jouant sur la couleur).

@@ -234,25 +234,25 @@
   pour ts les niveaux : bloquer le mouvement du perso jusqu'a que la porte du debut se leve (pas les commandes, le mouvement) -> regle le 2026-12-04 : isFrozen jusqu a la levee de la porte d entree (LevelEntranceDoor)
 - [x] **Level_Ice** — 2026-12-04 16:08 — pos (4.0, 0.0, 8.7)
   probleme : si pas d'ecran de victoire specifique,faut pas pouvoir skip les victpryscale. a discuter ensemble -> regle le 2026-12-04 : VictoryScale plus jamais sautable (Allow Skip decoche)
-- [ ] **MainMenu** — 2026-12-04 19:38 — joueur introuvable
-  cool ecran titre !
+- [x] **MainMenu** — 2026-12-04 19:38 — joueur introuvable
+  cool ecran titre ! -> merci !
 - [x] **Level_It's Show Time** — 2026-12-04 20:25 — pos (-2.9, 0.0, -3.5) — (build demo)
   appuyer sur e alors que partie lancée a la manette ? -> regle le 2026-12-05 : la position de la souris (pointeur des menus) basculait en clavier ; souris = clic ou molette seulement, toute pression de bouton compte (A des menus), CommentPanel suit l appareil
-- [ ] **Level_TrouNormand** — 2026-12-04 20:36 — pos (19.1, 10.3, 25.8) — (build demo)
-  enemeber volume noir qiu cache la fin du niveau
-- [ ] **Level_LavaTrain03** — 2026-12-04 22:18 — pos (-2.8, 0.1, -3.0) — (build demo)
-  ds transitionroom : remettre sol couloir plus lumineux ca ron le voit pas sinon
-- [ ] **Level_Go For a Spin** — 2026-12-04 23:05 — pos (4.4, 0.0, 7.5)
-  mettre un collider ds couloir de sortie transitionroom, car je peux reactver la prte depuis son arriere ca devrait pas etre le cas
+- [x] **Level_TrouNormand** — 2026-12-04 20:36 — pos (19.1, 10.3, 25.8) — (build demo)
+  enemeber volume noir qiu cache la fin du niveau -> fait (utilisateur, 2026-12-18)
+- [x] **Level_LavaTrain03** — 2026-12-04 22:18 — pos (-2.8, 0.1, -3.0) — (build demo)
+  ds transitionroom : remettre sol couloir plus lumineux ca ron le voit pas sinon -> fait (utilisateur, 2026-12-18)
+- [x] **Level_Go For a Spin** — 2026-12-04 23:05 — pos (4.4, 0.0, 7.5)
+  mettre un collider ds couloir de sortie transitionroom, car je peux reactver la prte depuis son arriere ca devrait pas etre le cas -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-04_23-05-06.jpg)
-- [ ] **Level_StrangeAttractor** — 2026-12-05 19:57 — pos (4.6, 1.1, 28.3)
-  quand on attaque (touche) la goaldoor par le cote, ou le perso touné je sais pas, les victoryscale sont vides d'un côté -> 2026-12-06 : jamais vu en build (editeur seulement ?), en veille
+- [x] **Level_StrangeAttractor** — 2026-12-05 19:57 — pos (4.6, 1.1, 28.3)
+  quand on attaque (touche) la goaldoor par le cote, ou le perso touné je sais pas, les victoryscale sont vides d'un côté -> 2026-12-06 : jamais vu en build (editeur seulement ?), en veille -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-05_19-57-57.jpg)
 - [x] **Level_TrafficJam_01** — 2026-12-05 19:59 — pos (-3.0, 0.0, -2.7)
   dans le prefa starroom : mettre les petites lumieres rouges au sol -> fait le 2026-12-05 (utilisateur)
   ![](Captures/capture_2026-12-05_19-59-30.jpg)
-- [ ] **Level_LavaTrain02** — 2026-12-05 20:05 — pos (4.0, 0.4, 29.6)
-  la capture a reussi ? moitie victoryscale -> 2026-12-06 : jamais vu en build, en veille
+- [x] **Level_LavaTrain02** — 2026-12-05 20:05 — pos (4.0, 0.4, 29.6)
+  la capture a reussi ? moitie victoryscale -> 2026-12-06 : jamais vu en build, en veille -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-05_20-05-55.jpg)
 - [x] **Level_TrafficJam_04** — 2026-12-05 21:08 — pos (3.3, 0.0, -9.9) — (build demo)
   le pupitre de fin : le faire rouge, ou avec une tete de mort, qqchose pour signifier que c'et sspecial) et faire un ecran de victoires psecial en cas de "propre comme un sou neuf -texte a discuter ensemble) -> pupitre habille par l utilisateur le 2026-12-05 (ecran de victoire special : a voir avec le bilan)
@@ -269,21 +269,21 @@
 - [x] **Level_Pit'em All** — 2026-12-11 22:15 — pos (1.8, 0.1, 7.0)
   apres un coup raté, remttre l'ennemi en chase non ? -> fait le 2026-12-11 : reprise immediate de la poursuite, plus de pause ni d oubli (CE_QUI_RESTE, IA agressivite max)
   ![](Captures/capture_2026-12-11_22-15-58.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-17 14:58 — pos (20.6, -0.4, 72.6)
-  deplacer le coin, il est ds l'ancien emplacement
+- [x] **Level_TrafficJam_04** — 2026-12-17 14:58 — pos (20.6, -0.4, 72.6)
+  deplacer le coin, il est ds l'ancien emplacement -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-17_14-58-24.jpg)
 - [x] **Level_TrafficJam_04** — 2026-12-17 14:59 — pos (84.6, -0.4, 76.7)
   desactiver le switch de la porte, il s'active qd on est sur l'ecran de bilan de fin ! -> 2026-12-17 : commandes du jeu verrouillees quand le perso est fige sous le noir (BossEndRun), teste
   ![](Captures/capture_2026-12-17_14-59-37.jpg)
-- [ ] **Level_Acid_01** — 2026-12-17 20:49 — pos (4.1, 3.9, 7.2)
-  degarde profondeur pour les socles
+- [x] **Level_Acid_01** — 2026-12-17 20:49 — pos (4.1, 3.9, 7.2)
+  degarde profondeur pour les socles -> range dans EFFETS_PROFONDEUR.md (pied des socles)
   ![](Captures/capture_2026-12-17_20-49-57.jpg)
-- [ ] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
-  idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis
+- [x] **Level_Acid_01** — 2026-12-17 20:50 — pos (17.2, 2.1, 20.0)
+  idee design : des switches pour delcencher la rotation de splatforms sur lesquelles on a attiré les ennemis -> range dans CE_QUI_RESTE_A_FAIRE.md (backlog)
   ![](Captures/capture_2026-12-17_20-50-31.jpg)
 - [x] **Level_DeathRow2** — 2026-12-17 21:09 — pos (16.1, -0.8, 42.4)
   manque le skip possible apres victory -> 2026-12-17 : voulu, dernière porte avant le boss, on voit toute l'animation (case Passer du catalogue laissée décochée)
   ![](Captures/capture_2026-12-17_21-09-39.jpg)
-- [ ] **Level_TrafficJam_04** — 2026-12-17 21:10 — pos (3.4, 0.0, -10.5)
-  dans le niveau juste avant, transiton room : mettre un etete de mort au dessu sde la porte ?
+- [x] **Level_TrafficJam_04** — 2026-12-17 21:10 — pos (3.4, 0.0, -10.5)
+  dans le niveau juste avant, transiton room : mettre un etete de mort au dessu sde la porte ? -> fait (utilisateur, 2026-12-18)
   ![](Captures/capture_2026-12-17_21-10-09.jpg)
