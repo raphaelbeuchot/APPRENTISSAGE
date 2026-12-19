@@ -22721,28 +22721,13 @@ GameObject:
   - component: {fileID: 1644659171}
   - component: {fileID: 1644659170}
   - component: {fileID: 1644659169}
-  - component: {fileID: 1644659168}
   m_Layer: 3
-  m_Name: Cube (2)
+  m_Name: Mur_Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1644659168
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1644659167}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a576934b6fc79545936c933f01e4383, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClimbableObject
-  climbType: {fileID: 11400000, guid: e30d5685453d2a342ba788572885f9d8, type: 2}
-  onlyClimbFromLongSide: 0
 --- !u!65 &1644659169
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25103,6 +25088,7 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  ghostDepthFlatten: 0.01
   allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &1871075828
@@ -27023,28 +27009,13 @@ GameObject:
   - component: {fileID: 2049978471}
   - component: {fileID: 2049978470}
   - component: {fileID: 2049978469}
-  - component: {fileID: 2049978468}
   m_Layer: 3
-  m_Name: Cube (1)
+  m_Name: Mur_Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2049978468
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2049978467}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a576934b6fc79545936c933f01e4383, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClimbableObject
-  climbType: {fileID: 11400000, guid: e30d5685453d2a342ba788572885f9d8, type: 2}
-  onlyClimbFromLongSide: 0
 --- !u!65 &2049978469
 BoxCollider:
   m_ObjectHideFlags: 0
