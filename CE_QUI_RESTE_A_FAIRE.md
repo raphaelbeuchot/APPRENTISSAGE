@@ -49,6 +49,7 @@
 
 ## 🎮 GAME DESIGN
 
+- [ ] 🟡 **Jauges et règles mal comprises au début** (retour d'Aurélien, 2026-12-11 au 18, rien de tranché) : jauges en haut à gauche prises pour un décompte de halos, puis celle d'endurance pour la vie (5 notes) ; principe du « 1, 2, 3 soleil » pas saisi, il croyait devoir se placer sur les halos ; dans Strange Attractor, pas compris qu'être déplacé par un élément mobile déclenche le tir. Il suggère une présentation guidée des règles.
 - [ ] 🟡 **Victory — textes adaptatifs** : remplacer "Well Done" et le texte du nombre d'essais par des textes variables selon le contexte (nb d'essais, performance, niveau…) — définir les règles de sélection des textes
   - **Ton visé (2026-10-25)** : plutôt une voix d'émission télé, du genre « He did it! See you next week! », avec un **sponsor** façon pub (marque de céréales ou autre, à trouver)
   - **Notes du playtest du 2026-12-04** (en vrac, rien de tranché) :
@@ -181,6 +182,7 @@
 - [x] 🟡 **Hitters — particules au coup reçu** (noté le 2026-11-13) : un petit effet de particules quand le joueur se fait taper par un Hitter ; le même en plus fourni pour le Bloat. **Fait le 2026-11-13** (ecd7a126) : champ `hitLandEffect` (+ hauteur, durée) dans `EnemyStats`, lancé par `HitAttack.OnHitLand`, orienté selon la rotation du prefab (rotation 0 = cercle dans le plan XY ; l'orientation vers `Camera.main` a été retirée pour le multi, ead8a835) ; prefabs `Prefabs/Particles/Stars_Hitter_Basic` et `_Bloat`.
 - [x] 🟡 **Blinder — tête** (noté le 2026-11-13) : une tête noire ? pas de tête ? **Fait le 2026-11-14** sur `ZombieBlinder` (+ nouveau variant `ZombieBlinder_Dino`).
 - [ ] 🟡 **Player — anim climb de face** (note dictée du 2026-11-06) : ok vue de dos, pas clean du tout vue de face. Voir `CLIMB_ANIMATION.md` (anim refaite dans Blender).
+  - Retour d'Aurélien (2026-12-11, 2 notes) : grimpe trop longue et pas fluide, moins satisfaisante que sauter ou s'accroupir.
 - [x] 🟡 **Player — animations tomates** : stance de visée (lock-on actif) + animation de lancer au moment du tir + **animation de strafe** pendant la visée (rappel du 2026-10-25)
   - **Fait le 2026-11-14** (6d6007c8, b5b03a79) : le lock (L1) ne sert plus qu'aux tomates (pas de lock à zéro tomate, relâché après la dernière ; personne ne s'en servait au balai). Pose de visée = calque Aim (masque `AimArmMask`, bras seul) ; lancer R1 = clip Throw tiré de `Aim.fbx` (19 → fin), relançable au mash ; tomate visible dans la main (`HandTomato` dans `Player.prefab`), la vraie part de la main ; strafe gauche/droite (Left Strafe Walking + Mirror) dans le blend tree Locomotion.
   - Marche arrière en lock : marche avant en Time Scale -1 dans le blend tree, suffisant pour la démo (2026-11-14). Plus tard, si besoin : un vrai « Walking Backwards » Mixamo.

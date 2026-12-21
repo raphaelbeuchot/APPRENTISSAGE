@@ -286,3 +286,26 @@
 
 ### Rush Hour IV (`Level_TrafficJam_04`)
 - [ ] Les ennemis buguent au bout du pont (BentTube) qui traverse la fosse : la grille A* est coupée à la jonction pont / rim. Cause : `PitWall` est dans le Collision Mask de la grille (voulu, garde une marge autour des fosses pour que les ennemis n'y tombent pas), donc tout l'anneau au-dessus du mur est infranchissable, pont compris. Essayé sans succès (utilisateur) : tube plus haut / plus bas, RoundedBlock de jonction, GraphUpdateScene (Modify Walkability + Walkability Value, Update Physics décoché). Laissé tel quel pour 0.1.1. Pistes : vérifier que le GraphUpdateScene passe bien après le scan (et pas recoupé au démarrage par `SplinePitZone`, qui rend infranchissable toute la boîte englobante de la fosse jusqu'à la hauteur du rim) ; ou option code : un `PitWall` qui ne compte pas sous un pont.
+
+## Retour d'Aurélien, du 2026-12-11 au 2026-12-20 (testeur, 42 notes F2, sans doute build v0.1.0)
+
+Très positif dans l'ensemble (son, sol glissant, Trou normand). Aucune erreur dans ses logs (deux derniers lancements seulement). Seul l'exploitable est repris ici, rien n'est vérifié de notre côté.
+
+### Death Row I (`Level_WesternFlow`)
+- [ ] À vérifier : depuis l'eau, il est monté sur le pont avant la porte en passant au travers, vers (4.1, 0.7, 42.8).
+
+### Heart goes Broom (`Level_Acid_02`)
+- [ ] À vérifier : il tombe systématiquement en avançant sur le chemin rouge quand la roue tourne. Bug ou voulu ?
+
+### Western Canyon (`Level_WesternCanyon`)
+- [ ] À vérifier : resté coincé sur un morceau de falaise, après la clé, juste avant le gros ennemi (position exacte inconnue, note prise au départ du niveau).
+
+### Trou normand (`Level_TrouNormand`)
+- [ ] À vérifier : pas de son quand la quille tombe, note prise en (22.1, 0.0, 12.8).
+
+### Handle Hurdles (`Level_HandleHurdles`)
+- [ ] Le texte d'aide arrive trop tard, une fois au pied du mur.
+
+### Renvoyé dans `CE_QUI_RESTE_A_FAIRE.md`
+- Jauges et règles du jeu mal comprises : GAME DESIGN
+- Durée de la grimpe : POLISH
