@@ -5677,10 +5677,15 @@ MonoBehaviour:
     m_Bits: 8
   alignmentThreshold: 0
   playerMovement: {fileID: 4183692647534518499}
-  rotationDuration: 0.4
+  rotationDuration: 0.1
   climbPrompt: {fileID: 0}
   inputBufferDuration: 0.7
   animator: {fileID: 0}
+  clipEnd: 0.75
+  startDistance: 0.2
+  handHeight: 0.04
+  handInset: 0.2
+  handReleaseWindow: {x: 0.27, y: 0.75}
 --- !u!114 &2648491535902742078
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5709,6 +5714,7 @@ MonoBehaviour:
   shotFlashDuration: 0.4
   tvBleedHold: 0.3
   tvBleedFade: 1.2
+  fatalTvStrength: 0
   shotGhostEnabled: 1
   shotGhostAlpha: 0.6
   shotGhostFade: 1
@@ -5800,6 +5806,8 @@ MonoBehaviour:
   - {r: 0.67071766, g: 0.6981132, b: 0.07573871, a: 1}
   - {r: 0.30867165, g: 0.21137415, b: 0.4716981, a: 1}
   - {r: 1, g: 0.96871734, b: 0.740566, a: 1}
+  ghostDepthFlatten: 0.01
+  allowSkip: 0
   skipGracePeriod: 0.3
 --- !u!114 &4829273372821787564
 MonoBehaviour:

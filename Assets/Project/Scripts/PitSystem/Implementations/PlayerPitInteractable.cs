@@ -168,9 +168,9 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
         if (isClimbingOut) return;
         // Pas de sortie pendant un dash : DashCoroutine continue de tourner meme composant desactive
         if (playerMovement != null && playerMovement.isDashing) return;
-        // ExitPit n'est atteignable que depuis Locomotion : pas de sortie pendant la fin du lunge,
+        // ExitPit n est atteignable que depuis Locomotion ou Swim (sortie de l eau) : pas de sortie pendant la fin du lunge,
         // un Shot, un StandUp, etc. (sinon la sortie se joue sans son anim)
-        if (animator != null && (animator.IsInTransition(0) || !animator.GetCurrentAnimatorStateInfo(0).IsName("Locomotion")))
+        if (animator != null && (animator.IsInTransition(0) || !IsInExitableState()))
             return;
 
         if (!CanClimbOut(out float groundY)) return;
@@ -470,6 +470,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             isInShallowWater = true;
             isInWater = false;
             isFloating = false;
+            SetSwimAnimation(false);
             if (playerMovement != null && zone.fillContentType != null)
                 playerMovement.ApplyWaterSlowdown(zone.fillContentType.swimSpeedMultiplier);
             Debug.Log("[PlayerPit] Spline shallow water - slowdown applied");
@@ -557,6 +558,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
                 isInShallowWater = true;
                 isInWater = false;
                 isFloating = false;
+                SetSwimAnimation(false);
                 if (playerMovement != null)
                     playerMovement.ApplyWaterSlowdown(pitFill.fillType.swimSpeedMultiplier);
             }
@@ -585,6 +587,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
     private void StartFloating()
     {
         isFloating = true;
+        SetSwimAnimation(true);
 
         if (rb != null)
         {
@@ -626,6 +629,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
 
         isInWater = false;
         isFloating = false;
+        SetSwimAnimation(false);
 
         if (playerMovement != null)
             playerMovement.RemoveWaterSlowdown();
@@ -634,6 +638,20 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             rb.useGravity = true;
 
         currentPitFill = null;
+    }
+
+    // Anim de nage : suit le mode flottant (eau profonde). Remise a faux a la sortie de l eau seulement,
+    // pas a l appui de sortie : Swim part directement vers ExitPit
+    private void SetSwimAnimation(bool swimming)
+    {
+        if (animator != null)
+            animator.SetBool("IsSwimming", swimming);
+    }
+
+    private bool IsInExitableState()
+    {
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        return state.IsName("Locomotion") || state.IsName("Swim");
     }
 
     public void TakePitDamage(float damage, PitDamageType damageType)
