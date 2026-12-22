@@ -17,7 +17,19 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
 
     [Header("Water Settings")]
     [Tooltip("Profondeur de nage sous la surface (en metres)")]
-    public float swimDepth = 0.7f;
+    public float swimDepth = 0.3f;
+    [Tooltip("Inclinaison du corps pendant la nage (degres, autour de X) : negatif = tete relevee, jambes plus bas")]
+    public float swimTilt = -30f;
+    [Tooltip("Duree de la mise en place de l inclinaison en entrant et sortant de l eau (secondes)")]
+    public float swimTiltBlend = 0.25f;
+    [Tooltip("Inclinaison du corps quand il fait du surplace dans l eau (degres)")]
+    public float swimIdleTilt = -75f;
+    [Tooltip("Profondeur sous la surface en surplace (metres), comme Swim Depth. Visuel seulement : la capsule reste a Swim Depth")]
+    public float swimIdleDepth = 0.45f;
+    [Tooltip("Vitesse du clip de nage en surplace (1 = vitesse normale). Demande le parametre Float SwimSpeed en multiplicateur de l etat Swim")]
+    public float swimIdleSpeed = 0.4f;
+    [Tooltip("Axe de rotation a la nage : 0 = autour du centre du joueur, 1 = autour de la tete (visuel seulement, la capsule ne bouge pas)")]
+    [Range(0f, 1f)] public float swimHeadPivot = 1f;
 
     [Header("Exit Settings")]
     public KeyCode exitKey = KeyCode.E;
@@ -84,6 +96,13 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
         capsuleCollider = GetComponent<CapsuleCollider>();
         rb = GetComponent<Rigidbody>();
         animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            // Inclinaison du corps a la nage : OnAnimatorIK n est appele que sur l objet de l Animator
+            SwimBodyTilt tilt = animator.GetComponent<SwimBodyTilt>();
+            if (tilt == null) tilt = animator.gameObject.AddComponent<SwimBodyTilt>();
+            tilt.pit = this;
+        }
         localInput = GetComponent<PlayerLocalInput>();
 
         if (capsuleCollider != null)
@@ -331,7 +350,12 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
 
         // Retour en Locomotion avant le pas (sinon glissade figee sur la derniere image d'ExitPit)
         if (animator != null)
+        {
+            // Plus de nage : sinon Locomotion repartirait aussitot vers Swim (IsSwimming ne retombe qu a la
+            // sortie du volume d eau), d ou une pose de nage eclair a la fin de la sortie
+            SetSwimAnimation(false);
             animator.SetTrigger("ExitDone");
+        }
 
         // Phase 2 : pas horizontal
         float stepDuration = 0.4f;

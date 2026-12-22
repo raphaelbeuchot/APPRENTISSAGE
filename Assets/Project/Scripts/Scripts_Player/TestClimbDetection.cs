@@ -24,9 +24,9 @@ public class TestClimbDetection : MonoBehaviour
     private const float ClipSampleStep = 4f / 68f;
     [Header("Climb : calage sur le clip")]
     [Tooltip("Jusqu ou le clip Climb est joue (0.765 = image 53). Au-dela de 0.78, monter l Exit Time de la transition Climb vers Locomotion dans l Animator")]
-    [Range(0.3f, 1f)] [SerializeField] private float clipEnd = 0.765f;
+    [Range(0.3f, 1f)] [SerializeField] private float clipEnd = 0.75f;
     [Tooltip("Distance du centre du joueur a la face au debut de la montee : plus petit = mains plus pres du mur")]
-    [SerializeField] private float startDistance = 0.28f;
+    [SerializeField] private float startDistance = 0.2f;
     private const float PastEdge = 0.05f;      // arrivee minimale au-dela du bord
     private Collider ignoredObstacle;
 
@@ -34,9 +34,9 @@ public class TestClimbDetection : MonoBehaviour
     [Tooltip("Hauteur du poignet au-dessus du dessus de l obstacle")]
     [SerializeField] private float handHeight = 0.04f;
     [Tooltip("Distance du poignet derriere l arete, sur le dessus de l obstacle")]
-    [SerializeField] private float handInset = 0.06f;
+    [SerializeField] private float handInset = 0.2f;
     [Tooltip("Moments du clip ou les mains quittent le rebord : debut, fin du lacher")]
-    [SerializeField] private Vector2 handReleaseWindow = new Vector2(0.27f, 0.40f);
+    [SerializeField] private Vector2 handReleaseWindow = new Vector2(0.27f, 0.75f);
     private Vector3 dbgFacePoint, dbgForward;
     private float dbgTopY, dbgClipTime = -1f;
     private float handReach = -1f; // 0 -> 1 pendant la rotation : les mains vont du bas au rebord
