@@ -17,6 +17,23 @@ Les mains etaient tirees vers le rebord par IK pendant que le corps montait. Jug
 basculent, coup de main bref. Le rebord n'etait a portee de bras qu'un court instant pendant la montee. Lecon :
 l'IK ne rattrape pas une anim qui ne correspond pas au deplacement. Code annule, rien de commite.
 
+### Version en place (2026-12-22, 9c8a05d8)
+
+Sans refaire le clip, on a cale le code dessus :
+
+- Climb en ~0.9 s (rotation 0.4 + montee 0.5) au lieu de 3.1 s, sans la marche lente de fin. Vitesse du state
+  `Climb` laissee a 0.5 (a 2 c est moche) : le script **scrube** le clip (`Animator.Play` a chaque pas physique)
+  et deplace le corps selon la montee / avancee lues dans le clip (tables `ClipRise` / `ClipForward`).
+- Pendant la rotation, le perso glisse jusqu a `startDistance` (0.28) de la face, collision avec l obstacle ignoree.
+- Visee sur le point le plus proche de l obstacle, plus sur son centre (mur long).
+- `ClimbHandIK` (IK Pass coche sur la Base Layer) : mains amenees directement a la hauteur du rebord, posees
+  dessus, puis lachees entre 27 et 40 % du clip (`handReleaseWindow`).
+
+**La limite** (releve des mains, mur de 0.65 m) : posees pile sur le rebord de 17 a 26 % du clip, elles decollent
+ensuite, les epaules montant hors de portee. Les bras du perso sont trop courts pour ce clip Mixamo (humanScale
+0.68, perso ~1.17 m), qui vise aussi un mur plus haut. Pour des mains posees jusqu au bout : un clip anime **sur
+notre perso**, pour un mur de 0.65 a 0.8 m (methode ci-dessous).
+
 ## La methode : root motion + MatchTarget
 
 L'anim fait vraiment monter le perso, et Unity la deforme pour que la main tombe pile sur le rebord.
