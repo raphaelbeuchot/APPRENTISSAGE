@@ -17,6 +17,29 @@ public class TestClimbDetection : MonoBehaviour
     [Header("Animation")]
     [SerializeField] private Animator animator;
 
+    // Trajectoire du corps relevee dans le clip Climb (68 images), un point toutes les 4 images, unites du clip.
+    // Le script place le corps ET l'image du clip : les mains restent plantees sur le rebord.
+    private static readonly float[] ClipRise = { 0f, 0.05f, 0.21f, 0.40f, 0.60f, 0.81f, 0.99f, 1.15f, 1.26f, 1.34f, 1.40f, 1.46f, 1.51f, 1.55f };
+    private static readonly float[] ClipForward = { 0f, -0.08f, -0.05f, 0.02f, 0.09f, 0.14f, 0.16f, 0.17f, 0.18f, 0.19f, 0.22f, 0.27f, 0.33f, 0.40f };
+    private const float ClipSampleStep = 4f / 68f;
+    private const float ClipEnd = 13f * ClipSampleStep; // avant l'Exit Time de l'etat Climb (0.78)
+    [Header("Climb : calage sur le clip")]
+    [Tooltip("Distance du centre du joueur a la face au debut de la montee : plus petit = mains plus pres du mur")]
+    [SerializeField] private float startDistance = 0.28f;
+    private const float PastEdge = 0.05f;      // arrivee minimale au-dela du bord
+    private Collider ignoredObstacle;
+
+    [Header("Climb : mains sur le rebord (IK)")]
+    [Tooltip("Hauteur du poignet au-dessus du dessus de l obstacle")]
+    [SerializeField] private float handHeight = 0.04f;
+    [Tooltip("Distance du poignet derriere l arete, sur le dessus de l obstacle")]
+    [SerializeField] private float handInset = 0.06f;
+    [Tooltip("Moments du clip ou les mains quittent le rebord : debut, fin du lacher")]
+    [SerializeField] private Vector2 handReleaseWindow = new Vector2(0.27f, 0.40f);
+    private Vector3 dbgFacePoint, dbgForward;
+    private float dbgTopY, dbgClipTime = -1f;
+    private float handReach = -1f; // 0 -> 1 pendant la rotation : les mains vont du bas au rebord
+
     private bool isClimbing = false;
     private PlayerLocalInput localInput;
 
@@ -28,6 +51,12 @@ public class TestClimbDetection : MonoBehaviour
         if (animator == null)
         {
             animator = GetComponentInChildren<Animator>();
+        }
+        if (animator != null)
+        {
+            ClimbHandIK handIK = animator.GetComponent<ClimbHandIK>();
+            if (handIK == null) handIK = animator.gameObject.AddComponent<ClimbHandIK>();
+            handIK.climb = this;
         }
         localInput = playerMovement != null ? playerMovement.GetComponent<PlayerLocalInput>() : null;
     }
@@ -104,7 +133,7 @@ public class TestClimbDetection : MonoBehaviour
             if (climbable == null)
                 continue;
 
-            Vector3 toObstacle = (hit.bounds.center - transform.position).normalized;
+            Vector3 toObstacle = DirectionToObstacle(hit);
             toObstacle.y = 0f;
 
             float alignment = Vector3.Dot(inputDirection, toObstacle);
@@ -160,9 +189,7 @@ public class TestClimbDetection : MonoBehaviour
 
         float obstacleHeight = GetObstacleHeight(bestCollider);
 
-        Vector3 toObstacleRay = (bestCollider.bounds.center - transform.position).normalized;
-        toObstacleRay.y = 0f;
-        toObstacleRay.Normalize();
+        Vector3 toObstacleRay = DirectionToObstacle(bestCollider);
 
         // Recule le point de depart pour eviter de commencer dans le collider
         Vector3 rayOrigin = transform.position + Vector3.up * 0.5f - toObstacleRay * (detectionRadius * 0.5f); RaycastHit hitInfo;
@@ -171,6 +198,7 @@ public class TestClimbDetection : MonoBehaviour
         int finalMask = obstacleLayer & ~(1 << humanLayer);
 
         Vector3 climbDirection = toObstacleRay;
+        float faceDistance;
 
         // SphereCast au lieu de Raycast
         float castDistance = detectionRadius * 1.5f;
@@ -194,6 +222,8 @@ public class TestClimbDetection : MonoBehaviour
             climbDirection = -hitInfo.normal;
             climbDirection.y = 0f;
             climbDirection.Normalize();
+            faceDistance = Vector3.Dot(hitInfo.point - transform.position, climbDirection);
+            dbgFacePoint = hitInfo.point; dbgForward = climbDirection; dbgTopY = bestCollider.bounds.max.y;
             Debug.Log("[CLIMB] Normale trouvee: " + hitInfo.normal);
         }
         else
@@ -222,7 +252,7 @@ public class TestClimbDetection : MonoBehaviour
             playerMovement.ExitCrouch();
         }
 
-        StartCoroutine(RotateAndClimbCoroutine(climbDirection, transform.position, height, distance, bestMatch.climbType));
+        StartCoroutine(RotateAndClimbCoroutine(climbDirection, faceDistance, height, distance, bestMatch.climbType, bestCollider));
     }
     private float GetObstacleHeight(Collider obstacleCollider)
     {
@@ -237,7 +267,7 @@ public class TestClimbDetection : MonoBehaviour
         Debug.Log("[CLIMB] Mouvement reactive");
     }
 
-    private IEnumerator RotateAndClimbCoroutine(Vector3 targetDirection, Vector3 startPos, float height, float distance, ClimbType climbType)
+    private IEnumerator RotateAndClimbCoroutine(Vector3 targetDirection, float faceDistance, float height, float distance, ClimbType climbType, Collider obstacle)
     {
         Quaternion startRotation = transform.rotation;
         Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
@@ -245,18 +275,28 @@ public class TestClimbDetection : MonoBehaviour
 
         Debug.Log("[CLIMB] Debut rotation vers: " + targetDirection);
 
-        // Déclencher l'animation de climb
+        // Les mains se levent vers le rebord pendant la rotation ; ClimbCoroutine reprend le clip la ou il en est
         if (animator != null)
         {
-            animator.SetBool("DoClimb", true);
-            Debug.Log("[CLIMB] Animation DoClimb déclenchée");
+            animator.SetFloat("SpeedX", 0f);
+            animator.SetFloat("SpeedZ", 0f);
+            animator.CrossFadeInFixedTime("Climb", 0.15f, 0, 0f);
         }
+
+        // Toujours la meme distance a la face au debut de la montee
+        Rigidbody rb = GetComponent<Rigidbody>();
+        Vector3 fromPos = rb.position;
+        Vector3 alignedPos = fromPos + targetDirection * (faceDistance - startDistance);
+        // Le corps vient plus pres que la capsule ne le permet : contact avec cet obstacle coupe pendant tout le climb
+        IgnoreObstacle(obstacle);
 
         while (elapsed < rotationDuration)
         {
             if (playerMovement.grabState != PlayerPhysicsMovement.GrabState.None)
             {
                 Debug.LogWarning("[CLIMB] ANNULE - Player grabbed pendant la rotation!");
+                RestoreObstacle();
+                handReach = -1f;
 
                 isClimbing = false;
                 playerMovement.isClimbing = false;
@@ -268,21 +308,25 @@ public class TestClimbDetection : MonoBehaviour
             elapsed += Time.deltaTime;
             float t = elapsed / rotationDuration;
             transform.rotation = Quaternion.Slerp(startRotation, targetRotation, t);
+            handReach = Mathf.Clamp01(t);
+            Vector3 slide = Vector3.Lerp(fromPos, alignedPos, t);
+            rb.MovePosition(new Vector3(slide.x, rb.position.y, slide.z));
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             yield return null;
         }
 
         transform.rotation = targetRotation;
         Debug.Log("[CLIMB] Rotation terminee!");
 
-        yield return StartCoroutine(ClimbCoroutine(startPos, height, distance, climbType));
+        yield return StartCoroutine(ClimbCoroutine(height, distance, climbType, obstacle));
     }
 
-    private IEnumerator ClimbCoroutine(Vector3 startPos, float height, float distance, ClimbType climbType)
+    private IEnumerator ClimbCoroutine(float height, float distance, ClimbType climbType, Collider obstacle)
     {
         Rigidbody rb = GetComponent<Rigidbody>();
         bool isVault = climbType.isVault;
         float startY = transform.position.y;
-        startPos = transform.position;
+        Vector3 startPos = transform.position;
 
         playerMovement.isImmuneToGrab = true;
 
@@ -299,53 +343,51 @@ public class TestClimbDetection : MonoBehaviour
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
-        Vector3 topPos = startPos + Vector3.up * height;
-        float phase1Duration = climbType.phase1Duration;
+        float clipDistance = startDistance + PastEdge;
+        float extraDistance = Mathf.Max(0f, distance - clipDistance); // murets : le reste se fait en fin de geste
+        Vector3 finalPos = startPos + Vector3.up * height + transform.forward * (clipDistance + extraDistance);
+        float climbDuration = climbType.phase1Duration;
         float elapsed = 0f;
 
-        while (elapsed < phase1Duration)
+        float clipStart = 0f;
+        if (animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName("Climb"))
+            clipStart = Mathf.Min(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 0.15f);
+        float riseStart = SampleClip(ClipRise, clipStart);
+        float riseEnd = SampleClip(ClipRise, ClipEnd);
+        float forwardStart = SampleClip(ClipForward, clipStart);
+        float forwardEnd = SampleClip(ClipForward, ClipEnd);
+
+        // Un seul geste, pilote par phase1Duration (phase2Duration et le Speed de l'etat Climb ne jouent plus ici)
+        while (elapsed < climbDuration)
         {
             elapsed += Time.deltaTime;
-            float t = elapsed / phase1Duration;
-            Vector3 newPos = Vector3.Lerp(startPos, topPos, t);
-            rb.MovePosition(newPos);
+            float t = Mathf.Clamp01(elapsed / climbDuration);
+            float clipTime = Mathf.Lerp(clipStart, ClipEnd, t);
+            float up = (SampleClip(ClipRise, clipTime) - riseStart) / (riseEnd - riseStart);
+            float forward = (SampleClip(ClipForward, clipTime) - forwardStart) / (forwardEnd - forwardStart);
+            float extra = Mathf.SmoothStep(0f, 1f, (t - 0.6f) / 0.4f);
+
+            rb.MovePosition(startPos + Vector3.up * (height * up)
+                            + transform.forward * (clipDistance * forward + extraDistance * extra));
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
-            yield return new WaitForFixedUpdate();
-        }
-
-        rb.MovePosition(topPos);
-        rb.linearVelocity = Vector3.zero;
-
-        // Arrêter l'animation de climb
-        if (animator != null)
-        {
-            animator.SetBool("DoClimb", false);
-            Debug.Log("[CLIMB] Animation DoClimb arrêtée");
-        }
-
-        Vector3 finalPos = topPos + transform.forward * distance;
-        float phase2Duration = climbType.phase2Duration;
-        elapsed = 0f;
-
-        while (elapsed < phase2Duration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / phase2Duration;
-            Vector3 newPos = Vector3.Lerp(topPos, finalPos, t);
-            rb.MovePosition(newPos);
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            // NOUVEAU : Simuler vitesse pour animation walk
             if (animator != null)
-            {
-                animator.SetFloat("SpeedZ", 0.5f); // Vitesse walk normale
-            }
+                animator.Play("Climb", 0, clipTime);
+            dbgClipTime = clipTime;
             yield return new WaitForFixedUpdate();
         }
 
+        dbgClipTime = -1f;
+        handReach = -1f;
         rb.MovePosition(finalPos);
         rb.linearVelocity = Vector3.zero;
+
+        yield return new WaitForFixedUpdate(); // finalPos atteinte avant de retablir le contact
+        RestoreObstacle();
+
+        // Climb ne se quitte qu'a son Exit Time : fondu force pour ne pas courir en pose d'escalade
+        if (animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName("Climb"))
+            animator.CrossFadeInFixedTime("Locomotion", 0.15f, 0);
 
         if (isVault)
         {
@@ -388,6 +430,61 @@ public class TestClimbDetection : MonoBehaviour
         Debug.Log("[CLIMB] Climb termine, E relache, pret pour prochain climb");
     }
 
+    // Poids du blocage des mains (0 hors climb) : plein de la rotation jusqu au lacher
+    public float HandPinWeight()
+    {
+        if (dbgClipTime < 0f) return handReach >= 0f ? 1f : 0f;
+        return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(handReleaseWindow.x, handReleaseWindow.y, dbgClipTime));
+    }
+
+    // Avancee des mains vers le rebord pendant la rotation (1 une fois arrivees, -1 hors climb)
+    public float HandReach() { return dbgClipTime >= 0f ? 1f : handReach; }
+
+    // Point du rebord pour une main : ecart lateral de l anim garde, hauteur et profondeur calees sur l obstacle
+    public Vector3 HandTargetOnLedge(Vector3 animatedHand)
+    {
+        Vector3 side = Vector3.Cross(Vector3.up, dbgForward).normalized;
+        float lateral = Vector3.Dot(animatedHand - dbgFacePoint, side);
+        return dbgFacePoint + side * lateral + dbgForward * handInset
+               + Vector3.up * (dbgTopY + handHeight - dbgFacePoint.y);
+    }
+
+    // Direction horizontale vers le point de l obstacle le plus proche (pas son centre : sur un mur long,
+    // le centre est loin sur le cote et le climb partait en biais, vers le milieu du mur)
+    private Vector3 DirectionToObstacle(Collider obstacle)
+    {
+        bool canClosest = !(obstacle is MeshCollider mc) || mc.convex;
+        Vector3 closest = canClosest ? obstacle.ClosestPoint(transform.position) : obstacle.ClosestPointOnBounds(transform.position);
+        Vector3 dir = closest - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.0001f)
+        {
+            dir = obstacle.bounds.center - transform.position; // deja dedans : ancien comportement
+            dir.y = 0f;
+        }
+        return dir.normalized;
+    }
+
+    private static float SampleClip(float[] curve, float normalizedTime)
+    {
+        float index = Mathf.Clamp(normalizedTime / ClipSampleStep, 0f, curve.Length - 1);
+        int i = Mathf.Min((int)index, curve.Length - 2);
+        return Mathf.Lerp(curve[i], curve[i + 1], index - i);
+    }
+
+    private void IgnoreObstacle(Collider obstacle)
+    {
+        ignoredObstacle = obstacle;
+        Physics.IgnoreCollision(GetComponent<CapsuleCollider>(), obstacle, true);
+    }
+
+    private void RestoreObstacle()
+    {
+        if (ignoredObstacle != null)
+            Physics.IgnoreCollision(GetComponent<CapsuleCollider>(), ignoredObstacle, false);
+        ignoredObstacle = null;
+    }
+
     public bool IsClimbing()
     {
         return isClimbing;
@@ -401,6 +498,9 @@ public class TestClimbDetection : MonoBehaviour
         Debug.LogWarning("[CLIMB] CLIMB ANNULE par tir sentinelle!");
 
         StopAllCoroutines();
+        RestoreObstacle();
+        dbgClipTime = -1f; // mains liberees (ClimbHandIK)
+        handReach = -1f;
 
         // Arrêter l'animation si climb annulé
         if (animator != null)
