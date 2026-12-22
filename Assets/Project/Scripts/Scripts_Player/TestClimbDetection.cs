@@ -19,9 +19,9 @@ public class TestClimbDetection : MonoBehaviour
 
     // Trajectoire du corps relevee dans le clip Climb (68 images), un point toutes les 4 images, unites du clip.
     // Le script place le corps ET l'image du clip : les mains restent plantees sur le rebord.
-    private static readonly float[] ClipRise = { 0f, 0.05f, 0.21f, 0.40f, 0.60f, 0.81f, 0.99f, 1.15f, 1.26f, 1.34f, 1.40f, 1.46f, 1.51f, 1.55f, 1.58f, 1.58f, 1.54f, 1.38f };
-    private static readonly float[] ClipForward = { 0f, -0.08f, -0.05f, 0.02f, 0.09f, 0.14f, 0.16f, 0.17f, 0.18f, 0.19f, 0.22f, 0.27f, 0.33f, 0.40f, 0.46f, 0.52f, 0.56f, 0.58f };
-    private const float ClipSampleStep = 4f / 68f;
+    public static readonly float[] ClipRise = { 0f, 0.05f, 0.21f, 0.40f, 0.60f, 0.81f, 0.99f, 1.15f, 1.26f, 1.34f, 1.40f, 1.46f, 1.51f, 1.55f, 1.58f, 1.58f, 1.54f, 1.38f };
+    public static readonly float[] ClipForward = { 0f, -0.08f, -0.05f, 0.02f, 0.09f, 0.14f, 0.16f, 0.17f, 0.18f, 0.19f, 0.22f, 0.27f, 0.33f, 0.40f, 0.46f, 0.52f, 0.56f, 0.58f };
+    public const float ClipSampleStep = 4f / 68f;
     [Header("Climb : calage sur le clip")]
     [Tooltip("Jusqu ou le clip Climb est joue (0.765 = image 53). Au-dela de 0.78, monter l Exit Time de la transition Climb vers Locomotion dans l Animator")]
     [Range(0.3f, 1f)] [SerializeField] private float clipEnd = 0.75f;
@@ -466,7 +466,7 @@ public class TestClimbDetection : MonoBehaviour
         return dir.normalized;
     }
 
-    private static float SampleClip(float[] curve, float normalizedTime)
+    public static float SampleClip(float[] curve, float normalizedTime)
     {
         float index = Mathf.Clamp(normalizedTime / ClipSampleStep, 0f, curve.Length - 1);
         int i = Mathf.Min((int)index, curve.Length - 2);

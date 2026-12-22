@@ -33,9 +33,15 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
 
     [Header("Exit Settings")]
     public KeyCode exitKey = KeyCode.E;
-    [Tooltip("Duree de l'animation de sortie (en secondes)")]
+    [Tooltip("Duree de la rotation vers le bord au debut de la sortie (secondes)")]
+    public float exitRotationDuration = 0.1f;
+    [Tooltip("Distance du centre du joueur a la face du bord au debut de la montee : plus petit = mains plus pres du bord")]
+    public float exitStartDistance = 0.2f;
+    [Tooltip("Duree de la montee (secondes) : le clip ExitPit est joue jusqu a Exit Clip End pendant ce temps")]
     public float climbOutDuration = 1f;
-    [Tooltip("Distance d'avancement lors de la sortie (en metres)")]
+    [Tooltip("Jusqu ou le clip ExitPit est joue (0.75 = comme le climb)")]
+    [Range(0.3f, 1f)] public float exitClipEnd = 0.75f;
+    [Tooltip("Avancee totale du corps pendant la sortie, depuis le debut de la montee (metres)")]
     public float climbOutDistance = 0.5f;
     [Tooltip("Hauteur maximale pour pouvoir sortir (en metres sous Y=0)")]
     public float maxClimbHeight = 1f;
@@ -60,6 +66,8 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
     private bool isInShallowWater = false;
     private bool isClimbingOut = false;
     private bool hasExitImmunity = false;
+    private Collider lastPitWallCollider;
+    private const float ExitPastEdge = 0.05f; // avancee minimale au-dela du bord pendant le clip
     private PitZone currentPitZone;
     private PitFill currentPitFill;
     private float waterSurfaceY;
@@ -142,6 +150,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("PitWall"))
         {
+            lastPitWallCollider = collision.collider;
             isCollidingWithPitWall = true;
             lastWallContactTime = Time.time;
 
@@ -271,111 +280,110 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
         if (exitDirection.sqrMagnitude > 0.01f)
             exitDirection.Normalize();
 
-        if (exitDirection != Vector3.zero)
-            transform.rotation = Quaternion.LookRotation(exitDirection);
+        // Bord : distance a la face et collider du mur (ignore pendant la sortie : le corps passe plus pres
+        // du mur que le rayon de la capsule, comme le climb)
+        float radius = capsuleCollider != null ? capsuleCollider.radius : 0.3f;
+        float faceDistance = radius;
+        Collider wall = lastPitWallCollider;
+        RaycastHit faceHit;
+        if (Physics.Raycast(transform.position + Vector3.up * 0.3f, exitDirection, out faceHit, 1f,
+                            LayerMask.GetMask("PitWall", "Ground")))
+        {
+            faceDistance = faceHit.distance;
+            wall = faceHit.collider;
+        }
+        // Sans mur a ignorer, ne pas s'en approcher plus que la capsule ne le permet
+        float startDistance = wall != null ? exitStartDistance : Mathf.Max(exitStartDistance, radius);
+        if (wall != null && capsuleCollider != null)
+            Physics.IgnoreCollision(capsuleCollider, wall, true);
 
         Vector3 rayOrigin = transform.position + exitDirection * 0.5f + Vector3.up * 2f;
         RaycastHit groundHit;
         float detectedGroundY = transform.position.y;
         if (Physics.Raycast(rayOrigin, Vector3.down, out groundHit, 5f, LayerMask.GetMask("Ground")))
-        {
             detectedGroundY = groundHit.point.y;
-            Debug.Log($"[ClimbOut] Ground hit: {groundHit.collider.name} at Y={detectedGroundY:F2}");
-        }
         else
-        {
             Debug.LogWarning("[ClimbOut] Ground raycast MISSED");
-        }
 
-        float climbHeight = detectedGroundY - transform.position.y;
-        Vector3 startPos = transform.position;
-        Vector3 topPos = startPos + Vector3.up * climbHeight;
-
-        Debug.Log($"[ClimbOut] playerY={transform.position.y:F2} | detectedGroundY={detectedGroundY:F2} | climbHeight={climbHeight:F2}");
-        Debug.Log($"[ClimbOut] pitWallNormal={pitWallNormal} | exitDirection={exitDirection}");
-        Debug.Log($"[ClimbOut] startPos={startPos} | topPos={topPos}");
-
-        // Phase 1 : montee verticale
         if (animator != null)
         {
             // PlayerPhysicsMovement est desactive : sans ca, Locomotion garderait les vitesses de course
             animator.SetFloat("SpeedX", 0f);
             animator.SetFloat("SpeedZ", 0f);
-            // Un ExitDone reste en attente d'une sortie precedente ferait quitter ExitPit aussitot
+            animator.ResetTrigger("ExitPit");
             animator.ResetTrigger("ExitDone");
-            animator.SetTrigger("ExitPit");
+            animator.CrossFadeInFixedTime("ExitPit", 0.15f, 0, 0f);
         }
 
-        float tractionDuration = 0.6f;
+        // Phase 1 : rotation progressive vers le bord + glissade a la bonne distance de la face
+        Vector3 slideFrom = transform.position;
+        Vector3 slideTo = slideFrom + exitDirection * (faceDistance - startDistance);
+        Quaternion rotFrom = transform.rotation;
+        Quaternion rotTo = exitDirection != Vector3.zero ? Quaternion.LookRotation(exitDirection) : rotFrom;
         float elapsedTime = 0f;
-        while (elapsedTime < tractionDuration)
+        while (elapsedTime < exitRotationDuration)
         {
             elapsedTime += Time.fixedDeltaTime;
-            float t = elapsedTime / tractionDuration;
-            rb.MovePosition(Vector3.Lerp(startPos, topPos, t));
+            float t = Mathf.SmoothStep(0f, 1f, elapsedTime / exitRotationDuration);
+            transform.rotation = Quaternion.Slerp(rotFrom, rotTo, t); // comme le climb (rotation gelee sur le Rigidbody)
+            rb.MovePosition(Vector3.Lerp(slideFrom, slideTo, t));
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             yield return new WaitForFixedUpdate();
         }
-        rb.MovePosition(topPos);
+        transform.rotation = rotTo;
+        rb.MovePosition(slideTo);
 
-        // Attente de la fin de l'anim ExitPit : le corps est maintenu en haut (sinon la gravite
-        // le fait retomber dans le pit, il est encore au-dessus du vide). Timeout si l'anim ne
-        // demarre jamais (ExitPit n'est atteignable que depuis Locomotion). Sortie anticipee si
-        // l'anim est interrompue (Shot et Sweep partent de Any State).
-        float maxAnimWait = 3f;
-        float animWait = 0f;
-        bool exitPitStarted = false;
-        while (animWait < maxAnimWait && animator != null)
+        // Phase 2 : montee, le corps suit la trajectoire du clip ExitPit (meme mouvement que le clip du climb,
+        // releve dans TestClimbDetection) : le clip est joue image par image, cale sur le corps
+        Vector3 startPos = slideTo;
+        Vector3 forward = rotTo * Vector3.forward;
+        float climbHeight = detectedGroundY - startPos.y;
+        float clipDistance = startDistance + ExitPastEdge;
+        float extraDistance = Mathf.Max(0f, climbOutDistance - clipDistance); // le reste se fait en fin de geste
+        Vector3 finalPos = startPos + Vector3.up * climbHeight + forward * (clipDistance + extraDistance);
+
+        float clipStart = 0f;
+        if (animator != null && animator.GetCurrentAnimatorStateInfo(0).IsName("ExitPit"))
+            clipStart = Mathf.Min(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 0.15f);
+        float riseStart = TestClimbDetection.SampleClip(TestClimbDetection.ClipRise, clipStart);
+        float riseEnd = TestClimbDetection.SampleClip(TestClimbDetection.ClipRise, exitClipEnd);
+        float forwardStart = TestClimbDetection.SampleClip(TestClimbDetection.ClipForward, clipStart);
+        float forwardEnd = TestClimbDetection.SampleClip(TestClimbDetection.ClipForward, exitClipEnd);
+
+        elapsedTime = 0f;
+        while (elapsedTime < climbOutDuration)
         {
-            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
-            if (state.IsName("ExitPit"))
-            {
-                exitPitStarted = true;
-                if (state.normalizedTime >= 1f) break;
-            }
-            else if (exitPitStarted)
-            {
-                break;
-            }
+            elapsedTime += Time.fixedDeltaTime;
+            float t = Mathf.Clamp01(elapsedTime / climbOutDuration);
+            float clipTime = Mathf.Lerp(clipStart, exitClipEnd, t);
+            float up = (TestClimbDetection.SampleClip(TestClimbDetection.ClipRise, clipTime) - riseStart) / (riseEnd - riseStart);
+            float ahead = (TestClimbDetection.SampleClip(TestClimbDetection.ClipForward, clipTime) - forwardStart) / (forwardEnd - forwardStart);
+            float extra = Mathf.SmoothStep(0f, 1f, (t - 0.6f) / 0.4f);
 
-            animWait += Time.fixedDeltaTime;
-            rb.MovePosition(topPos);
+            rb.MovePosition(startPos + Vector3.up * (climbHeight * up)
+                            + forward * (clipDistance * ahead + extraDistance * extra));
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
+            if (animator != null)
+                animator.Play("ExitPit", 0, clipTime);
             yield return new WaitForFixedUpdate();
         }
-        if (animWait >= maxAnimWait)
-            Debug.LogWarning("[ClimbOut] Timeout : l'anim ExitPit n'a pas ete jouee jusqu'au bout");
+        rb.MovePosition(finalPos);
+        rb.linearVelocity = Vector3.zero;
 
-        // Retour en Locomotion avant le pas (sinon glissade figee sur la derniere image d'ExitPit)
+        yield return new WaitForFixedUpdate(); // finalPos atteinte avant de retablir le contact avec le mur
+        if (wall != null && capsuleCollider != null)
+            Physics.IgnoreCollision(capsuleCollider, wall, false);
+
+        // Retour direct a la marche (plus d'attente en haut ni de pas simule)
         if (animator != null)
         {
             // Plus de nage : sinon Locomotion repartirait aussitot vers Swim (IsSwimming ne retombe qu a la
             // sortie du volume d eau), d ou une pose de nage eclair a la fin de la sortie
             SetSwimAnimation(false);
-            animator.SetTrigger("ExitDone");
+            animator.CrossFadeInFixedTime("Locomotion", 0.15f, 0);
         }
-
-        // Phase 2 : pas horizontal
-        float stepDuration = 0.4f;
-        float stepDistance = 0.5f;
-        Vector3 finalPos = topPos + exitDirection * stepDistance;
-
-        elapsedTime = 0f;
-        while (elapsedTime < stepDuration)
-        {
-            elapsedTime += Time.fixedDeltaTime;
-            float t = elapsedTime / stepDuration;
-            rb.MovePosition(Vector3.Lerp(topPos, finalPos, t));
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            // Marche simulee pendant le pas (meme principe que TestClimbDetection)
-            if (animator != null)
-                animator.SetFloat("SpeedZ", 0.5f);
-            yield return new WaitForFixedUpdate();
-        }
-        rb.MovePosition(finalPos);
 
         // Aucun trigger de sortie ne doit survivre a cette sortie
         if (animator != null)

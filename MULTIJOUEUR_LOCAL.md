@@ -263,6 +263,8 @@
 
 ## Pistes pour la prochaine session (état au 2026-09-22, mise à jour en fin de session)
 
+- **Idée de niveau (2026-12-22)** : un niveau Coin Race **sur plusieurs étages**, reliés par des escaliers ou des colimaçons.
+
 ### Mise à jour 2026-10-06 — playtest et chantier input
 
 **👉 Reprise (fin de session 2026-10-06)** : (1) ✅ bindings clavier testés et commités ; (2) `Level_CoinRace_Lava.unity` encore modifié après le commit `657823f9` (à vérifier/sauver ou discarder) ; (3) ✅ étape 3 faite (`e5535607`) — **chantier input terminé** (reste : test à deux manettes). En attente à part : chantier « UI au-dessus des objets en split-screen » (timer de gel, bulle d'interaction), chantier pits (sortie cassée solo + multi, récap du workflow de construction), accents cassés dans `PitFillDamageController.cs`.
