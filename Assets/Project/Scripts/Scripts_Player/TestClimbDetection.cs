@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-public class TestClimbDetection : MonoBehaviour
+public class TestClimbDetection : MonoBehaviour, IHandLedgeSource
 {
     [SerializeField] private float detectionRadius = 0.45f;
     [SerializeField] private LayerMask obstacleLayer;
@@ -57,7 +57,7 @@ public class TestClimbDetection : MonoBehaviour
         {
             ClimbHandIK handIK = animator.GetComponent<ClimbHandIK>();
             if (handIK == null) handIK = animator.gameObject.AddComponent<ClimbHandIK>();
-            handIK.climb = this;
+            handIK.Register(this);
         }
         localInput = playerMovement != null ? playerMovement.GetComponent<PlayerLocalInput>() : null;
     }

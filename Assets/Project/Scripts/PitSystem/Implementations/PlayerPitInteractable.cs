@@ -4,7 +4,7 @@ using Unity.Mathematics;
 using System.Collections;
 
 [RequireComponent(typeof(PlayerHealth))]
-public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
+public class PlayerPitInteractable : MonoBehaviour, IPitInteractable, IHandLedgeSource
 {
     [Header("Pit Settings")]
     public float pitDamageMultiplier = 1f;
@@ -43,6 +43,14 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
     [Range(0.3f, 1f)] public float exitClipEnd = 0.75f;
     [Tooltip("Avancee totale du corps pendant la sortie, depuis le debut de la montee (metres)")]
     public float climbOutDistance = 0.5f;
+
+    [Header("Exit Settings : mains sur le bord (IK)")]
+    [Tooltip("Hauteur des poignets au-dessus du sol du bord (metres)")]
+    public float exitHandHeight = 0.04f;
+    [Tooltip("Profondeur des mains sur le bord, depuis l arete (metres)")]
+    public float exitHandInset = 0.2f;
+    [Tooltip("Fenetre du clip ExitPit ou les mains lachent le bord (debut, fin)")]
+    public Vector2 exitHandReleaseWindow = new Vector2(0.27f, 0.75f);
     [Tooltip("Hauteur maximale pour pouvoir sortir (en metres sous Y=0)")]
     public float maxClimbHeight = 1f;
     [Tooltip("Temps d'immunite apres sortie (pour eviter re-collision)")]
@@ -68,6 +76,11 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
     private bool hasExitImmunity = false;
     private Collider lastPitWallCollider;
     private const float ExitPastEdge = 0.05f; // avancee minimale au-dela du bord pendant le clip
+    // Mains pendant la sortie (lus par ClimbHandIK)
+    private float exitHandReach = -1f;    // approche des mains pendant la rotation, -1 hors sortie
+    private float exitClipTime = -1f;     // image du clip pendant la montee, -1 sinon
+    private Vector3 exitFacePoint, exitForward;
+    private float exitTopY;
     private PitZone currentPitZone;
     private PitFill currentPitFill;
     private float waterSurfaceY;
@@ -111,10 +124,24 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             if (tilt == null) tilt = animator.gameObject.AddComponent<SwimBodyTilt>();
             tilt.pit = this;
         }
+        if (animator != null)
+        {
+            // Mains sur le bord pendant la sortie (script partage avec le climb, reglages propres a la sortie)
+            ClimbHandIK handIK = animator.GetComponent<ClimbHandIK>();
+            if (handIK == null) handIK = animator.gameObject.AddComponent<ClimbHandIK>();
+            handIK.Register(this);
+        }
         localInput = GetComponent<PlayerLocalInput>();
 
         if (capsuleCollider != null)
             characterCenterHeight = capsuleCollider.height / 2f;
+    }
+
+    // Une sortie coupee net (objet desactive : la coroutine meurt) ne doit pas laisser les mains collees au bord
+    void OnDisable()
+    {
+        exitHandReach = -1f;
+        exitClipTime = -1f;
     }
 
     void Update()
@@ -292,6 +319,8 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             faceDistance = faceHit.distance;
             wall = faceHit.collider;
         }
+        exitFacePoint = transform.position + exitDirection * faceDistance;
+        exitForward = exitDirection;
         // Sans mur a ignorer, ne pas s'en approcher plus que la capsule ne le permet
         float startDistance = wall != null ? exitStartDistance : Mathf.Max(exitStartDistance, radius);
         if (wall != null && capsuleCollider != null)
@@ -304,6 +333,8 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             detectedGroundY = groundHit.point.y;
         else
             Debug.LogWarning("[ClimbOut] Ground raycast MISSED");
+        exitTopY = detectedGroundY;
+        exitHandReach = 0f;
 
         if (animator != null)
         {
@@ -325,6 +356,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
         {
             elapsedTime += Time.fixedDeltaTime;
             float t = Mathf.SmoothStep(0f, 1f, elapsedTime / exitRotationDuration);
+            exitHandReach = Mathf.Clamp01(elapsedTime / exitRotationDuration);
             transform.rotation = Quaternion.Slerp(rotFrom, rotTo, t); // comme le climb (rotation gelee sur le Rigidbody)
             rb.MovePosition(Vector3.Lerp(slideFrom, slideTo, t));
             rb.linearVelocity = Vector3.zero;
@@ -333,6 +365,7 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
         }
         transform.rotation = rotTo;
         rb.MovePosition(slideTo);
+        exitHandReach = 1f;
 
         // Phase 2 : montee, le corps suit la trajectoire du clip ExitPit (meme mouvement que le clip du climb,
         // releve dans TestClimbDetection) : le clip est joue image par image, cale sur le corps
@@ -367,8 +400,11 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             rb.angularVelocity = Vector3.zero;
             if (animator != null)
                 animator.Play("ExitPit", 0, clipTime);
+            exitClipTime = clipTime;
             yield return new WaitForFixedUpdate();
         }
+        exitClipTime = -1f;
+        exitHandReach = -1f;
         rb.MovePosition(finalPos);
         rb.linearVelocity = Vector3.zero;
 
@@ -670,6 +706,24 @@ public class PlayerPitInteractable : MonoBehaviour, IPitInteractable
             rb.useGravity = true;
 
         currentPitFill = null;
+    }
+
+    // Mains sur le bord (IHandLedgeSource, lu par ClimbHandIK) : memes regles que le climb
+    public float HandPinWeight()
+    {
+        if (exitClipTime < 0f) return exitHandReach >= 0f ? 1f : 0f;
+        return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(exitHandReleaseWindow.x, exitHandReleaseWindow.y, exitClipTime));
+    }
+
+    public float HandReach() { return exitClipTime >= 0f ? 1f : exitHandReach; }
+
+    // Ecart lateral de l anim garde, hauteur et profondeur calees sur le bord
+    public Vector3 HandTargetOnLedge(Vector3 animatedHand)
+    {
+        Vector3 side = Vector3.Cross(Vector3.up, exitForward).normalized;
+        float lateral = Vector3.Dot(animatedHand - exitFacePoint, side);
+        return exitFacePoint + side * lateral + exitForward * exitHandInset
+               + Vector3.up * (exitTopY + exitHandHeight - exitFacePoint.y);
     }
 
     // Anim de nage : suit le mode flottant (eau profonde). Remise a faux a la sortie de l eau seulement,

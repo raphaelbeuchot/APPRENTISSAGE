@@ -1,17 +1,41 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// Pose les mains sur le rebord pendant le climb de TestClimbDetection : elles partent de leur position au debut
-// de la rotation et vont droit au rebord (sans monter au-dessus), y restent pendant que le perso se hisse,
+// Ce qu'un systeme de grimpe donne a ClimbHandIK : quand poser les mains et ou est le rebord.
+// Implemente par TestClimbDetection (climb) et PlayerPitInteractable (sortie de pit), chacun avec ses reglages.
+public interface IHandLedgeSource
+{
+    // Poids du blocage des mains (0 = mains de l anim)
+    float HandPinWeight();
+    // Avancee des mains vers le rebord : 0 a 1 pendant l approche, 1 une fois posees, -1 hors grimpe
+    float HandReach();
+    // Point du rebord pour une main, a partir de sa position dans l anim
+    Vector3 HandTargetOnLedge(Vector3 animatedHand);
+}
+
+// Pose les mains sur le rebord pendant une grimpe : elles partent de leur position au debut de l'approche
+// et vont droit au rebord (sans monter au-dessus), y restent pendant que le perso se hisse,
 // puis sont relachees quand il bascule.
-// Ajoute tout seul par TestClimbDetection sur l'objet de l'Animator : OnAnimatorIK n'est appele que la.
-// Demande "IK Pass" coche sur le Base Layer de l'Animator.
+// Ajoute tout seul sur l'objet de l'Animator (OnAnimatorIK n'est appele que la) par chaque systeme de grimpe,
+// qui s'y inscrit. Demande "IK Pass" coche sur le Base Layer de l'Animator.
 public class ClimbHandIK : MonoBehaviour
 {
-    [HideInInspector] public TestClimbDetection climb;
+    [Tooltip("Fige aussi l orientation des mains une fois posees (celle du clip a l instant du contact) : evite que le poignet se torde pendant que le corps se hisse")]
+    public bool pinHandRotation = true;
+
+    private readonly List<IHandLedgeSource> sources = new List<IHandLedgeSource>();
 
     private Animator animator;
-    private bool reaching;
-    private Vector3 leftStartLocal, rightStartLocal; // mains au debut de la rotation, en local du perso
+    private IHandLedgeSource active;
+    private Vector3 leftStartLocal, rightStartLocal; // mains au debut de l'approche, en local du perso
+    private bool leftRotPinned, rightRotPinned;
+    private Quaternion leftRot, rightRot; // orientation des mains au contact du rebord (monde)
+
+    public void Register(IHandLedgeSource source)
+    {
+        if (source != null && !sources.Contains(source))
+            sources.Add(source);
+    }
 
     void Awake()
     {
@@ -20,33 +44,68 @@ public class ClimbHandIK : MonoBehaviour
 
     void OnAnimatorIK(int layerIndex)
     {
-        if (climb == null || animator == null) return;
+        if (animator == null) return;
 
-        float weight = climb.HandPinWeight();
-        float reach = climb.HandReach();
-
-        if (weight <= 0f || reach < 0f)
+        // Une seule grimpe a la fois : la premiere source en cours
+        IHandLedgeSource current = null;
+        foreach (IHandLedgeSource s in sources)
         {
-            reaching = false;
+            if (s != null && s.HandReach() >= 0f && s.HandPinWeight() > 0f)
+            {
+                current = s;
+                break;
+            }
+        }
+
+        if (current == null)
+        {
+            active = null;
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
             animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+            animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, 0f);
+            animator.SetIKRotationWeight(AvatarIKGoal.RightHand, 0f);
+            leftRotPinned = rightRotPinned = false;
             return;
         }
 
-        if (!reaching)
+        if (current != active)
         {
-            reaching = true;
+            active = current;
             leftStartLocal = transform.InverseTransformPoint(animator.GetIKPosition(AvatarIKGoal.LeftHand));
             rightStartLocal = transform.InverseTransformPoint(animator.GetIKPosition(AvatarIKGoal.RightHand));
+            leftRotPinned = rightRotPinned = false;
         }
 
-        PinHand(AvatarIKGoal.LeftHand, leftStartLocal, weight, reach);
-        PinHand(AvatarIKGoal.RightHand, rightStartLocal, weight, reach);
+        float weight = current.HandPinWeight();
+        float reach = current.HandReach();
+        PinHand(current, AvatarIKGoal.LeftHand, leftStartLocal, weight, reach);
+        PinHand(current, AvatarIKGoal.RightHand, rightStartLocal, weight, reach);
+        PinRotation(AvatarIKGoal.LeftHand, ref leftRotPinned, ref leftRot, weight, reach);
+        PinRotation(AvatarIKGoal.RightHand, ref rightRotPinned, ref rightRot, weight, reach);
     }
 
-    private void PinHand(AvatarIKGoal goal, Vector3 startLocal, float weight, float reach)
+    // Orientation figee au contact (reach = 1) : prise sur le clip a cet instant, donc pas de saut, puis relachee
+    // avec la position
+    private void PinRotation(AvatarIKGoal goal, ref bool pinned, ref Quaternion rot, float weight, float reach)
     {
-        Vector3 ledge = climb.HandTargetOnLedge(animator.GetIKPosition(goal));
+        if (!pinHandRotation)
+        {
+            pinned = false;
+            animator.SetIKRotationWeight(goal, 0f);
+            return;
+        }
+        if (!pinned && reach >= 1f)
+        {
+            pinned = true;
+            rot = animator.GetIKRotation(goal);
+        }
+        animator.SetIKRotationWeight(goal, pinned ? weight : 0f);
+        if (pinned) animator.SetIKRotation(goal, rot);
+    }
+
+    private void PinHand(IHandLedgeSource source, AvatarIKGoal goal, Vector3 startLocal, float weight, float reach)
+    {
+        Vector3 ledge = source.HandTargetOnLedge(animator.GetIKPosition(goal));
         Vector3 start = transform.TransformPoint(startLocal);
 
         // La hauteur arrive avant l'avancee : la main passe au-dessus de l'arete sans la traverser
