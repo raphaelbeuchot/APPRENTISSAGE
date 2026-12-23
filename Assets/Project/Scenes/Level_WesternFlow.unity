@@ -15745,7 +15745,6 @@ GameObject:
   - component: {fileID: 501523123}
   - component: {fileID: 501523122}
   - component: {fileID: 501523121}
-  - component: {fileID: 501523124}
   - component: {fileID: 501523126}
   - component: {fileID: 501523125}
   m_Layer: 3
@@ -15828,20 +15827,6 @@ Transform:
   - {fileID: 622344548}
   m_Father: {fileID: 23159808}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &501523124
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501523119}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a576934b6fc79545936c933f01e4383, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClimbableObject
-  climbType: {fileID: 11400000, guid: da5e2907d0787a048ac1bdf1a77cd53b, type: 2}
-  onlyClimbFromLongSide: 0
 --- !u!64 &501523125
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -15946,7 +15931,7 @@ MonoBehaviour:
   inactivePriority: 10
   sinkDistance: 1
   sinkDuration: 3
-  interactionRange: 1
+  interactionRange: 1.5
   restartSpawnDistance: 1
   mustPutAwayBroom: 0
   putAwayBroomMessage: Pour continuer, merci de deposer votre balai.
@@ -33136,7 +33121,6 @@ GameObject:
   - component: {fileID: 999238339}
   - component: {fileID: 999238338}
   - component: {fileID: 999238337}
-  - component: {fileID: 999238335}
   - component: {fileID: 999238343}
   - component: {fileID: 999238342}
   m_Layer: 3
@@ -33146,20 +33130,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &999238335
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 999238334}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a576934b6fc79545936c933f01e4383, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClimbableObject
-  climbType: {fileID: 11400000, guid: da5e2907d0787a048ac1bdf1a77cd53b, type: 2}
-  onlyClimbFromLongSide: 0
 --- !u!23 &999238337
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -39619,7 +39589,6 @@ GameObject:
   - component: {fileID: 1176891095}
   - component: {fileID: 1176891100}
   - component: {fileID: 1176891099}
-  - component: {fileID: 1176891098}
   - component: {fileID: 1176891097}
   - component: {fileID: 1176891096}
   m_Layer: 3
@@ -39704,20 +39673,6 @@ MonoBehaviour:
   customHoleCorners: 0
   holeRadius: 0.2
   separateMaterials: 0
---- !u!114 &1176891098
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1176891094}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1a576934b6fc79545936c933f01e4383, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ClimbableObject
-  climbType: {fileID: 11400000, guid: da5e2907d0787a048ac1bdf1a77cd53b, type: 2}
-  onlyClimbFromLongSide: 0
 --- !u!23 &1176891099
 MeshRenderer:
   m_ObjectHideFlags: 0
