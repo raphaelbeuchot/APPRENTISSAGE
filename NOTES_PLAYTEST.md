@@ -290,3 +290,6 @@
 - [ ] **Level_WesternFlow** — 2026-12-21 19:07 — pos (3.7, 0.2, -0.2)
   fritcion : distance ad'affichage de la bulle differnete de la distance ad'cativiation dup pupitre. a regelr !
   ![](Captures/capture_2026-12-21_19-07-15.jpg)
+- [ ] **Level_WesternFlow** — 2026-12-22 22:56 — pos (6.0, 1.9, 27.5)
+  supprimer les murs clluimbable
+  ![](Captures/capture_2026-12-22_22-56-32.jpg)
