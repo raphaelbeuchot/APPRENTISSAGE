@@ -1346,8 +1346,16 @@ BlendTree:
   m_Name: Blend Tree
   m_Childs:
   - serializedVersion: 2
+    m_Motion: {fileID: -203655887218126122, guid: 012c2ae0d31d6c84f8cb796306991bbd, type: 3}
+    m_Threshold: -1
+    m_Position: {x: 0, y: -1}
+    m_TimeScale: -1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: SpeedX
+    m_Mirror: 0
+  - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 66f2c74520a1d834d86efb62d1ea3e53, type: 3}
-    m_Threshold: 0.0041796626
+    m_Threshold: 0.042115826
     m_Position: {x: 0, y: 0}
     m_TimeScale: 0.01
     m_CycleOffset: 0
@@ -1355,19 +1363,35 @@ BlendTree:
     m_Mirror: 0
   - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 012c2ae0d31d6c84f8cb796306991bbd, type: 3}
-    m_Threshold: 0.05
-    m_Position: {x: 0, y: 1.5}
+    m_Threshold: 0.049505077
+    m_Position: {x: 0, y: 1}
     m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: SpeedX
     m_Mirror: 0
-  m_BlendParameter: SpeedZ
+  - serializedVersion: 2
+    m_Motion: {fileID: -203655887218126122, guid: 012c2ae0d31d6c84f8cb796306991bbd, type: 3}
+    m_Threshold: 0.05689433
+    m_Position: {x: -1, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: SpeedX
+    m_Mirror: 0
+  - serializedVersion: 2
+    m_Motion: {fileID: -203655887218126122, guid: 012c2ae0d31d6c84f8cb796306991bbd, type: 3}
+    m_Threshold: 0.06428358
+    m_Position: {x: 1, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: SpeedX
+    m_Mirror: 0
+  m_BlendParameter: SpeedX
   m_BlendParameterY: SpeedZ
-  m_MinThreshold: 0.0041796626
-  m_MaxThreshold: 0.05
+  m_MinThreshold: -1
+  m_MaxThreshold: 0.06428358
   m_UseAutomaticThresholds: 0
   m_NormalizedBlendValues: 0
-  m_BlendType: 0
+  m_BlendType: 2
 --- !u!1101 &5258528031001843085
 AnimatorStateTransition:
   m_ObjectHideFlags: 1
