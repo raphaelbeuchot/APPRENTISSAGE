@@ -284,6 +284,20 @@ public class BroomAttackSystem : MonoBehaviour
 
                 enemyHealth.TakeMeleeDamage(EnemyHealth.AttackType.Broom);
 
+                // Anim de coup de balai recu : trigger "BroomHit" si l'Animator de l'ennemi l'a
+                Animator enemyAnimator = enemyHealth.GetComponentInChildren<Animator>();
+                if (enemyAnimator != null)
+                {
+                    foreach (AnimatorControllerParameter p in enemyAnimator.parameters)
+                    {
+                        if (p.name == "BroomHit" && p.type == AnimatorControllerParameterType.Trigger)
+                        {
+                            enemyAnimator.SetTrigger("BroomHit");
+                            break;
+                        }
+                    }
+                }
+
                 if (grab != null && grab.isInWindup)
                 {
                     grab.CancelWindup();
