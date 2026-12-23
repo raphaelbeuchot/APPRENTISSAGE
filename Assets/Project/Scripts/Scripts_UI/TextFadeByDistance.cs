@@ -6,6 +6,8 @@ public class TextFadeByDistance : MonoBehaviour
     [SerializeField] private float distance = 8f;
     [SerializeField] private float fadeDuration = 1f;
     [SerializeField] private bool startVisible = true;
+    [Tooltip("Vide = distance mesuree depuis ce texte. Rempli = depuis cet objet (ex. meme vide pour plusieurs textes : ils apparaissent ensemble).")]
+    [SerializeField] private Transform distanceFrom;
 
     private TextMeshPro tmp;
     private Transform player;
@@ -27,7 +29,8 @@ public class TextFadeByDistance : MonoBehaviour
     {
         if (player == null) return;
 
-        float dist = Vector3.Distance(transform.position, player.position);
+        Vector3 from = distanceFrom != null ? distanceFrom.position : transform.position;
+        float dist = Vector3.Distance(from, player.position);
 
         if (startVisible && !playerEnteredRange)
         {
