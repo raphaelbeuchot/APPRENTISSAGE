@@ -299,6 +299,6 @@
 - [ ] **Level_Acid_01** — 2026-12-23 19:16 — pos (4.8, 4.1, 8.4)
   etuduier possibilité d'un comportement erratique sur platfroem
   ![](Captures/capture_2026-12-23_19-16-01.jpg)
-- [ ] **Level_Acid_01** — 2026-12-23 19:19 — pos (5.8, 4.8, 33.6)
+- [x] **Level_Acid_01** — 2026-12-23 19:19 — pos (5.8, 4.8, 33.6)
   verifier hauteur cle
   ![](Captures/capture_2026-12-23_19-19-45.jpg)
