@@ -36857,6 +36857,7 @@ GameObject:
   - component: {fileID: 946305090}
   - component: {fileID: 946305089}
   - component: {fileID: 946305088}
+  - component: {fileID: 1374648667}
   m_Layer: 0
   m_Name: CentralLightTest
   m_TagString: Untagged
@@ -60133,6 +60134,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6afb0367d98285046b149b0acb56de7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SentinelLaserManager
+--- !u!1 &1886202035 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2760495792164269917, guid: 4cc52cedbde31994fa18d5cd351b66d3, type: 3}
+  m_PrefabInstance: {fileID: 1672754537}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1374648667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946305086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d89a77fc7852cd46be60b980c2d482b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveDuringCycle
+  targets:
+  - {fileID: 1886202035}
+  greenLight: 0
+  alert: 0
+  redLight: 1
+  release: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
