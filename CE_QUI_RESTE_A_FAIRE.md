@@ -119,6 +119,10 @@
   - **Point du 2026-11-07** : il reste le **dernier niveau** à faire, peut-être avec ce boss (non tranché). Le reste est quasi en place.
   - **Précisé le 2026-11-07** : le boss final de la démo sera **dans Rush Hour IV** (dernier niveau de la démo) ; c'est le dernier gros chantier restant pour la démo. Le boss lui-même reste à définir.
 - [ ] 🟡 **DA des ennemis : uniformiser ou personnaliser par thème ?** (réflexion du 2026-11-07, **non tranchée**, l'utilisateur hésite encore) : les salles ont des thèmes, d'où l'idée d'ennemis habillés selon le thème (aspect cactus pour le western, rocher pour la lave, etc.). Contrainte : que chaque type d'ennemi reste lisible pour le joueur, quel que soit son habillage.
+- [ ] ⚪ **Ennemi sur rotplat plus incarné** (note F2 Acid_01 du 2026-12-23 + remarque d'un playtesteur, discuté le 2026-12-25, **non tranché**) : aujourd'hui il reste immobile en dizzy (`HandleOnRotatingPlatformState` = `StopMovement`, A* coupé, aucune recherche de cible, vitesse horizontale remise à zéro par `RotatingPlatform` à chaque frame).
+  - Pistes : A. tituber sur place (rayon borné) ; B. se tourner vers le joueur / tendre les bras, sans se déplacer ; C. essayer d'en sortir (il peut s'échapper du piège) ; D. comme C mais ramené par la force centrifuge, ne sort jamais. Suggestion : A + B.
+  - A, C, D demandent de toucher `RotatingPlatform` (ajouter la rotation au déplacement au lieu d'annuler la vitesse) ; B ne touche que l'ennemi.
+  - Possibilité notée (utilisateur) : basculer vers les caméras GO de décor déjà posées.
 
 ---
 
