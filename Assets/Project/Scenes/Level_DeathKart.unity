@@ -79139,6 +79139,11 @@ MonoBehaviour:
   isInPitMode: 0
   pitSpeedMultiplier: 1
   isOnRotatingPlatform: 0
+  rotPlatWalkSpeedFactor: 1
+  rotPlatDetectionRadius: 12
+  rotPlatWobbleAngle: 35
+  rotPlatWobbleFrequency: 0.8
+  rotPlatTurnSpeed: 150
   isOnIslandPlatform: 0
   lastPathDestination: {x: Infinity, y: Infinity, z: Infinity}
   canMove: 1
@@ -85048,7 +85053,6 @@ GameObject:
   - component: {fileID: 1196073840}
   - component: {fileID: 1196073839}
   - component: {fileID: 1196073838}
-  - component: {fileID: 1196073843}
   - component: {fileID: 1196073844}
   m_Layer: 8
   m_Name: Circuit_05
@@ -85079,7 +85083,7 @@ MonoBehaviour:
   turn: 0
   radius: 3
   turnSegments: 12
-  generateCollider: 1
+  generateCollider: 0
   separateMaterials: 1
   startHeight: 3
   endHeight: -1
@@ -85277,28 +85281,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &1196073843
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1196073837}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 0}
 --- !u!114 &1196073844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126016,7 +125998,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!65 &1742771004
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -126034,7 +126016,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
@@ -128606,6 +128588,11 @@ MonoBehaviour:
   isInPitMode: 0
   pitSpeedMultiplier: 1
   isOnRotatingPlatform: 0
+  rotPlatWalkSpeedFactor: 1
+  rotPlatDetectionRadius: 12
+  rotPlatWobbleAngle: 35
+  rotPlatWobbleFrequency: 0.8
+  rotPlatTurnSpeed: 150
   isOnIslandPlatform: 0
   lastPathDestination: {x: Infinity, y: Infinity, z: Infinity}
   canMove: 1
