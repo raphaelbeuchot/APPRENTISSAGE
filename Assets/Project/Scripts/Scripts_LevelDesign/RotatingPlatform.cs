@@ -71,7 +71,9 @@ public class RotatingPlatform : MonoBehaviour, IMovingPlatform
 
             if (enemyHealth != null && !enemyHealth.isInKnockback)
             {
-                enemyRb.linearVelocity = new Vector3(0, enemyRb.linearVelocity.y, 0);
+                // Garde la marche titubante de l'ennemi vers le joueur (zero s'il ne marche pas)
+                Vector3 walk = enemy.GetRotPlatWalkVelocity();
+                enemyRb.linearVelocity = new Vector3(walk.x, enemyRb.linearVelocity.y, walk.z);
             }
         }
         foreach (EnemyAI_AStar enemy in enemiesToRemove)

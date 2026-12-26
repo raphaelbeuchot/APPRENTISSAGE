@@ -62,6 +62,19 @@ public class EnemyAI_AStar : MonoBehaviour
     [Header("Rotating Platform Mode")]
     [HideInInspector] public bool isOnRotatingPlatform = false;
     private float centrifugalDrift = 0f;
+    [Tooltip("Marche titubante vers le joueur sur la rotplat : fraction de walkSpeed. 0 = reste immobile (ancien comportement)")]
+    [Min(0f)] [SerializeField] private float rotPlatWalkSpeedFactor = 1f;
+    [Tooltip("Rayon (m) dans lequel il sent le joueur depuis la rotplat (sans cone ni ligne de vue). Au-dela il reste sur place")]
+    [Min(0f)] [SerializeField] private float rotPlatDetectionRadius = 12f;
+    [Tooltip("Ecart max (degres) de la direction de marche autour de la direction du joueur : il titube")]
+    [Range(0f, 90f)] [SerializeField] private float rotPlatWobbleAngle = 35f;
+    [Tooltip("Vitesse a laquelle l'ecart de titubage change (plus haut = plus erratique)")]
+    [Min(0f)] [SerializeField] private float rotPlatWobbleFrequency = 0.8f;
+    [Tooltip("Vitesse de rotation (degres/s) pour se tourner vers sa direction de marche sur la rotplat")]
+    [Min(0f)] [SerializeField] private float rotPlatTurnSpeed = 150f;
+    private Vector3 rotPlatWalkVelocity = Vector3.zero;
+    private int rotPlatWalkFrame = -10;
+    private float rotPlatWobbleSeed;
     private float recoveryEndTime = 0f;
     private bool isRecoveringFromPlatform = false;
 
@@ -888,6 +901,7 @@ public class EnemyAI_AStar : MonoBehaviour
 
     public void StopMovement()
     {
+        rotPlatWalkVelocity = Vector3.zero;
         if (isTemporarilyPushed) return;
 
         if (aiPath != null)
@@ -979,6 +993,8 @@ public class EnemyAI_AStar : MonoBehaviour
         isOnRotatingPlatform = true;
         currentRotatingPlatform = platform;
         centrifugalDrift = 0f;
+        rotPlatWalkVelocity = Vector3.zero;
+        rotPlatWobbleSeed = Random.value * 100f;
         currentState = State.OnRotatingPlatform;
 
         if (aiPath != null)
@@ -996,6 +1012,7 @@ public class EnemyAI_AStar : MonoBehaviour
     {
         isOnRotatingPlatform = false;
         currentRotatingPlatform = null;
+        rotPlatWalkVelocity = Vector3.zero;
 
         isRecoveringFromPlatform = true;
         recoveryEndTime = Time.time + 1.5f;
@@ -1028,9 +1045,72 @@ public class EnemyAI_AStar : MonoBehaviour
         Debug.Log($"[IslandMode] {name} disabled");
     }
 
+    /// <summary>
+    /// Sur la rotplat (piste C, 2026-12-26) : l'ennemi, groggy, marche lentement vers le joueur le plus
+    /// proche en titubant (direction bruitee). La rotation de la plateforme le fait deriver ; s'il
+    /// atteint le bord, il en sort (OnCollisionExit de RotatingPlatform) et reprend son IA normale.
+    /// La vitesse de marche est relue par RotatingPlatform (GetRotPlatWalkVelocity), qui sinon l'annulerait.
+    /// </summary>
     protected virtual void HandleOnRotatingPlatformState()
     {
-        StopMovement();
+        Transform target = FindRotPlatTarget();
+        if (target == null || rotPlatWalkSpeedFactor <= 0f || rb == null)
+        {
+            StopMovement();
+            return;
+        }
+
+        Vector3 toTarget = target.position - transform.position;
+        toTarget.y = 0f;
+        if (toTarget.magnitude <= stats.attackRange)
+        {
+            StopMovement();
+            return;
+        }
+
+        // Titubage : ecart d'angle qui varie doucement (bruit de Perlin propre a chaque ennemi)
+        float noise = Mathf.PerlinNoise(rotPlatWobbleSeed, Time.time * rotPlatWobbleFrequency) * 2f - 1f;
+        Vector3 wantedDir = Quaternion.Euler(0f, noise * rotPlatWobbleAngle, 0f) * toTarget.normalized;
+
+        Quaternion wantedRot = Quaternion.LookRotation(wantedDir, Vector3.up);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, wantedRot, rotPlatTurnSpeed * Time.deltaTime);
+
+        // Marche dans le sens ou il regarde : la plateforme le tourne, il devie
+        Vector3 walk = transform.forward * (stats.walkSpeed * rotPlatWalkSpeedFactor);
+        walk.y = 0f;
+        rotPlatWalkVelocity = walk;
+        rotPlatWalkFrame = Time.frameCount;
+
+        if (health == null || !health.isInKnockback)
+            rb.linearVelocity = new Vector3(walk.x, rb.linearVelocity.y, walk.z);
+    }
+
+    /// <summary>Vitesse de marche propre de l'ennemi sur la rotplat (zero si plus a jour).</summary>
+    public Vector3 GetRotPlatWalkVelocity()
+    {
+        if (Time.frameCount - rotPlatWalkFrame > 1) return Vector3.zero;
+        return rotPlatWalkVelocity;
+    }
+
+    // Joueur vivant le plus proche dans le rayon de detection, sans cone ni ligne de vue :
+    // groggy, il sait ou tu es
+    private Transform FindRotPlatTarget()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, rotPlatDetectionRadius, stats.targetLayer);
+        Transform closest = null;
+        float closestDistance = Mathf.Infinity;
+        foreach (Collider hit in hits)
+        {
+            PlayerHealth humanHealth = hit.GetComponent<PlayerHealth>();
+            if (humanHealth == null || humanHealth.IsDead() || humanHealth.IgnoredByEnemies) continue;
+            float distance = Vector3.Distance(transform.position, hit.transform.position);
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closest = hit.transform;
+            }
+        }
+        return closest;
     }
 
     protected virtual void HandleOnIslandPlatformState()
